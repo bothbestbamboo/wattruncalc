@@ -1,10 +1,9 @@
 /**
- * Build-time Remark plugin for WattRun Calc.
- * Automatically converts first occurrences of core tool phrases inside /guides/
- * markdown articles into clean internal links to /tools/<slug>/.
- * - Zero external dependencies (plain recursive MDAST walker)
- * - Skips headings, existing links, code blocks, inline code, HTML, and images
- * - Max 3 auto-links per article, max 1 link per target tool URL
+ * Build-time Remark plugin for WattRun Calc (Deduplicated & Capped).
+ * 1. Scans existing /tools/ links written by the author/Antigravity first.
+ * 2. Caps total /tools/ links per article at `maxLinks` (default: 3).
+ * 3. Only backfills missing slots (3 - existing) and never duplicates a tool URL.
+ * 4. Skips headings, tables, existing links, code blocks, inline code, HTML, and images.
  */
 
 const AUTO_LINK_RULES = [
@@ -141,6 +140,7 @@ const AUTO_LINK_RULES = [
 
 const SKIP_NODE_TYPES = new Set([
 	"heading",
+	"table",
 	"link",
 	"linkReference",
 	"code",
@@ -154,8 +154,18 @@ function escapeRegex(str) {
 	return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function normalizeToolUrl(rawUrl) {
+	if (!rawUrl || typeof rawUrl !== "string") return null;
+	let s = rawUrl.trim().split("#")[0].split("?")[0];
+	s = s.replace(/^https?:\/\/(?:www\.)?wattruncalc\.com/i, "");
+	if (!/^\/tools(?:\/|$)/i.test(s)) return null;
+	if (!s.endsWith("/")) s += "/";
+	return s.toLowerCase();
+}
+
 const COMPILED_RULES = AUTO_LINK_RULES.map((rule) => ({
 	...rule,
+	normUrl: normalizeToolUrl(rule.url),
 	regex: new RegExp(
 		`(?<![a-zA-Z0-9-])${escapeRegex(rule.phrase)}(?![a-zA-Z0-9-])`,
 		"i",
@@ -167,21 +177,43 @@ export default function remarkAutoLinks(options = {}) {
 
 	return function transformer(tree) {
 		const usedUrls = new Set();
-		let insertedCount = 0;
+		let totalToolLinks = 0;
 
+		// Pass 1: 预先扫描正文里已有的 /tools/ 链接并计入上限
+		function scanExisting(node) {
+			if (!node) return;
+			if (node.type === "link" && typeof node.url === "string") {
+				const norm = normalizeToolUrl(node.url);
+				if (norm) {
+					usedUrls.add(norm);
+					totalToolLinks += 1;
+				}
+				return;
+			}
+			if (Array.isArray(node.children)) {
+				for (const child of node.children) {
+					scanExisting(child);
+				}
+			}
+		}
+
+		scanExisting(tree);
+		if (totalToolLinks >= maxLinks) return;
+
+		// Pass 2: 仅按差额补齐（缺几条补几条，且绝不重复链接已存在的工具）
 		function walk(node) {
 			if (!node || !Array.isArray(node.children)) return;
 			if (SKIP_NODE_TYPES.has(node.type)) return;
-			if (insertedCount >= maxLinks) return;
+			if (totalToolLinks >= maxLinks) return;
 
 			for (let i = 0; i < node.children.length; i++) {
-				if (insertedCount >= maxLinks) break;
+				if (totalToolLinks >= maxLinks) break;
 				const child = node.children[i];
 
 				if (child.type === "text" && typeof child.value === "string") {
 					let matched = null;
 					for (const rule of COMPILED_RULES) {
-						if (usedUrls.has(rule.url)) continue;
+						if (usedUrls.has(rule.normUrl)) continue;
 						const m = rule.regex.exec(child.value);
 						if (m) {
 							matched = { rule, index: m.index, text: m[0] };
@@ -210,8 +242,8 @@ export default function remarkAutoLinks(options = {}) {
 						}
 
 						node.children.splice(i, 1, ...replacement);
-						usedUrls.add(matched.rule.url);
-						insertedCount += 1;
+						usedUrls.add(matched.rule.normUrl);
+						totalToolLinks += 1;
 						i += replacement.length - 1;
 					}
 				} else if (!SKIP_NODE_TYPES.has(child.type)) {
