@@ -21,7 +21,7 @@ Two losses trim every station's output. Converting DC voltage to pure-sine-wave 
 - **Total Effective Drain**: 80 W average load plus 15 W inverter idle equals 95 W.
 - **Realistic AC Runtime**: 870 Wh divided by 95 W equals 9.16 hours (9 hours, 10 minutes).
 
-On a nominal 1,000Wh pack, 850 Wh divided by 95 W yields 8.95 hours (8 hours, 57 minutes). Test your exact compressor watts, kitchen temperature, and battery size in our(/tools/refrigerator-backup-power-calculator/).
+On a nominal 1,000Wh pack, 850 Wh divided by 95 W yields 8.95 hours (8 hours, 57 minutes). Test your exact compressor watts, kitchen temperature, and battery size in our [Refrigerator Backup Power & Runtime Calculator](/tools/refrigerator-backup-power-calculator/).
 
 ### How Duty Cycle Changes Runtime
 
