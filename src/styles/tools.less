@@ -859,6 +859,7 @@ body.dark-mode {
 }
 
 .wt-tool-header {
+	max-width: none;
 	margin-bottom: 1rem;
 
 	.wt-cat-tag {
@@ -895,4 +896,9 @@ body.dark-mode {
 .wt-preset-btn {
 	padding: 0.32rem 0.6rem;
 	font-size: 0.78rem;
+}
+
+/* 暂时隐藏 Amazon 联盟推荐模块：等日访客稳定、注册拿到真实 Tracking ID 后删除下面 3 行即可一键恢复 */
+.wt-affiliate-box {
+	display: none !important;
 }
