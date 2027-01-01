@@ -32,3 +32,33 @@ Photorealistic 16:9 close-up photograph of a grounded three-prong black applianc
 ```
 
 ---
+## How Long Will a 1000Wh Power Station Run a Full-Size Refrigerator: Real Runtime
+- **发布时间**: 2027-01-01T22:04:40.834Z
+- **生成模型**: `Pro`
+- **文章 Slug**: `how-long-1000wh-power-station-run-full-size-refrigerator`
+- **图片总计**: 1 张封面图 + 2 张正文配图（16:9）
+
+### 封面图：`how-long-1000wh-power-station-run-full-size-refrigerator-cover.jpg`
+- **保存路径**: `src/assets/images/blog/how-long-1000wh-power-station-run-full-size-refrigerator-cover.jpg`
+- **英文生图提示词 (16:9)**:
+```text
+Photorealistic 16:9 editorial photograph of a clean matte-charcoal LiFePO4 portable power station with a blank dark unlit front panel resting on oak kitchen flooring beside a modern stainless steel full-size refrigerator, a heavy-duty black grounded appliance cord running cleanly from the fridge to the station AC outlet, dim twilight sky visible through a residential kitchen window suggesting a power outage, warm subtle lantern glow in the background, crisp domestic documentary lighting, no text overlays, no words, no letters, no digital display readouts, no watermarks, no brand logos.
+```
+
+### 正文配图 1：`plug-in-watt-meter-kitchen-refrigerator-load-test.jpg`
+- **保存路径**: `src/assets/images/blog/plug-in-watt-meter-kitchen-refrigerator-load-test.jpg`
+- **正文嵌入代码**: `![Plug-in residential electricity usage meter installed between a refrigerator power cord and a grounded 120V kitchen wall outlet](@assets/images/blog/plug-in-watt-meter-kitchen-refrigerator-load-test.jpg)`
+- **英文生图提示词 (16:9)**:
+```text
+Photorealistic 16:9 close-up photograph of a compact white plug-in residential electricity monitor inserted into a clean white 120V grounded duplex wall outlet beside a kitchen refrigerator cabinet side panel, a thick black three-prong appliance plug connected into the front socket, subtle natural daylight entering from the side across neutral tile backsplash and wood trim, clean practical home energy audit composition, shallow depth of field, no legible text, no numbers, no watermarks, no brand logos.
+```
+
+### 正文配图 2：`portable-power-station-solar-panel-backyard-recharge.jpg`
+- **保存路径**: `src/assets/images/blog/portable-power-station-solar-panel-backyard-recharge.jpg`
+- **正文嵌入代码**: `![Folding monocrystalline portable solar panels angled toward morning sun on a residential patio recharging an indoor backup battery](@assets/images/blog/portable-power-station-solar-panel-backyard-recharge.jpg)`
+- **英文生图提示词 (16:9)**:
+```text
+Photorealistic 16:9 wide outdoor photograph of two dark folding monocrystalline portable solar panels angled toward bright morning sunlight on a clean American residential concrete patio, a weatherproof black DC extension cable leading neatly across the patio toward a sliding glass door entering a kitchen, manicured backyard lawn and soft cedar fence in the background, crisp natural sunlight with gentle shadows, authentic homeowner emergency preparedness photography, no text overlays, no words, no watermarks, no brand logos.
+```
+
+---
