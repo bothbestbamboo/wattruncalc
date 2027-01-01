@@ -5,6 +5,7 @@ import remarkAutoLinks from "./src/utils/remark-auto-links.mjs";
 
 export default defineConfig({
 	site: "https://wattruncalc.com",
+	compressHTML: false,
 	trailingSlash: "always",
 	build: {
 		format: "directory",

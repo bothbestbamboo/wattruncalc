@@ -902,3 +902,13 @@ body.dark-mode {
 .wt-affiliate-box {
 	display: none !important;
 }
+/* Tool Editorial Section Inline Links */
+.wt-section a:not(.wt-tool-card):not(.cs-button-solid):not(.cs-button-outline) {
+	color: var(--primaryInk);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+
+	&:hover {
+		color: var(--primary);
+	}
+}
