@@ -1,0 +1,370 @@
+---
+import "@styles/sidebar.less";
+import { Icon } from "astro-icon/components";
+
+interface Heading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface Props {
+	headings: Heading[];
+	levels?: 1 | 2 | 3;
+	isProduct?: boolean;
+}
+
+const { headings = [], levels = 2, isProduct = false } = Astro.props as Props;
+
+const filteredHeadings = headings.filter(
+	(heading) => heading.depth <= levels && heading.text && heading.text.trim() !== ""
+);
+
+// 为博客页 2 级标题计算 01, 02, 03 序号，并智能去重可能已有的 "1. " 前缀
+let h2Count = 0;
+const enrichedHeadings = filteredHeadings.map((heading) => {
+	let sectionNumber = "";
+	let displayText = heading.text.trim();
+
+	if (!isProduct && heading.depth === 2) {
+		h2Count += 1;
+		sectionNumber = String(h2Count).padStart(2, "0");
+		displayText = displayText.replace(/^\d+[\.\)、]\s+/, "");
+	}
+
+	return {
+		...heading,
+		sectionNumber,
+		displayText,
+	};
+});
+
+const getIconName = (text: string) => {
+	const t = text.toLowerCase();
+	if (t.includes("overview") || t.includes("philosophy")) return "ph:lightbulb";
+	if (t.includes("technical") || t.includes("specification")) return "ph:gear";
+	if (t.includes("advantage") || t.includes("craftsmanship")) return "ph:star";
+	if (t.includes("manufacturing") || t.includes("process")) return "ph:factory";
+	if (t.includes("detail") || t.includes("finishing")) return "ph:magnifying-glass";
+	if (t.includes("application") || t.includes("environment")) return "ph:buildings";
+	if (t.includes("packaging") || t.includes("ordering") || t.includes("bulk order")) return "ph:package";
+	if (t.includes("available profile") || t.includes("profile")) return "ph:layout";
+	if (t.includes("safety") || t.includes("performance")) return "ph:shield-check";
+	if (t.includes("physical") || t.includes("stability")) return "ph:scales";
+	if (t.includes("installation")) return "ph:wrench";
+	if (t.includes("gallery")) return "ph:images";
+	if (t.includes("infuser") || t.includes("drinking")) return "ph:coffee";
+	if (t.includes("customization") || t.includes("label") || t.includes("private")) return "ph:tag";
+	if (t.includes("user experience") || t.includes("design")) return "ph:magic-wand";
+	if (t.includes("care") || t.includes("recommendation") || t.includes("maintenance")) return "ph:info";
+	return "ph:file-text";
+};
+---
+
+{
+	enrichedHeadings.length > 0 && (
+		<nav
+			class:list={["cs-toc-card", { "is-product": isProduct, "is-blog": !isProduct }]}
+			aria-label={isProduct ? "Product quick navigation" : "Article table of contents"}
+		>
+			<h3 class="blog-sidebar_widget-header">
+				{isProduct ? "Quick Navigation" : "Table of Contents"}
+			</h3>
+			<ul class="cs-toc-list">
+				{enrichedHeadings.map((heading) => (
+					<li class={`cs-toc-item depth-${heading.depth}`}>
+						<a href={`#${heading.slug}`} class="cs-toc-link">
+							{isProduct ? (
+								<span class="cs-toc-icon-wrap" aria-hidden="true">
+									<Icon
+										name={getIconName(heading.text)}
+										class="cs-toc-icon"
+										width="16"
+										height="16"
+									/>
+								</span>
+							) : heading.sectionNumber ? (
+								<span class="cs-toc-num cs-mono" aria-hidden="true">
+									{heading.sectionNumber}
+								</span>
+							) : (
+								<span class="cs-toc-subdot" aria-hidden="true" />
+							)}
+							<span class="cs-toc-text">{heading.displayText}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+<style lang="less">
+	/* 确保点击目录锚点跳转时，标题不会被顶部固定导航栏遮挡 */
+	:global(#blog-content h2),
+	:global(#blog-content h3) {
+		scroll-margin-top: 6.5rem;
+	}
+
+	.cs-toc-card {
+		background: transparent;
+		border: none;
+		padding: 0;
+		width: 100%;
+	}
+
+	.cs-toc-list {
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		list-style: none;
+	}
+
+	.cs-toc-item {
+		display: block;
+		margin: 0;
+		padding: 0;
+		position: relative;
+
+		&.depth-3 {
+			padding-left: 1.5rem;
+
+			.cs-toc-link {
+				padding: 0.375rem 0.625rem;
+				font-size: 0.8125rem;
+				color: var(--mutedTextColor);
+			}
+		}
+	}
+
+	/* 博客页 3 级标题细线连接 */
+	.cs-toc-card.is-blog .cs-toc-item.depth-3 {
+		padding-left: 1.625rem;
+
+		&::before {
+			content: "";
+			position: absolute;
+			left: 0.875rem;
+			top: 0;
+			bottom: 0;
+			width: 1px;
+			background-color: var(--borderLight);
+		}
+	}
+
+	.cs-toc-link {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding: 0.4375rem 0.625rem;
+		border-radius: var(--radius-sm);
+		border-left: 2px solid transparent;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--bodyTextColor);
+		text-decoration: none;
+		word-break: break-word;
+		width: 100%;
+		transition:
+			background-color var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out),
+			color var(--duration-fast) var(--ease-out);
+
+		.cs-toc-text {
+			flex: 1;
+			font-size: inherit;
+			font-weight: 400;
+			line-height: inherit;
+			display: block;
+		}
+
+		&:hover {
+			background-color: var(--surfaceLight);
+			color: var(--headerColor);
+
+			.cs-toc-num,
+			.cs-toc-icon-wrap {
+				color: var(--primaryInk);
+			}
+
+			.cs-toc-subdot {
+				background-color: var(--primaryInk);
+			}
+		}
+
+		&.cs-toc-current {
+			background-color: var(--surfaceLight);
+			border-left-color: var(--primaryInk);
+			color: var(--headerColor);
+
+			.cs-toc-text {
+				font-weight: 500;
+				color: var(--headerColor);
+			}
+
+			.cs-toc-num,
+			.cs-toc-icon-wrap {
+				color: var(--primaryInk);
+			}
+
+			.cs-toc-subdot {
+				background-color: var(--primaryInk);
+			}
+		}
+	}
+
+	/* 博客页 H2 等宽编号（去胶囊框，固定列宽对齐） */
+	.cs-toc-num {
+		flex-shrink: 0;
+		width: 1.375rem;
+		margin-top: 0.1rem;
+		color: var(--mutedTextColor);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.4;
+		transition: color var(--duration-fast) var(--ease-out);
+	}
+
+	/* 博客页 H3 引导点 */
+	.cs-toc-subdot {
+		flex-shrink: 0;
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background-color: var(--borderStrong);
+		margin-top: 0.55rem;
+		transition: background-color var(--duration-fast) var(--ease-out);
+	}
+
+	/* 产品页语义图标（无底框，固定列宽对齐） */
+	.cs-toc-icon-wrap {
+		flex-shrink: 0;
+		width: 1.125rem;
+		height: 1.25rem;
+		margin-top: 0.05rem;
+		color: var(--mutedTextColor);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: color var(--duration-fast) var(--ease-out);
+	}
+
+	.cs-toc-icon {
+		display: block;
+	}
+
+	/* Dark Mode */
+	:global(body.dark-mode) {
+		.cs-toc-card.is-blog .cs-toc-item.depth-3::before {
+			background-color: var(--borderDark);
+		}
+
+		.cs-toc-link {
+			color: var(--bodyTextColor);
+
+			&:hover {
+				background-color: var(--accent);
+				color: var(--headerColor);
+
+				.cs-toc-num,
+				.cs-toc-icon-wrap {
+					color: var(--primaryLight);
+				}
+
+				.cs-toc-subdot {
+					background-color: var(--primaryLight);
+				}
+			}
+
+			&.cs-toc-current {
+				background-color: var(--accent);
+				border-left-color: var(--primaryLight);
+				color: var(--headerColor);
+
+				.cs-toc-num,
+				.cs-toc-icon-wrap {
+					color: var(--primaryLight);
+				}
+
+				.cs-toc-subdot {
+					background-color: var(--primaryLight);
+				}
+			}
+		}
+
+		.cs-toc-subdot {
+			background-color: var(--borderDarkStrong);
+		}
+	}
+</style>
+
+<script>
+	function initTOC() {
+		// 清理上一次切页残留的滚动监听，避免重复绑定
+		const win = window as Window & { __bothbestTocCleanup?: () => void };
+		if (win.__bothbestTocCleanup) {
+			win.__bothbestTocCleanup();
+			win.__bothbestTocCleanup = undefined;
+		}
+
+		const contentRoot = document.querySelector("#blog-content");
+		const tocContainers = Array.from(document.querySelectorAll<HTMLElement>(".cs-toc-card"));
+		if (!contentRoot || !tocContainers.length) return;
+
+		const headings = Array.from(
+			contentRoot.querySelectorAll<HTMLElement>("h2[id], h3[id]")
+		);
+		if (!headings.length) return;
+
+		const OFFSET = 132;
+		let ticking = false;
+
+		const setActiveId = (activeId: string) => {
+			tocContainers.forEach((container) => {
+				container
+					.querySelectorAll(".cs-toc-link")
+					.forEach((link) => link.classList.remove("cs-toc-current"));
+				const activeLink = container.querySelector(
+					`a[href="#${CSS.escape(activeId)}"].cs-toc-link`
+				);
+				if (activeLink) activeLink.classList.add("cs-toc-current");
+			});
+		};
+
+		const updateActiveHeading = () => {
+			ticking = false;
+			let currentId = headings[0].id;
+
+			for (const heading of headings) {
+				const rect = heading.getBoundingClientRect();
+				if (rect.top <= OFFSET) {
+					currentId = heading.id;
+				} else {
+					break;
+				}
+			}
+
+			setActiveId(currentId);
+		};
+
+		const onScroll = () => {
+			if (!ticking) {
+				ticking = true;
+				window.requestAnimationFrame(updateActiveHeading);
+			}
+		};
+
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll, { passive: true });
+		updateActiveHeading();
+
+		win.__bothbestTocCleanup = () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onScroll);
+		};
+	}
+
+	document.addEventListener("astro:page-load", initTOC);
+</script>

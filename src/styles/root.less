@@ -1,0 +1,350 @@
+/*-- -------------------------- -->
+<---         CSS Reset          -->
+<--- -------------------------- -*/
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+* {
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		interpolate-size: allow-keywords;
+	}
+}
+
+body {
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+	font: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	overflow-wrap: break-word;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	text-wrap: balance;
+}
+
+/*-- -------------------------- -->
+<---       CSS Variables        -->
+<--- -------------------------- -*/
+
+:root {
+	/* 本地 Inter 可变字体 + 原生系统兜底 + 工程等宽字体栈（零外部请求） */
+	--font-primary:
+		"Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
+		"Helvetica Neue", Arial, sans-serif;
+	--font-mono:
+		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+		monospace;
+
+	/* 冷静工程蓝主色系（高对比、克制工具风） */
+	--primary: #0369a1;
+	--primaryHover: #075985;
+	--primaryLight: #38bdf8;
+	--primaryInk: #0369a1;
+	--primarySoft: #e0f2fe;
+	--secondary: #0369a1;
+
+	/* 语义状态色（用于高耗电提醒 / 省钱高亮） */
+	--warning: #b45309;
+	--warningSoft: #fef3c7;
+	--success: #047857;
+	--successSoft: #d1fae5;
+
+	/* 冷静岩灰中性色阶（浅色模式） */
+	--headerColor: #0f172a;
+	--bodyTextColor: #334155;
+	--mutedTextColor: #64748b;
+	--bodyTextColorWhite: #f8fafc;
+
+	--surfaceCanvas: #f8fafc;
+	--surfaceLight: #f1f5f9;
+	--surfaceCard: #ffffff;
+	--borderLight: rgba(15, 23, 42, 0.1);
+	--borderStrong: rgba(15, 23, 42, 0.2);
+
+	/* 克制圆角与动效节奏 */
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--duration-fast: 160ms;
+	--duration-base: 220ms;
+
+	/* 排版与栅格间距 */
+	--topperFontSize: 0.875rem;
+	--headerFontSize: clamp(1.75rem, 3vw, 2.5rem);
+	--bodyFontSize: 1rem;
+	--sectionPadding: clamp(3.5rem, 6vw, 5rem) 1.5rem;
+}
+
+/*-- -------------------------- -->
+<---     Base Element Styles    -->
+<--- -------------------------- -*/
+
+body,
+html {
+	font-family: var(--font-primary);
+	font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+	font-synthesis-weight: none;
+	font-size: 100%;
+	color: var(--bodyTextColor);
+	background-color: var(--surfaceCanvas);
+}
+
+body {
+	transition:
+		background-color var(--duration-base) var(--ease-out),
+		color var(--duration-base) var(--ease-out);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	color: var(--headerColor);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+p,
+li,
+a {
+	font-size: 1rem;
+	line-height: 1.6;
+}
+
+p,
+li {
+	color: var(--bodyTextColor);
+}
+
+a,
+button {
+	&:hover {
+		cursor: pointer;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primaryInk);
+		outline-offset: 2px;
+	}
+}
+
+strong,
+b {
+	font-weight: 600;
+}
+
+/*-- -------------------------- -->
+<---   Typography Helpers       -->
+<--- -------------------------- -*/
+
+.cs-topper {
+	font-size: var(--topperFontSize);
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: none;
+	letter-spacing: 0.01em;
+	color: var(--primaryInk);
+	margin-bottom: 0.5rem;
+	display: block;
+}
+
+.cs-title {
+	font-size: var(--headerFontSize);
+	font-weight: 600;
+	line-height: 1.18;
+	letter-spacing: -0.02em;
+	margin: 0 auto 1rem;
+	color: var(--headerColor);
+	position: relative;
+}
+
+.cs-text {
+	font-size: var(--bodyFontSize);
+	line-height: 1.65;
+	width: 100%;
+	margin: 0 auto;
+	color: var(--bodyTextColor);
+}
+
+/* 等宽数字：计算结果与参数表强制对齐 */
+.cs-mono {
+	font-family: var(--font-mono);
+	font-feature-settings: normal;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-num {
+	font-variant-numeric: tabular-nums;
+}
+
+/*-- -------------------------- -->
+<---    Component Classes       -->
+<--- -------------------------- -*/
+
+.cs-button-solid {
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1;
+	text-align: center;
+	text-transform: none;
+	text-decoration: none;
+	letter-spacing: 0;
+	min-height: 2.625rem;
+	padding: 0 1.125rem;
+	color: #ffffff;
+	background-color: var(--primary);
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	position: relative;
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		border-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		background-color: var(--primaryHover);
+		color: #ffffff;
+	}
+}
+
+.cs-button-outline {
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1;
+	text-align: center;
+	text-transform: none;
+	text-decoration: none;
+	letter-spacing: 0;
+	min-height: 2.625rem;
+	padding: 0 1.125rem;
+	color: var(--headerColor);
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderStrong);
+	border-radius: var(--radius-sm);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		border-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		background-color: var(--surfaceLight);
+		border-color: var(--headerColor);
+	}
+}
+
+.container {
+	width: 100%;
+	max-width: 80rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	margin: auto;
+	position: relative;
+}
+
+.skip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform: translateY(-100%);
+	z-index: 10001;
+	opacity: 0;
+	overflow: hidden;
+	transition:
+		transform var(--duration-base) var(--ease-out),
+		opacity var(--duration-base) var(--ease-out);
+
+	&:focus {
+		transform: translateY(0);
+		opacity: 1;
+		padding: 0.75rem 1.25rem;
+		background-color: var(--primary);
+		color: #ffffff;
+		text-decoration: none;
+		font-weight: 500;
+		border-radius: 0 0 var(--radius-sm) 0;
+		outline: 2px solid var(--headerColor);
+		outline-offset: 2px;
+	}
+}
+
+/*-- -------------------------- -->
+<---      Utility Classes       -->
+<--- -------------------------- -*/
+
+[data-icon] {
+	flex-shrink: 0;
+}
+
+.cs-hide-on-mobile {
+	display: none;
+}
+
+.cs-hide-on-desktop {
+	display: block;
+}
+
+/*-- -------------------------- -->
+<---   Responsive Adjustments   -->
+<--- -------------------------- -*/
+
+@media only screen and (min-width: 64rem) {
+	.cs-hide-on-mobile {
+		display: block;
+	}
+
+	.cs-hide-on-desktop {
+		display: none;
+	}
+}

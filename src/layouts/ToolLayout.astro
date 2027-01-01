@@ -1,0 +1,263 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { SITE } from "@data/client";
+import {
+	TOOL_CATEGORIES,
+	getRelatedTools,
+	getToolBySlug,
+	getToolUrl,
+} from "@data/tools";
+import "@styles/tools.less";
+
+export interface FaqItem {
+	question: string;
+	answer: string;
+}
+
+interface Props {
+	slug: string;
+	title?: string;
+	description?: string;
+	h1?: string;
+	intro?: string;
+	faqs: FaqItem[];
+}
+
+const { slug, title, description, h1, intro, faqs } = Astro.props;
+
+const tool = getToolBySlug(slug);
+if (!tool) {
+	throw new Error(`Tool slug "${slug}" was not found in src/data/tools.ts`);
+}
+
+const category = TOOL_CATEGORIES.find((c) => c.id === tool.category);
+const relatedTools = getRelatedTools(slug);
+
+const pageTitle = title || `${tool.title} | WattRun Calc`;
+const pageDescription = description || tool.metaDescription;
+const pageH1 = h1 || tool.title;
+const pageIntro = intro || tool.summary;
+const canonicalUrl = `${SITE.url}${getToolUrl(slug)}`;
+
+// 自动从 blog 集合匹配最相关的 3 篇 /guides/ 指南文章（零手工维护）
+const allPosts = await getCollection("blog");
+const matchedGuides = allPosts
+	.map((post) => {
+		const text = `${post.data.title} ${post.data.description}`.toLowerCase();
+		let score = 0;
+		for (const kw of tool.keywords) {
+			if (text.includes(kw.toLowerCase())) {
+				score += kw.split(" ").length * 2;
+			}
+		}
+		return { post, score };
+	})
+	.filter((entry) => entry.score > 0)
+	.sort(
+		(a, b) =>
+			b.score - a.score ||
+			b.post.data.date.valueOf() - a.post.data.date.valueOf(),
+	)
+	.slice(0, 3)
+	.map((entry) => entry.post);
+
+const fallbackGuides =
+	matchedGuides.length > 0
+		? matchedGuides
+		: [...allPosts]
+				.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+				.slice(0, 3);
+
+// 三合一 JSON-LD Schema: WebApplication + BreadcrumbList + FAQPage
+const schemaGraph = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "WebApplication",
+			name: pageH1,
+			url: canonicalUrl,
+			description: pageDescription,
+			applicationCategory: "UtilitiesApplication",
+			operatingSystem: "All",
+			browserRequirements: "Requires JavaScript",
+			offers: {
+				"@type": "Offer",
+				price: "0",
+				priceCurrency: "USD",
+			},
+			publisher: {
+				"@type": "Organization",
+				name: "WattRun Calc",
+				url: SITE.url,
+			},
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "Home",
+					item: `${SITE.url}/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "Calculators",
+					item: `${SITE.url}/tools/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 3,
+					name: tool.shortTitle,
+					item: canonicalUrl,
+				},
+			],
+		},
+		...(faqs.length > 0
+			? [
+					{
+						"@type": "FAQPage",
+						mainEntity: faqs.map((faq) => ({
+							"@type": "Question",
+							name: faq.question,
+							acceptedAnswer: {
+								"@type": "Answer",
+								text: faq.answer,
+							},
+						})),
+					},
+				]
+			: []),
+	],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<script
+		slot="schema"
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaGraph)}
+	/>
+
+	<div class="wt-page">
+		<div class="wt-container">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li><a href="/tools/">Calculators</a></li>
+					{
+						category && (
+							<li>
+								<a href={`/tools/#${category.id}`}>{category.shortName}</a>
+							</li>
+						)
+					}
+					<li aria-current="page">{tool.shortTitle}</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				{category && <span class="wt-cat-tag">{category.name}</span>}
+				<h1>{pageH1}</h1>
+				<p class="wt-lead">{pageIntro}</p>
+			</header>
+
+			<!-- AD_SLOT_TOOL_TOP: Optional responsive display banner above calculator -->
+
+			<!-- 计算器主体 + 正下方的动态推荐硬件卡片 -->
+			<slot />
+
+			<!-- AD_SLOT_TOOL_MID: High-viewability ad slot below calculator and matched hardware -->
+
+			<div class="wt-content-flow wt-container--narrow">
+				{
+					Astro.slots.has("formula") && (
+						<section class="wt-section" id="formula">
+							<h2>How This Calculation Works</h2>
+							<slot name="formula" />
+						</section>
+					)
+				}
+
+				{
+					Astro.slots.has("reference") && (
+						<section class="wt-section" id="reference-table">
+							<h2>Typical Wattage &amp; Benchmark Reference</h2>
+							<slot name="reference" />
+						</section>
+					)
+				}
+
+				{
+					Astro.slots.has("tips") && (
+						<section class="wt-section" id="practical-notes">
+							<slot name="tips" />
+						</section>
+					)
+				}
+
+				{
+					faqs.length > 0 && (
+						<section class="wt-section" id="faq">
+							<h2>Frequently Asked Questions</h2>
+							<div class="wt-faq-list">
+								{faqs.map((item, idx) => (
+									<details class="wt-faq-item" open={idx === 0}>
+										<summary>{item.question}</summary>
+										<div class="wt-faq-body">{item.answer}</div>
+									</details>
+								))}
+							</div>
+						</section>
+					)
+				}
+			</div>
+
+			<!-- AD_SLOT_TOOL_BOTTOM: Display ad slot above related tools -->
+
+			<div class="wt-content-flow">
+				<section class="wt-section" aria-labelledby="related-tools-heading">
+					<h2 id="related-tools-heading">Related Calculators</h2>
+					<div class="wt-link-grid">
+						{
+							relatedTools.map((rel) => (
+								<a href={getToolUrl(rel.slug)} class="wt-tool-card">
+									<div>
+										<div class="wt-card-top">
+											<span class="wt-card-badge">{rel.badge}</span>
+										</div>
+										<h3>{rel.shortTitle}</h3>
+										<p>{rel.summary}</p>
+									</div>
+									<span class="wt-card-arrow">Open calculator &rarr;</span>
+								</a>
+							))
+						}
+					</div>
+				</section>
+
+				{
+					fallbackGuides.length > 0 && (
+						<section class="wt-section" aria-labelledby="related-guides-heading">
+							<h2 id="related-guides-heading">Related Energy Guides</h2>
+							<div class="wt-link-grid wt-link-grid--3">
+								{fallbackGuides.map((post) => (
+									<a href={`/guides/${post.id}/`} class="wt-tool-card">
+										<div>
+											<span class="wt-card-badge">Guide</span>
+											<h3>{post.data.title}</h3>
+											<p>{post.data.description}</p>
+										</div>
+										<span class="wt-card-arrow">Read guide &rarr;</span>
+									</a>
+								))}
+							</div>
+						</section>
+					)
+				}
+			</div>
+		</div>
+	</div>
+</BaseLayout>

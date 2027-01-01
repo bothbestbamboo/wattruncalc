@@ -1,0 +1,32 @@
+---
+import FAQ from "@components/FAQ/FAQ.astro";
+
+const aboutFaqs = [
+	{
+		question: "Are you a direct manufacturing factory or a trading company, and what is your production capacity?",
+		answer:
+			"Bothbest is a direct, large-scale bamboo manufacturing factory based in Anhui and Zhejiang, China. Equipped with heavy-duty automated hot-pressing systems and computerized CNC processing lines, our annual production capacity exceeds millions of square meters, ensuring stable supply chains and competitive direct-factory pricing for high-volume B2B orders.",
+	},
+	{
+		question: "Do you provide OEM/ODM services?",
+		answer:
+			"Yes, we provide full-scope OEM and ODM services tailored to global market demands. Our engineering team can customize plank dimensions, structural density, surface textures (such as wire-brushed or hand-scraped), specialized colors, and private-label packaging to align perfectly with your brand requirements.",
+	},
+	{
+		question: "How does Bothbest ensure product quality and international compliance?",
+		answer:
+			"We enforce a strict Quality Assurance (QA) protocol from raw bamboo harvesting and thermal carbonization to precision milling and coating adhesion. Our bamboo products comply with rigid global standards, including European E1/E0 emissions, Japanese JAS four-star specifications, and North American CARB Phase 2 / EPA TSCA Title VI certifications.",
+	},
+	{
+		question: "Can we request material samples before placing a bulk order, and what are the delivery lead times?",
+		answer:
+			"We welcome sample requests from commercial buyers to evaluate our material density and finish quality. Standard samples can be dispatched via international express within 3–5 business days, while full container production orders typically ship within 25–35 days depending on the customization complexity.",
+	},
+];
+---
+
+<FAQ
+	topper="Frequently Asked Questions"
+	title="Answers to Your Questions About Bothbest Bamboo"
+	items={aboutFaqs}
+/>

@@ -1,0 +1,343 @@
+---
+interface FAQItem {
+	question: string;
+	answer: string;
+}
+
+interface Props {
+	topper?: string;
+	title?: string;
+	items?: FAQItem[];
+}
+
+const defaultItems: FAQItem[] = [
+	{
+		question: "What is the difference between solid bamboo and strand woven bamboo flooring?",
+		answer:
+			"Solid bamboo flooring is made by laminating horizontal or vertical bamboo strips together, keeping the natural node pattern visible. Strand woven bamboo flooring is produced by shredding Moso bamboo fibers and hot-pressing them under high pressure with low-emission resin. The resulting density is more than twice the Janka hardness of red oak, making it suited for high-traffic commercial and residential spaces.",
+	},
+	{
+		question: "How does bamboo decking perform outdoors compared to traditional timber?",
+		answer:
+			"Bothbest exterior bamboo decking undergoes high-temperature thermo-density treatment to remove sugars and nutrients that attract mold, rot, and insects. Compressed to Class 1 durability, the boards maintain dimensional stability with minimal warping or checking across varying outdoor climates.",
+	},
+	{
+		question: "Can bamboo flooring be installed over radiant heating systems?",
+		answer:
+			"Yes. Our engineered bamboo flooring and designated strand woven lines are rated for hydronic radiant floor heating when subfloor moisture and surface temperatures remain within specification. Standard floating or glue-down installation manuals are supplied with each shipment.",
+	},
+	{
+		question: "What are the basic maintenance requirements for outdoor bamboo decking?",
+		answer:
+			"Routine care consists of sweeping surface debris and washing with water and a mild cleaner once a year. Applying a coat of exterior-grade UV bamboo oil annually helps preserve the carbonized tone and protects surface fibers from weathering.",
+	},
+];
+
+const {
+	topper = "Product Guide",
+	title = "Technical Questions on Bamboo Flooring, Plywood & Decking",
+	items = defaultItems,
+} = Astro.props;
+---
+
+<section class="cs-faq-section">
+	<div class="cs-container">
+		<div class="cs-content">
+			<span class="cs-topper"><span class="cs-mono">05</span> · {topper}</span>
+			<h2 class="cs-title">{title}</h2>
+			<p class="cs-helper">
+				Need technical data sheets, installation tolerances, or container quotes
+				for your project?
+			</p>
+			<a href="/contact/" class="cs-button-outline">
+				Ask our engineering team
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M5 12h14"></path>
+					<path d="m12 5 7 7-7 7"></path>
+				</svg>
+			</a>
+		</div>
+
+		<div class="cs-flex-group">
+			<ul class="cs-faq-group">
+				{
+					items.map((item, index) => (
+						<li class:list={["cs-faq-item", { active: index === 0 }]}>
+							<button
+								type="button"
+								class="cs-button"
+								aria-expanded={index === 0 ? "true" : "false"}
+							>
+								<span class="cs-q-wrap">
+									<span class="cs-q-num cs-mono" aria-hidden="true">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+									<span class="cs-button-text">{item.question}</span>
+								</span>
+								<span class="cs-icon" aria-hidden="true"></span>
+							</button>
+							<div class="cs-answer-wrap">
+								<div class="cs-answer-inner">
+									<p class="cs-item-text">{item.answer}</p>
+								</div>
+							</div>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style lang="less">
+	.cs-faq-section {
+		padding: var(--sectionPadding);
+		background-color: var(--surfaceLight);
+		border-bottom: 1px solid var(--borderLight);
+		position: relative;
+
+		.cs-container {
+			width: 100%;
+			max-width: 80rem;
+			margin: 0 auto;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 2.5rem;
+		}
+
+		.cs-content {
+			text-align: left;
+			width: 100%;
+			max-width: 36rem;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.cs-topper {
+			margin-bottom: 0.5rem;
+		}
+
+		.cs-title {
+			text-align: left;
+			margin: 0 0 1rem;
+		}
+
+		.cs-helper {
+			font-size: 0.9375rem;
+			line-height: 1.65;
+			color: var(--bodyTextColor);
+			margin: 0 0 1.5rem;
+		}
+
+		.cs-flex-group {
+			width: 100%;
+			flex: 1;
+		}
+
+		.cs-faq-group {
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		.cs-faq-item {
+			list-style: none;
+			width: 100%;
+			background-color: var(--surfaceCard);
+			border: 1px solid var(--borderLight);
+			border-radius: var(--radius-md);
+			overflow: hidden;
+			transition: border-color var(--duration-fast) var(--ease-out);
+
+			&.active {
+				border-color: var(--borderStrong);
+				box-shadow: inset 3px 0 0 var(--primaryInk);
+
+				.cs-icon {
+					background-color: var(--surfaceLight);
+					border-color: var(--borderStrong);
+					color: var(--primaryInk);
+
+					&::after {
+						transform: translate(-50%, -50%) rotate(90deg);
+						opacity: 0;
+					}
+				}
+
+				.cs-answer-wrap {
+					grid-template-rows: 1fr;
+				}
+			}
+		}
+
+		.cs-button {
+			font-size: 1rem;
+			font-weight: 500;
+			line-height: 1.45;
+			text-align: left;
+			width: 100%;
+			padding: 1.25rem 1.25rem;
+			background-color: transparent;
+			color: var(--headerColor);
+			border: none;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			transition: color var(--duration-fast) var(--ease-out);
+
+			&:hover {
+				cursor: pointer;
+				color: var(--primaryInk);
+			}
+		}
+
+		.cs-q-wrap {
+			display: flex;
+			align-items: baseline;
+			gap: 0.875rem;
+		}
+
+		.cs-q-num {
+			font-size: 0.8125rem;
+			font-weight: 500;
+			color: var(--mutedTextColor);
+			flex-shrink: 0;
+		}
+
+		.cs-icon {
+			width: 1.75rem;
+			height: 1.75rem;
+			border-radius: var(--radius-sm);
+			border: 1px solid var(--borderLight);
+			background-color: transparent;
+			color: var(--mutedTextColor);
+			position: relative;
+			flex-shrink: 0;
+			transition:
+				background-color var(--duration-fast) var(--ease-out),
+				border-color var(--duration-fast) var(--ease-out),
+				color var(--duration-fast) var(--ease-out);
+
+			&::before,
+			&::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				background-color: currentColor;
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					opacity var(--duration-fast) var(--ease-out);
+			}
+
+			&::before {
+				width: 0.6875rem;
+				height: 1.5px;
+				transform: translate(-50%, -50%);
+			}
+
+			&::after {
+				width: 1.5px;
+				height: 0.6875rem;
+				transform: translate(-50%, -50%);
+			}
+		}
+
+		.cs-answer-wrap {
+			display: grid;
+			grid-template-rows: 0fr;
+			transition: grid-template-rows var(--duration-base) var(--ease-out);
+		}
+
+		.cs-answer-inner {
+			overflow: hidden;
+		}
+
+		.cs-item-text {
+			font-size: 0.9375rem;
+			line-height: 1.65;
+			margin: 0;
+			padding: 0 1.25rem 1.25rem 3.125rem;
+			color: var(--bodyTextColor);
+		}
+	}
+
+	/* Desktop - 1024px */
+	@media only screen and (min-width: 64rem) {
+		.cs-faq-section {
+			.cs-container {
+				flex-direction: row;
+				justify-content: space-between;
+				align-items: flex-start;
+				gap: 4rem;
+			}
+
+			.cs-content {
+				width: 38%;
+				flex: none;
+				position: sticky;
+				top: 6.5rem;
+			}
+		}
+	}
+
+	/* Dark Mode */
+	:global(body.dark-mode) .cs-faq-section {
+		background-color: var(--surfaceDark);
+		border-bottom-color: var(--borderDark);
+
+		.cs-faq-item {
+			background-color: var(--medium);
+			border-color: var(--borderDark);
+
+			&.active {
+				border-color: var(--borderDarkStrong);
+				box-shadow: inset 3px 0 0 var(--primaryLight);
+
+				.cs-icon {
+					background-color: var(--accent);
+					border-color: var(--borderDarkStrong);
+					color: var(--primaryLight);
+				}
+			}
+		}
+
+		.cs-icon {
+			border-color: var(--borderDark);
+		}
+	}
+</style>
+
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const buttons = document.querySelectorAll<HTMLButtonElement>(".cs-faq-section .cs-button");
+		buttons.forEach((button) => {
+			if (button.dataset.faqBound === "true") return;
+			button.dataset.faqBound = "true";
+
+			button.addEventListener("click", () => {
+				const item = button.closest(".cs-faq-item");
+				if (!item) return;
+				const isActive = item.classList.toggle("active");
+				button.setAttribute("aria-expanded", isActive ? "true" : "false");
+			});
+		});
+	});
+</script>

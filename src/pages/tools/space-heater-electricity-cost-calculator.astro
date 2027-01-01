@@ -1,0 +1,448 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How much does a 1500W space heater cost to run overnight (8 hours)?",
+		answer:
+			"At the U.S. average rate of $0.17/kWh, a 1,500W heater running non-stop for 8 hours uses 12 kWh and costs $2.04 per night. With a built-in thermostat cycling on 65% of the time in a closed bedroom, the real overnight cost drops to roughly $1.33.",
+	},
+	{
+		question: "Are oil-filled radiator heaters cheaper to run than ceramic fan heaters?",
+		answer:
+			"Both convert 100% of electricity into heat, so 1,500W costs the same per hour on either unit. However, oil-filled radiators hold heat longer after the thermostat clicks off and often allow lower 600W or 900W eco steps, which can trim real monthly kWh in closed rooms.",
+	},
+	{
+		question: "Is it cheaper to run a space heater or central gas heating?",
+		answer:
+			"Heating a whole home with electric space heaters is usually much more expensive than a natural gas furnace or heat pump. A space heater only saves money when you turn the whole-house thermostat down 5 to 8 degrees and heat just one occupied room.",
+	},
+	{
+		question: "Why should a 1500W space heater never be plugged into an extension cord or power strip?",
+		answer:
+			"A 1,500W heater draws 12.5 amps continuously, which is right at the 80% continuous load limit of a standard 15-amp U.S. household circuit. Extension cords, power strips, and light-duty smart plugs can overheat and cause fire hazards.",
+	},
+];
+---
+
+<ToolLayout slug="space-heater-electricity-cost-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="sh-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Space Heater Settings</span>
+				<span class="wt-label-hint">Includes thermostat cycling</span>
+			</div>
+
+			<StateRateSelect selectId="sh-state" rateInputId="sh-rate" />
+
+			<div class="wt-field">
+				<span class="wt-label">Heater Heat Setting</span>
+				<div class="wt-presets" id="sh-watt-presets">
+					<button type="button" class="wt-preset-btn" data-watts="750">
+						Low (750W)
+					</button>
+					<button type="button" class="wt-preset-btn" data-watts="900">
+						Eco Oil Radiator (900W)
+					</button>
+					<button type="button" class="wt-preset-btn" data-watts="1000">
+						Medium (1000W)
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-watts="1500">
+						High (1500W)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="sh-watts">Heater Wattage (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="sh-watts"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="1500"
+							min="200"
+							max="3000"
+							step="50"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="sh-hours">Hours per Day / Night</label>
+					<div class="wt-input-wrap">
+						<input
+							id="sh-hours"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="8"
+							min="0.5"
+							max="24"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<div class="wt-label-row">
+					<label class="wt-label" for="sh-duty">Thermostat Active Duty Cycle</label>
+					<span class="wt-label-hint" id="sh-duty-label">65% active heating</span>
+				</div>
+				<input
+					id="sh-duty"
+					type="range"
+					min="30"
+					max="100"
+					step="5"
+					value="65"
+				/>
+				<div class="wt-presets" id="sh-duty-presets">
+					<button type="button" class="wt-preset-btn" data-duty="50">
+						50% Well-Insulated
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-duty="65">
+						65% Typical Bedroom
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="80">
+						80% Drafty Room
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="100">
+						100% Continuous
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="sh-days">Days per Month</label>
+					<div class="wt-input-wrap">
+						<input
+							id="sh-days"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="30"
+							min="1"
+							max="31"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">days</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="sh-months">Winter Season Length</label>
+					<div class="wt-input-wrap">
+						<input
+							id="sh-months"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="4"
+							min="1"
+							max="12"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">months</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Space Heater Cost Estimate</span>
+				<span class="wt-label-hint" id="sh-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Estimated Monthly Cost</div>
+				<div class="wt-result-value" id="sh-out-monthly">$39.78</div>
+				<div class="wt-result-sub" id="sh-out-monthly-kwh">
+					234.0 kWh/month (at 65% thermostat duty cycle)
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Cost per Night / Day</span>
+					<span class="wt-stat-val" id="sh-out-daily">$1.33</span>
+					<span class="wt-stat-note" id="sh-out-daily-kwh">7.80 kWh/day</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Average Cost per Hour</span>
+					<span class="wt-stat-val" id="sh-out-hourly">$0.166</span>
+					<span class="wt-stat-note" id="sh-out-eff-watts">975 W avg draw</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label" id="sh-season-label">4-Month Winter Cost</span>
+					<span class="wt-stat-val" id="sh-out-season">$159.12</span>
+					<span class="wt-stat-note" id="sh-out-season-kwh">936 kWh total</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">If Run 100% Non-Stop</span>
+					<span class="wt-stat-val" id="sh-out-max">$61.20</span>
+					<span class="wt-stat-note">Per month (no cycling)</span>
+				</div>
+			</div>
+
+			<ul class="wt-breakdown">
+				<li>
+					<span>Peak 120V Circuit Draw</span>
+					<strong id="sh-out-amps">12.5 A (15A circuit limit)</strong>
+				</li>
+				<li>
+					<span>Stepping Down to 750W Saves</span>
+					<strong id="sh-out-stepdown">$19.89/mo</strong>
+				</li>
+			</ul>
+
+			<div class="wt-note-banner is-warning" id="sh-safety-note">
+				Electrical safety: A 1,500W heater draws 12.5 amps on 120V. Always plug
+				directly into a wall outlet, never into power strips or extension cords.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="sh-affiliate-slot"
+		gearIds={["oilFilledHeater", "killAWattMeter", "wholeHomeMonitor"]}
+		defaultIds={["oilFilledHeater", "killAWattMeter"]}
+		heading="Hardware to Lower Space Heater Bills Safely"
+	/>
+
+	<div slot="formula">
+		<p>
+			Electric resistance space heaters convert virtually 100% of consumed
+			electricity into heat, whether ceramic, infrared, or oil-filled. What
+			changes your real utility bill is wattage step selection and how often the
+			thermostat cycles off:
+		</p>
+		<div class="wt-formula-box">
+			Effective Avg Watts = Heater Watts x (Duty Cycle % / 100)<br />
+			Daily kWh = (Effective Avg Watts x Hours per Day) / 1,000<br />
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+		</div>
+		<p>
+			To test whether your room holds heat well, compare your winter bill here
+			with our
+			<a href="/tools/heat-pump-water-heater-savings-calculator/">heat pump savings tool</a>
+			or check general devices in the
+			<a href="/tools/appliance-electricity-cost-calculator/">appliance electricity cost calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Comparison of 8 hours per night (30 nights/month) across common U.S.
+			state electricity rates, assuming a realistic 65% thermostat duty cycle:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Heater Setting</th>
+						<th>Effective Avg Load (65%)</th>
+						<th>Texas ($0.15/kWh)</th>
+						<th>U.S. Avg ($0.17/kWh)</th>
+						<th>New York ($0.24/kWh)</th>
+						<th>California ($0.32/kWh)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Low (750 W)</td>
+						<td>488 W</td>
+						<td>$17.55 / mo</td>
+						<td>$19.89 / mo</td>
+						<td>$28.08 / mo</td>
+						<td>$37.44 / mo</td>
+					</tr>
+					<tr>
+						<td>Eco Radiator (900 W)</td>
+						<td>585 W</td>
+						<td>$21.06 / mo</td>
+						<td>$23.87 / mo</td>
+						<td>$33.70 / mo</td>
+						<td>$44.93 / mo</td>
+					</tr>
+					<tr>
+						<td>Medium (1,000 W)</td>
+						<td>650 W</td>
+						<td>$23.40 / mo</td>
+						<td>$26.52 / mo</td>
+						<td>$37.44 / mo</td>
+						<td>$49.92 / mo</td>
+					</tr>
+					<tr>
+						<td>High (1,500 W)</td>
+						<td>975 W</td>
+						<td>$35.10 / mo</td>
+						<td>$39.78 / mo</td>
+						<td>$56.16 / mo</td>
+						<td>$74.88 / mo</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initSpaceHeaterCalc() {
+		const root = document.getElementById("sh-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("sh-rate") as HTMLInputElement;
+		const wattsEl = document.getElementById("sh-watts") as HTMLInputElement;
+		const hoursEl = document.getElementById("sh-hours") as HTMLInputElement;
+		const dutyEl = document.getElementById("sh-duty") as HTMLInputElement;
+		const daysEl = document.getElementById("sh-days") as HTMLInputElement;
+		const monthsEl = document.getElementById("sh-months") as HTMLInputElement;
+
+		const wattBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>(
+				"#sh-watt-presets .wt-preset-btn",
+			),
+		);
+		const dutyBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>(
+				"#sh-duty-presets .wt-preset-btn",
+			),
+		);
+
+		const dutyLabel = document.getElementById("sh-duty-label")!;
+		const rateBadge = document.getElementById("sh-rate-badge")!;
+		const outMonthly = document.getElementById("sh-out-monthly")!;
+		const outMonthlyKwh = document.getElementById("sh-out-monthly-kwh")!;
+		const outDaily = document.getElementById("sh-out-daily")!;
+		const outDailyKwh = document.getElementById("sh-out-daily-kwh")!;
+		const outHourly = document.getElementById("sh-out-hourly")!;
+		const outEffWatts = document.getElementById("sh-out-eff-watts")!;
+		const seasonLabel = document.getElementById("sh-season-label")!;
+		const outSeason = document.getElementById("sh-out-season")!;
+		const outSeasonKwh = document.getElementById("sh-out-season-kwh")!;
+		const outMax = document.getElementById("sh-out-max")!;
+		const outAmps = document.getElementById("sh-out-amps")!;
+		const outStepdown = document.getElementById("sh-out-stepdown")!;
+		const safetyNote = document.getElementById("sh-safety-note")!;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const watts = Math.max(100, parseFloat(wattsEl.value) || 1500);
+			const hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 8));
+			const duty = Math.min(100, Math.max(30, parseFloat(dutyEl.value) || 65));
+			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			const months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 4));
+
+			const effWatts = watts * (duty / 100);
+			const dailyKwh = (effWatts * hours) / 1000;
+			const monthlyKwh = dailyKwh * days;
+			const seasonKwh = monthlyKwh * months;
+
+			const hourlyCost = (effWatts / 1000) * rate;
+			const dailyCost = dailyKwh * rate;
+			const monthlyCost = monthlyKwh * rate;
+			const seasonCost = seasonKwh * rate;
+			const maxMonthlyCost = ((watts * hours) / 1000) * days * rate;
+
+			const lowMonthlyCost =
+				((Math.min(750, watts) * (duty / 100) * hours) / 1000) * days * rate;
+			const stepSavings = Math.max(0, monthlyCost - lowMonthlyCost);
+			const peakAmps = watts / 120;
+
+			dutyLabel.textContent = `${duty}% active heating`;
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
+			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh/month (at ${duty}% thermostat duty cycle)`;
+			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
+			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
+			outHourly.textContent = `$${hourlyCost.toFixed(3)}`;
+			outEffWatts.textContent = `${Math.round(effWatts)} W avg draw`;
+			seasonLabel.textContent = `${months}-Month Winter Cost`;
+			outSeason.textContent = `$${seasonCost.toFixed(2)}`;
+			outSeasonKwh.textContent = `${Math.round(seasonKwh).toLocaleString("en-US")} kWh total`;
+			outMax.textContent = `$${maxMonthlyCost.toFixed(2)}`;
+
+			outAmps.textContent =
+				peakAmps >= 12
+					? `${peakAmps.toFixed(1)} A (near 15A breaker max)`
+					: `${peakAmps.toFixed(1)} A at 120V`;
+			outStepdown.textContent =
+				stepSavings > 0.01
+					? `$${stepSavings.toFixed(2)}/mo`
+					: "Already at or below 750W";
+
+			safetyNote.classList.toggle("is-warning", peakAmps >= 12);
+			safetyNote.textContent =
+				peakAmps >= 12
+					? `Circuit warning: ${Math.round(watts)}W pulls ${peakAmps.toFixed(1)}A at 120V. Plug directly into a wall receptacle and avoid sharing the circuit with hair dryers or microwaves.`
+					: `At ${Math.round(watts)}W (${peakAmps.toFixed(1)}A), circuit load is moderate. Still plug space heaters directly into wall outlets rather than extension cords.`;
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"sh-affiliate-slot",
+					[
+						{
+							id: "oilFilledHeater",
+							reason: `Your seasonal bill is estimated at $${seasonCost.toFixed(0)}. A thermostat-controlled oil radiator with 600W/900W eco steps avoids 1,500W spikes overnight.`,
+						},
+						{
+							id: monthlyCost >= 50 ? "wholeHomeMonitor" : "killAWattMeter",
+							reason:
+								monthlyCost >= 50
+									? `At $${monthlyCost.toFixed(2)}/mo, tracking heating circuits from the main breaker panel safely monitors winter spikes without inline plug adapters.`
+									: "Check short-term real wattage draw on low/eco settings (never leave heaters permanently on extension cords or unrated plugs).",
+						},
+					],
+					`Matched Gear for a $${monthlyCost.toFixed(0)}/Month Heating Load`,
+				);
+			}
+		}
+
+		wattBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				wattBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				wattsEl.value = btn.dataset.watts || "1500";
+				calculate();
+			});
+		});
+
+		dutyBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				dutyEl.value = btn.dataset.duty || "65";
+				calculate();
+			});
+		});
+
+		[rateEl, wattsEl, hoursEl, dutyEl, daysEl, monthsEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === wattsEl) {
+					wattBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				if (el === dutyEl) {
+					dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initSpaceHeaterCalc);
+</script>

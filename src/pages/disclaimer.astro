@@ -1,0 +1,184 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { BUSINESS, SITE } from "@data/client";
+import "@styles/tools.less";
+
+const pageTitle = "Affiliate Disclosure & Technical Disclaimer | WattRun Calc";
+const pageDescription =
+	"Amazon Associates affiliate disclosure, U.S. utility estimate limitations, and electrical safety disclaimer for WattRun Calc.";
+const effectiveDate = "December 31, 2026";
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<div class="wt-page">
+		<div class="wt-container wt-container--narrow">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Disclaimer &amp; Affiliate Disclosure</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				<span class="wt-cat-tag">Transparency &amp; Safety</span>
+				<h1>Affiliate Disclosure &amp; Technical Disclaimer</h1>
+				<p class="wt-lead">
+					Effective Date: <span class="cs-mono">{effectiveDate}</span> ·
+					Applies to <span class="cs-mono">{SITE.url}</span>
+				</p>
+			</header>
+
+			<div class="wt-disclosure-callout">
+				<h2>Amazon Associates Program Disclosure</h2>
+				<p>
+					<strong>
+						As an Amazon Associate, I earn from qualifying purchases.
+					</strong>
+				</p>
+				<p>
+					WattRun Calc is a participant in the Amazon Services LLC Associates
+					Program, an affiliate advertising program designed to provide a means
+					for sites to earn advertising fees by advertising and linking to
+					Amazon.com. We also participate in direct affiliate programs with
+					selected portable power station, solar, and home energy equipment
+					brands.
+				</p>
+			</div>
+
+			<div class="wt-legal-flow">
+				<section class="wt-section">
+					<h2>1. How Affiliate Links &amp; Product Pricing Work</h2>
+					<p>
+						When you click a "Check Current Price on Amazon" button or other
+						retailer link beneath a calculator result or inside a guide, we may
+						receive a small commission if you make a qualifying purchase—at zero
+						extra cost to you.
+					</p>
+					<p>
+						Product prices, promotional discounts, stock status, and
+						manufacturer specifications change frequently. For accuracy and
+						program compliance, WattRun Calc does not display fixed retail USD
+						prices for linked hardware; always verify the live price, warranty
+						terms, and technical ratings directly on Amazon or the
+						manufacturer's checkout page before purchasing.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>2. Electricity Cost &amp; Battery Runtime Estimates</h2>
+					<p>
+						All calculations on WattRun Calc are provided for informational and
+						planning purposes only. Actual residential electric bills and
+						outage battery runtimes can differ from calculated estimates due to:
+					</p>
+					<ul>
+						<li>
+							Local utility tiered rates, Time-of-Use (TOU) peak surcharges,
+							fuel adjustment fees, fixed monthly meter charges, and state
+							taxes.
+						</li>
+						<li>
+							Appliance age, ambient room temperature, dirty coils or filters,
+							and real-world compressor or thermostat cycling behavior.
+						</li>
+						<li>
+							Battery cell temperature, state of health (aging cycles), cable
+							gauge voltage drop, and individual inverter efficiency curves.
+						</li>
+					</ul>
+					<p>
+						Statewide utility rates preloaded in our calculators reflect U.S.
+						Energy Information Administration (EIA) residential averages and
+						should be replaced with the exact $/kWh rate printed on your recent
+						utility statement for maximum precision.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>3. Electrical, Generator &amp; Medical Backup Safety</h2>
+					<p>
+						Content and sizing outputs on WattRun Calc do not constitute
+						licensed electrical engineering, HVAC, home wiring, or medical
+						advice.
+					</p>
+					<ul>
+						<li>
+							<strong>Home Wiring &amp; Transfer Switches:</strong> Any 240V
+							circuit installation, EV charger hardwiring, generator interlock
+							kit, or manual transfer switch must comply with local building
+							codes and the National Electrical Code (NEC) and should be
+							installed or inspected by a licensed electrician.
+						</li>
+						<li>
+							<strong>Carbon Monoxide Hazard:</strong> Gasoline, propane, and
+							natural gas generators produce lethal carbon monoxide gas. Operate
+							fuel generators exclusively outdoors, at least 20 feet away from
+							homes, open windows, vents, and garages.
+						</li>
+						<li>
+							<strong>High-Draw Plug-In Heaters:</strong> Always plug 1,500W
+							space heaters directly into a dedicated wall outlet—never into
+							extension cords, power strips, or unrated smart plugs.
+						</li>
+						<li>
+							<strong>Medical Devices (CPAP / Oxygen):</strong> Battery runtime
+							estimates for CPAP and medical equipment are approximations. Test
+							your actual machine and battery combination during normal grid
+							conditions and consult your medical equipment supplier for
+							critical backup requirements.
+						</li>
+					</ul>
+				</section>
+
+				<section class="wt-section">
+					<h2>4. Questions</h2>
+					<p>
+						If you have questions regarding this disclosure or want to report a
+						technical inaccuracy, contact us at
+						<a href={`mailto:${BUSINESS.email}`} class="cs-mono">
+							{BUSINESS.email}
+						</a>.
+					</p>
+				</section>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-disclosure-callout {
+		padding: 1.35rem 1.5rem;
+		margin-bottom: 2rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-left: 3px solid var(--primary);
+		border-radius: var(--radius-md);
+
+		h2 {
+			font-size: 1.0625rem;
+			margin: 0 0 0.5rem;
+			color: var(--headerColor);
+		}
+
+		p {
+			font-size: 0.9375rem;
+			line-height: 1.6;
+			color: var(--bodyTextColor);
+			margin: 0 0 0.6rem;
+
+			&:last-child {
+				margin-bottom: 0;
+			}
+		}
+	}
+
+	.wt-legal-flow {
+		display: flex;
+		flex-direction: column;
+		gap: 1.85rem;
+
+		a {
+			color: var(--primaryInk);
+		}
+	}
+</style>

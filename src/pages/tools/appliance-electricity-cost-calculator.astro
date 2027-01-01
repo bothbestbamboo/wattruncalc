@@ -1,0 +1,438 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How do I find the exact wattage of my household appliance?",
+		answer:
+			"Check the silver or white nameplate sticker on the back, bottom, or cord tag of the device. If it lists Volts and Amps instead of Watts, multiply Volts by Amps (for example, 120V x 10A = 1,200W). For devices that cycle on and off like fridges or dehumidifiers, a plug-in watt meter gives the most accurate real-world kWh.",
+	},
+	{
+		question: "What is the average U.S. residential electricity rate?",
+		answer:
+			"The U.S. national residential average is around $0.17 per kWh, but actual rates vary widely by state and utility plan, from roughly $0.11/kWh in Idaho and North Dakota to over $0.30/kWh in California, Massachusetts, and Hawaii.",
+	},
+	{
+		question: "Why is my actual electric bill lower than nameplate wattage math?",
+		answer:
+			"Many heating and cooling appliances do not pull maximum wattage continuously. Thermostats and compressors cycle off once target temperatures are reached, so actual average power draw is often 35% to 70% of the maximum label rating.",
+	},
+	{
+		question: "Does standby phantom power add noticeably to my monthly bill?",
+		answer:
+			"A single idle charger draws under 1W, costing pennies per year, but always-on devices like cable boxes, older game consoles, desktop PCs left awake, and home servers drawing 30W to 100W continuously can add $4 to $15 per month.",
+	},
+];
+
+const presets = [
+	{ label: "Space Heater (1500W)", watts: 1500, hours: 6 },
+	{ label: "Window AC (900W)", watts: 900, hours: 8 },
+	{ label: "Refrigerator (180W avg)", watts: 180, hours: 24 },
+	{ label: "Dehumidifier (500W)", watts: 500, hours: 10 },
+	{ label: "Gaming PC (350W)", watts: 350, hours: 4 },
+	{ label: "Electric Dryer (3000W)", watts: 3000, hours: 1 },
+	{ label: "Microwave (1100W)", watts: 1100, hours: 0.5 },
+	{ label: "65-in LED TV (120W)", watts: 120, hours: 5 },
+	{ label: "Box Fan (75W)", watts: 75, hours: 8 },
+	{ label: "Wi-Fi Router (12W)", watts: 12, hours: 24 },
+];
+---
+
+<ToolLayout slug="appliance-electricity-cost-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="app-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Appliance &amp; Utility Rate Inputs</span>
+				<span class="wt-label-hint">Updates instantly</span>
+			</div>
+
+			<StateRateSelect selectId="app-state" rateInputId="app-rate" />
+
+			<div class="wt-field">
+				<span class="wt-label">Quick Appliance Presets</span>
+				<div class="wt-presets" id="app-presets">
+					{
+						presets.map((p, idx) => (
+							<button
+								type="button"
+								class:list={["wt-preset-btn", { "is-active": idx === 0 }]}
+								data-watts={p.watts}
+								data-hours={p.hours}
+							>
+								{p.label}
+							</button>
+						))
+					}
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="app-watts">Appliance Power (Watts)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="app-watts"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="1500"
+							min="1"
+							max="50000"
+							step="1"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="app-qty">Quantity (Units)</label>
+					<input
+						id="app-qty"
+						type="number"
+						class="wt-input"
+						value="1"
+						min="1"
+						max="100"
+						step="1"
+						inputmode="numeric"
+					/>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="app-hours">Usage per Day (Hours)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="app-hours"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="6"
+							min="0.1"
+							max="24"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="app-days">Days Used per Month</label>
+					<div class="wt-input-wrap">
+						<input
+							id="app-days"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="30"
+							min="1"
+							max="31"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">days</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Estimated Electricity Cost</span>
+				<span class="wt-label-hint" id="app-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Monthly Electricity Cost</div>
+				<div class="wt-result-value" id="app-out-monthly">$45.90</div>
+				<div class="wt-result-sub" id="app-out-monthly-kwh">
+					270.0 kWh per month
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Cost per Hour</span>
+					<span class="wt-stat-val" id="app-out-hourly">$0.26</span>
+					<span class="wt-stat-note" id="app-out-hourly-kwh">1.50 kWh/hr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Cost per Day</span>
+					<span class="wt-stat-val" id="app-out-daily">$1.53</span>
+					<span class="wt-stat-note" id="app-out-daily-kwh">9.00 kWh/day</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Cost per Year</span>
+					<span class="wt-stat-val" id="app-out-yearly">$550.80</span>
+					<span class="wt-stat-note" id="app-out-yearly-kwh">3,240 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Total Active Load</span>
+					<span class="wt-stat-val" id="app-out-load">1,500 W</span>
+					<span class="wt-stat-note" id="app-out-amps">12.5 A at 120V</span>
+				</div>
+			</div>
+
+			<div class="wt-note-banner" id="app-alert">
+				Tip: Measure real plug-in wattage for 24 hours to account for thermostat
+				or compressor cycling.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="app-affiliate-slot"
+		gearIds={["killAWattMeter", "smartEnergyPlug", "wholeHomeMonitor"]}
+		defaultIds={["killAWattMeter", "smartEnergyPlug"]}
+		heading="Tools to Measure & Cut This Electricity Cost"
+	/>
+
+	<div slot="formula">
+		<p>
+			U.S. utilities bill residential electricity by the kilowatt-hour (kWh),
+			which equals 1,000 watts running continuously for one hour. This
+			calculator converts your device wattage into kilowatts, multiplies by your
+			runtime, and applies your state or custom utility rate:
+		</p>
+		<div class="wt-formula-box">
+			Daily kWh = (Watts x Quantity x Hours per Day) / 1,000<br />
+			Daily Cost = Daily kWh x Utility Rate ($/kWh)<br />
+			Monthly Cost = Daily Cost x Days per Month<br />
+			Yearly Cost = Monthly Cost x 12
+		</div>
+		<p>
+			If your appliance cycles on and off automatically, enter its average
+			operating watts or use our dedicated calculators for
+			<a href="/tools/space-heater-electricity-cost-calculator/">space heaters</a>,
+			<a href="/tools/air-conditioner-electricity-cost-calculator/">air conditioners</a>,
+			or <a href="/tools/dehumidifier-electricity-cost-calculator/">dehumidifiers</a>
+			that include built-in duty cycle controls.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			The table below shows typical U.S. household appliance wattage ranges and
+			estimated monthly bills at the national average of $0.17/kWh.
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Appliance</th>
+						<th>Typical Running Watts</th>
+						<th>Common Daily Use</th>
+						<th>Est. Monthly kWh</th>
+						<th>Est. Monthly Cost ($0.17/kWh)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Electric Space Heater (High)</td>
+						<td>1,500 W</td>
+						<td>6 hrs/day</td>
+						<td>270 kWh</td>
+						<td>$45.90</td>
+					</tr>
+					<tr>
+						<td>Window Air Conditioner (8,000 BTU)</td>
+						<td>700 to 900 W</td>
+						<td>8 hrs/day (70% cycle)</td>
+						<td>134 kWh</td>
+						<td>$22.85</td>
+					</tr>
+					<tr>
+						<td>Full-Size Refrigerator</td>
+						<td>120 to 200 W avg</td>
+						<td>24 hrs/day</td>
+						<td>115 kWh</td>
+						<td>$19.55</td>
+					</tr>
+					<tr>
+						<td>50-Pint Basement Dehumidifier</td>
+						<td>450 to 600 W</td>
+						<td>10 hrs/day</td>
+						<td>150 kWh</td>
+						<td>$25.50</td>
+					</tr>
+					<tr>
+						<td>Electric Clothes Dryer</td>
+						<td>2,500 to 4,000 W</td>
+						<td>1 hr/day</td>
+						<td>90 kWh</td>
+						<td>$15.30</td>
+					</tr>
+					<tr>
+						<td>Gaming PC + Monitor</td>
+						<td>300 to 500 W</td>
+						<td>4 hrs/day</td>
+						<td>48 kWh</td>
+						<td>$8.16</td>
+					</tr>
+					<tr>
+						<td>65-Inch LED TV</td>
+						<td>90 to 150 W</td>
+						<td>5 hrs/day</td>
+						<td>18 kWh</td>
+						<td>$3.06</td>
+					</tr>
+					<tr>
+						<td>Wi-Fi Router &amp; Modem</td>
+						<td>10 to 20 W</td>
+						<td>24 hrs/day</td>
+						<td>11 kWh</td>
+						<td>$1.87</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initApplianceCostCalc() {
+		const root = document.getElementById("app-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("app-rate") as HTMLInputElement;
+		const wattsEl = document.getElementById("app-watts") as HTMLInputElement;
+		const qtyEl = document.getElementById("app-qty") as HTMLInputElement;
+		const hoursEl = document.getElementById("app-hours") as HTMLInputElement;
+		const daysEl = document.getElementById("app-days") as HTMLInputElement;
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#app-presets .wt-preset-btn"),
+		);
+
+		const rateBadge = document.getElementById("app-rate-badge")!;
+		const outMonthly = document.getElementById("app-out-monthly")!;
+		const outMonthlyKwh = document.getElementById("app-out-monthly-kwh")!;
+		const outHourly = document.getElementById("app-out-hourly")!;
+		const outHourlyKwh = document.getElementById("app-out-hourly-kwh")!;
+		const outDaily = document.getElementById("app-out-daily")!;
+		const outDailyKwh = document.getElementById("app-out-daily-kwh")!;
+		const outYearly = document.getElementById("app-out-yearly")!;
+		const outYearlyKwh = document.getElementById("app-out-yearly-kwh")!;
+		const outLoad = document.getElementById("app-out-load")!;
+		const outAmps = document.getElementById("app-out-amps")!;
+		const alertBox = document.getElementById("app-alert")!;
+
+		const fmtMoney = (n: number) =>
+			n < 1 && n > 0 ? `$${n.toFixed(3)}` : `$${n.toFixed(2)}`;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const watts = Math.max(0, parseFloat(wattsEl.value) || 0);
+			const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+			const hours = Math.min(24, Math.max(0, parseFloat(hoursEl.value) || 0));
+			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+
+			const totalWatts = watts * qty;
+			const hourlyKwh = totalWatts / 1000;
+			const dailyKwh = hourlyKwh * hours;
+			const monthlyKwh = dailyKwh * days;
+			const yearlyKwh = monthlyKwh * 12;
+
+			const hourlyCost = hourlyKwh * rate;
+			const dailyCost = dailyKwh * rate;
+			const monthlyCost = monthlyKwh * rate;
+			const yearlyCost = yearlyKwh * rate;
+
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			outMonthly.textContent = fmtMoney(monthlyCost);
+			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month`;
+
+			outHourly.textContent = fmtMoney(hourlyCost);
+			outHourlyKwh.textContent = `${hourlyKwh.toFixed(2)} kWh/hr`;
+
+			outDaily.textContent = fmtMoney(dailyCost);
+			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
+
+			outYearly.textContent = `$${yearlyCost.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+			outYearlyKwh.textContent = `${Math.round(yearlyKwh).toLocaleString("en-US")} kWh/yr`;
+
+			outLoad.textContent = `${Math.round(totalWatts).toLocaleString("en-US")} W`;
+			const amps120 = totalWatts / 120;
+			const amps240 = totalWatts / 240;
+			outAmps.textContent =
+				totalWatts >= 2000
+					? `${amps240.toFixed(1)} A at 240V`
+					: `${amps120.toFixed(1)} A at 120V`;
+
+			alertBox.classList.remove("is-warning", "is-success");
+			if (monthlyCost >= 40) {
+				alertBox.classList.add("is-warning");
+				alertBox.textContent = `High-draw load: At $${monthlyCost.toFixed(2)}/mo ($${yearlyCost.toFixed(0)}/yr), verifying true duty-cycle wattage with an energy meter often uncovers quick savings.`;
+			} else if (monthlyCost <= 5) {
+				alertBox.classList.add("is-success");
+				alertBox.textContent = `Low-impact device: Under $5/month at $${rate.toFixed(2)}/kWh. Focus bigger bill-cutting efforts on heating, cooling, and water heating loads.`;
+			} else {
+				alertBox.textContent =
+					"Tip: Appliances with thermostats or compressors cycle off periodically, so actual monthly kWh can be 25% to 50% lower than continuous max wattage.";
+			}
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				if (totalWatts >= 1800) {
+					aff.render(
+						"app-affiliate-slot",
+						[
+							{
+								id: "wholeHomeMonitor",
+								reason: `Your ${Math.round(totalWatts)}W load is likely a 240V or dedicated-circuit appliance. A panel CT monitor tracks exact circuit kWh safely.`,
+							},
+							{
+								id: "killAWattMeter",
+								reason:
+									"For standard 120V plug-in appliances up to 15A, verify actual live watts and cumulative kWh directly at the wall outlet.",
+							},
+						],
+						"Matched Energy Monitors for Heavy Loads (1,800W+)",
+					);
+				} else {
+					aff.render(
+						"app-affiliate-slot",
+						[
+							{
+								id: "killAWattMeter",
+								reason: `Measure real-world kWh for this ${Math.round(totalWatts)}W device instead of guessing from its maximum label rating.`,
+							},
+							{
+								id: "smartEnergyPlug",
+								reason: `At ${hours} hrs/day ($${monthlyCost.toFixed(2)}/mo), automatic schedules and live kWh tracking help eliminate accidental idle hours.`,
+							},
+						],
+						"Matched Tools to Measure & Reduce Plug-In Energy Use",
+					);
+				}
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				wattsEl.value = btn.dataset.watts || "1500";
+				hoursEl.value = btn.dataset.hours || "6";
+				qtyEl.value = "1";
+				calculate();
+			});
+		});
+
+		[rateEl, wattsEl, qtyEl, hoursEl, daysEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === wattsEl || el === hoursEl) {
+					presetBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initApplianceCostCalc);
+</script>

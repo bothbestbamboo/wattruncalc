@@ -1,0 +1,548 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How do I calculate starting surge watts when running multiple appliances on a generator?",
+		answer:
+			"Add up the running watts of every appliance you plan to run at the same time, then add only the single largest additional starting surge increment (Starting Watts minus Running Watts). Motor-driven appliances like refrigerators and sump pumps rarely start at the exact same millisecond, though adding a 20% safety buffer protects against overlapping starts.",
+	},
+	{
+		question: "Why should I add extra generator wattage if I plan to run on propane?",
+		answer:
+			"Propane has slightly lower energy density than gasoline, so dual-fuel and tri-fuel generators typically produce 8% to 12% fewer watts on propane (and 15% to 20% fewer on natural gas) than their headline gasoline rating. Always size against the propane running rating if you rely on propane tanks.",
+	},
+	{
+		question: "What size generator runs a refrigerator, sump pump, furnace blower, and lights?",
+		answer:
+			"That classic emergency setup totals roughly 2,800 running watts and 4,100 peak starting watts. With a 20% safety margin, a 3,500W to 4,500W inverter generator handles those circuits smoothly without running at redline.",
+	},
+	{
+		question: "When do I need a 240V generator instead of a 120V portable inverter?",
+		answer:
+			"Any appliance wired to a double-pole breaker in your home panel—such as a 240V well pump, central air conditioner, electric water heater, or electric dryer—requires a 240V generator with a 30A (L14-30) or 50A (14-50) outlet connected via a proper transfer switch or interlock kit.",
+	},
+];
+
+const appliances = [
+	{
+		id: "fridge",
+		name: "Refrigerator / Freezer",
+		run: 700,
+		start: 1800,
+		v240: false,
+		checked: true,
+	},
+	{
+		id: "sump",
+		name: "Basement Sump Pump (1/2 HP)",
+		run: 1000,
+		start: 2100,
+		v240: false,
+		checked: true,
+	},
+	{
+		id: "furnace",
+		name: "Gas Furnace Blower (1/2 HP)",
+		run: 800,
+		start: 1800,
+		v240: false,
+		checked: true,
+	},
+	{
+		id: "essentials",
+		name: "Wi-Fi, LED Lights & Phone Chargers",
+		run: 300,
+		start: 300,
+		v240: false,
+		checked: true,
+	},
+	{
+		id: "freezer",
+		name: "Chest / Upright Deep Freezer",
+		run: 500,
+		start: 1200,
+		v240: false,
+		checked: false,
+	},
+	{
+		id: "window-ac",
+		name: "Window AC (10,000 BTU)",
+		run: 1200,
+		start: 2800,
+		v240: false,
+		checked: false,
+	},
+	{
+		id: "microwave",
+		name: "Microwave Oven (1,000W)",
+		run: 1000,
+		start: 1000,
+		v240: false,
+		checked: false,
+	},
+	{
+		id: "space-heater",
+		name: "Electric Space Heater (High)",
+		run: 1500,
+		start: 1500,
+		v240: false,
+		checked: false,
+	},
+	{
+		id: "well-pump",
+		name: "Submersible Well Pump (1 HP, 240V)",
+		run: 1500,
+		start: 4000,
+		v240: true,
+		checked: false,
+	},
+	{
+		id: "central-ac",
+		name: "Central Air Conditioner (3-Ton, 240V)",
+		run: 3500,
+		start: 7000,
+		v240: true,
+		checked: false,
+	},
+	{
+		id: "water-heater",
+		name: "Electric Tank Water Heater (240V)",
+		run: 4500,
+		start: 4500,
+		v240: true,
+		checked: false,
+	},
+];
+---
+
+<ToolLayout slug="backup-generator-wattage-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="gen-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Select Essential Outage Circuits</span>
+				<span class="wt-label-hint">Running W / Starting Surge W</span>
+			</div>
+
+			<div class="wt-load-list" id="gen-load-list">
+				{
+					appliances.map((item) => (
+						<label class="wt-load-row" for={`gen-item-${item.id}`}>
+							<input
+								id={`gen-item-${item.id}`}
+								type="checkbox"
+								checked={item.checked}
+								data-run={item.run}
+								data-start={item.start}
+								data-v240={item.v240 ? "true" : "false"}
+								data-name={item.name}
+							/>
+							<span>
+								<span class="wt-load-name">{item.name}</span>
+								<span class="wt-load-meta">
+									{item.v240 ? "240V double-pole circuit" : "120V standard circuit"}
+								</span>
+							</span>
+							<span class="wt-load-watts">
+								{item.run.toLocaleString("en-US")}W /{" "}
+								{item.start.toLocaleString("en-US")}W
+							</span>
+						</label>
+					))
+				}
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="gen-custom-run">Extra Running Load (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="gen-custom-run"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="0"
+							min="0"
+							max="15000"
+							step="50"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="gen-custom-start">Extra Starting Peak (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="gen-custom-start"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="0"
+							min="0"
+							max="20000"
+							step="50"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<label class="wt-label" for="gen-margin">Safety Headroom &amp; Fuel Allowance</label>
+				<select id="gen-margin" class="wt-select">
+					<option value="1.15">15% Headroom (Tight Gasoline Sizing)</option>
+					<option value="1.20" selected>
+						20% Headroom (Recommended Standard)
+					</option>
+					<option value="1.30">
+						30% Headroom (Propane Derating / High Altitude)
+					</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Recommended Generator Size</span>
+				<span class="wt-label-hint" id="gen-volt-badge">120V Sufficient</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Recommended Generator Rating</div>
+				<div class="wt-result-value" id="gen-out-rec">3,400W / 4,700W</div>
+				<div class="wt-result-sub" id="gen-out-rec-sub">
+					Running watts / Starting surge watts (includes 20% headroom)
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Raw Running Load</span>
+					<span class="wt-stat-val" id="gen-out-raw-run">2,800 W</span>
+					<span class="wt-stat-note" id="gen-out-count">4 circuits selected</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Raw Peak Surge Load</span>
+					<span class="wt-stat-val" id="gen-out-raw-start">3,900 W</span>
+					<span class="wt-stat-note" id="gen-out-surge-src">Largest surge: +1,100W</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Circuit Voltage Needed</span>
+					<span class="wt-stat-val" id="gen-out-voltage">120V</span>
+					<span class="wt-stat-note" id="gen-out-outlet">Standard 20A / 30A</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Est. Fuel Burn (50% Load)</span>
+					<span class="wt-stat-val" id="gen-out-fuel">0.35 gal/hr</span>
+					<span class="wt-stat-note" id="gen-out-fuel-day">8.4 gal per 24 hrs</span>
+				</div>
+			</div>
+
+			<ul class="wt-breakdown">
+				<li>
+					<span>Suggested Generator Class</span>
+					<strong id="gen-out-class">4,000W to 5,500W Dual-Fuel Inverter</strong>
+				</li>
+				<li>
+					<span>Transfer Switch / Interlock Amp Tier</span>
+					<strong id="gen-out-amp">30A Inlet Recommended</strong>
+				</li>
+			</ul>
+
+			<div class="wt-note-banner" id="gen-note">
+				Safety: Always operate fuel generators outdoors at least 20 feet away
+				from windows, doors, and garages to prevent carbon monoxide poisoning.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="gen-affiliate-slot"
+		gearIds={[
+			"inverterGen2500",
+			"inverterGen4500",
+			"triFuelGen9000",
+			"powerStation2000",
+			"powerStation3600",
+		]}
+		defaultIds={["inverterGen4500", "powerStation3600"]}
+		heading="Matched Backup Generators & Quiet Battery Alternatives"
+	/>
+
+	<div slot="formula">
+		<p>
+			Motorized appliances (refrigerators, sump pumps, furnace blowers, and air
+			conditioners) draw 2 to 3 times their normal running watts for a split
+			second during startup. Standard residential generator sizing calculates:
+		</p>
+		<div class="wt-formula-box">
+			Total Running Watts = Sum of all active Running Watts<br />
+			Largest Surge Increment = Max(Starting Watts - Running Watts) across selected loads<br />
+			Peak Surge Load = Total Running Watts + Largest Surge Increment<br />
+			Recommended Size = Peak Loads x Headroom Multiplier (1.15 to 1.30)
+		</div>
+		<p>
+			If you only need quiet indoor backup for a fridge, CPAP, and Wi-Fi without
+			gasoline noise or fumes, compare battery runtime in our
+			<a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Typical running and motor starting surge wattage ratings for essential
+			U.S. home outage circuits:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Home Circuit / Appliance</th>
+						<th>Running Watts</th>
+						<th>Starting Surge Watts</th>
+						<th>Voltage</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Refrigerator / Freezer</td>
+						<td>400 to 700 W</td>
+						<td>1,200 to 2,200 W</td>
+						<td>120V</td>
+					</tr>
+					<tr>
+						<td>Sump Pump (1/2 HP)</td>
+						<td>800 to 1,050 W</td>
+						<td>1,800 to 2,200 W</td>
+						<td>120V</td>
+					</tr>
+					<tr>
+						<td>Gas Furnace Fan (1/2 HP)</td>
+						<td>700 to 900 W</td>
+						<td>1,600 to 2,000 W</td>
+						<td>120V</td>
+					</tr>
+					<tr>
+						<td>Window AC (10,000 BTU)</td>
+						<td>1,100 to 1,300 W</td>
+						<td>2,400 to 3,200 W</td>
+						<td>120V</td>
+					</tr>
+					<tr>
+						<td>Submersible Well Pump (1 HP)</td>
+						<td>1,500 W</td>
+						<td>3,500 to 4,200 W</td>
+						<td>240V</td>
+					</tr>
+					<tr>
+						<td>Central AC (3-Ton, No Soft Start)</td>
+						<td>3,200 to 3,800 W</td>
+						<td>6,500 to 8,000 W</td>
+						<td>240V</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initGeneratorCalc() {
+		const root = document.getElementById("gen-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const checkboxes = Array.from(
+			document.querySelectorAll<HTMLInputElement>(
+				"#gen-load-list input[type='checkbox']",
+			),
+		);
+		const customRunEl = document.getElementById(
+			"gen-custom-run",
+		) as HTMLInputElement;
+		const customStartEl = document.getElementById(
+			"gen-custom-start",
+		) as HTMLInputElement;
+		const marginEl = document.getElementById("gen-margin") as HTMLSelectElement;
+
+		const voltBadge = document.getElementById("gen-volt-badge")!;
+		const outRec = document.getElementById("gen-out-rec")!;
+		const outRecSub = document.getElementById("gen-out-rec-sub")!;
+		const outRawRun = document.getElementById("gen-out-raw-run")!;
+		const outCount = document.getElementById("gen-out-count")!;
+		const outRawStart = document.getElementById("gen-out-raw-start")!;
+		const outSurgeSrc = document.getElementById("gen-out-surge-src")!;
+		const outVoltage = document.getElementById("gen-out-voltage")!;
+		const outOutlet = document.getElementById("gen-out-outlet")!;
+		const outFuel = document.getElementById("gen-out-fuel")!;
+		const outFuelDay = document.getElementById("gen-out-fuel-day")!;
+		const outClass = document.getElementById("gen-out-class")!;
+		const outAmp = document.getElementById("gen-out-amp")!;
+		const noteBox = document.getElementById("gen-note")!;
+
+		const roundUp100 = (n: number) => Math.ceil(n / 100) * 100;
+
+		function calculate() {
+			let totalRun = 0;
+			let maxSurgeAdd = 0;
+			let maxSurgeName = "None";
+			let selectedCount = 0;
+			let needs240 = false;
+
+			checkboxes.forEach((cb) => {
+				if (!cb.checked) return;
+				selectedCount += 1;
+				const run = parseFloat(cb.dataset.run || "0");
+				const start = parseFloat(cb.dataset.start || "0");
+				const add = Math.max(0, start - run);
+				totalRun += run;
+				if (add > maxSurgeAdd) {
+					maxSurgeAdd = add;
+					maxSurgeName = cb.dataset.name || "Motor load";
+				}
+				if (cb.dataset.v240 === "true") {
+					needs240 = true;
+				}
+			});
+
+			const cRun = Math.max(0, parseFloat(customRunEl.value) || 0);
+			const cStart = Math.max(cRun, parseFloat(customStartEl.value) || 0);
+			if (cRun > 0) {
+				selectedCount += 1;
+				totalRun += cRun;
+				const cAdd = cStart - cRun;
+				if (cAdd > maxSurgeAdd) {
+					maxSurgeAdd = cAdd;
+					maxSurgeName = "Custom Load";
+				}
+			}
+
+			const rawPeak = totalRun + maxSurgeAdd;
+			const mult = parseFloat(marginEl.value) || 1.2;
+			const pct = Math.round((mult - 1) * 100);
+
+			const recRun = roundUp100(totalRun * mult);
+			const recStart = roundUp100(rawPeak * mult);
+
+			// Rough gasoline consumption estimate at average outage draw (~0.12 gal/hr per kW running load, min 0.15)
+			const galPerHr =
+				totalRun > 0 ? Math.max(0.15, (totalRun / 1000) * 0.13) : 0;
+			const galPerDay = galPerHr * 24;
+
+			voltBadge.textContent = needs240 ? "240V Required" : "120V Sufficient";
+			outRec.textContent = `${recRun.toLocaleString("en-US")}W / ${recStart.toLocaleString("en-US")}W`;
+			outRecSub.textContent = `Running watts / Starting surge watts (includes ${pct}% headroom)`;
+			outRawRun.textContent = `${totalRun.toLocaleString("en-US")} W`;
+			outCount.textContent = `${selectedCount} circuit${selectedCount === 1 ? "" : "s"} selected`;
+			outRawStart.textContent = `${rawPeak.toLocaleString("en-US")} W`;
+			outSurgeSrc.textContent =
+				maxSurgeAdd > 0
+					? `Top surge: +${maxSurgeAdd.toLocaleString("en-US")}W`
+					: "No motor surge added";
+
+			outVoltage.textContent = needs240 ? "120V / 240V" : "120V";
+			outOutlet.textContent =
+				needs240 || recRun >= 5500
+					? "L14-30 (30A) or 14-50 (50A)"
+					: recRun >= 2500
+						? "TT-30R / L14-30 (30A)"
+						: "Standard 120V 20A";
+
+			outFuel.textContent = `${galPerHr.toFixed(2)} gal/hr`;
+			outFuelDay.textContent = `${galPerDay.toFixed(1)} gal per 24 hrs`;
+
+			let genTier = "2,000W to 2,500W Quiet Inverter";
+			let ampTier = "Heavy-Duty 12-Gauge Cords or 15A/20A Inlet";
+			if (needs240 || recRun > 4200 || recStart > 5500) {
+				genTier =
+					recRun > 6500
+						? "8,500W to 10,000W+ Tri-Fuel Generator"
+						: "6,500W to 9,000W Dual-Fuel / Tri-Fuel Generator";
+				ampTier = recRun > 6500 ? "50A Transfer Switch / Interlock" : "30A 240V Interlock Kit";
+			} else if (recRun > 2000 || recStart > 2600) {
+				genTier = "4,000W to 5,500W Dual-Fuel Inverter";
+				ampTier = "30A Inlet Box & Interlock Recommended";
+			}
+
+			outClass.textContent = genTier;
+			outAmp.textContent = ampTier;
+
+			noteBox.classList.toggle("is-warning", needs240 || recStart >= 6000);
+			if (needs240) {
+				noteBox.textContent = `240V circuit selected (top surge: ${maxSurgeName}): You need a 120/240V split-phase generator wired through a code-compliant interlock or transfer switch. Installing an AC soft-start kit can cut central AC starting surge by 50% to 65%.`;
+			} else if (totalRun === 0) {
+				noteBox.textContent =
+					"Check at least one appliance on the left to size your backup generator.";
+			} else {
+				noteBox.textContent =
+					"Safety: Always run fuel generators outdoors at least 20 feet from windows and doors. Never backfeed a dryer outlet with a suicide cord.";
+			}
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				if (needs240 || recRun > 4200 || recStart > 5500) {
+					aff.render(
+						"gen-affiliate-slot",
+						[
+							{
+								id: "triFuelGen9000",
+								reason: `Your load requires ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W peak${needs240 ? " with 240V output" : ""}. A 9,500W-class tri-fuel unit covers heavy home circuits on gas, propane, or natural gas.`,
+							},
+							{
+								id: "inverterGen4500",
+								reason:
+									"If you drop central AC or electric water heating during outages, a quieter 4,500W inverter cuts fuel burn dramatically.",
+							},
+						],
+						`Matched Heavy-Duty Generators (${recRun.toLocaleString("en-US")}W+ Running)`,
+					);
+				} else if (recRun > 2000 || recStart > 2600) {
+					aff.render(
+						"gen-affiliate-slot",
+						[
+							{
+								id: "inverterGen4500",
+								reason: `Covers your ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W starting peak quietly with clean sine wave power safe for furnace boards and electronics.`,
+							},
+							{
+								id: "powerStation3600",
+								reason:
+									"Zero-fume indoor battery alternative capable of handling high surge loads quietly overnight between generator recharge runs.",
+							},
+						],
+						"Matched Midsize Inverter Generators & Home Battery Backup",
+					);
+				} else {
+					aff.render(
+						"gen-affiliate-slot",
+						[
+							{
+								id: "inverterGen2500",
+								reason: `Your compact ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W peak load fits a quiet, fuel-sipping 2,500W dual-fuel inverter generator.`,
+							},
+							{
+								id: "powerStation2000",
+								reason:
+									"No-gas, indoor-safe LiFePO4 battery station option for apartment, garage, or overnight quiet hours.",
+							},
+						],
+						"Matched Quiet 2,500W Generators & Battery Alternatives",
+					);
+				}
+			}
+		}
+
+		checkboxes.forEach((cb) => cb.addEventListener("change", calculate));
+		[customRunEl, customStartEl, marginEl].forEach((el) =>
+			el.addEventListener("input", calculate),
+		);
+		marginEl.addEventListener("change", calculate);
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initGeneratorCalc);
+</script>

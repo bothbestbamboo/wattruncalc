@@ -1,0 +1,199 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { BUSINESS, SITE } from "@data/client";
+import "@styles/tools.less";
+
+const pageTitle = "Privacy Policy | WattRun Calc";
+const pageDescription =
+	"Privacy Policy for WattRun Calc covering local browser calculations, cookies, advertising partners, affiliate links, and user privacy rights.";
+const canonicalUrl = `${SITE.url}/privacy-policy/`;
+const effectiveDate = "December 31, 2026";
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<div class="wt-page">
+		<div class="wt-container wt-container--narrow">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Privacy Policy</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				<span class="wt-cat-tag">Legal</span>
+				<h1>Privacy Policy</h1>
+				<p class="wt-lead">
+					Effective Date: <span class="cs-mono">{effectiveDate}</span> ·
+					Applies to <span class="cs-mono">https://wattruncalc.com</span>
+				</p>
+			</header>
+
+			<div class="wt-legal-flow">
+				<section class="wt-section">
+					<h2>1. Overview &amp; Client-Side Calculators</h2>
+					<p>
+						WattRun Calc ("we", "our", or "the Site") respects your privacy. All
+						electricity cost, battery runtime, and electrical unit calculators
+						on this website execute locally inside your web browser using
+						JavaScript. We do not require user accounts, logins, or registration
+						to use any calculator, and we do not transmit or store the wattage,
+						usage hours, or utility rate inputs you enter onto our servers.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>2. Information We Collect</h2>
+					<ul>
+						<li>
+							<strong>Browser Preferences (Local Storage):</strong> To improve
+							usability across calculators, your browser stores two simple
+							preferences locally using <code>localStorage</code>: your chosen
+							light/dark display theme and your last selected U.S. state
+							electricity rate. This data stays strictly on your device and can
+							be cleared anytime in your browser settings.
+						</li>
+						<li>
+							<strong>Voluntary Email Communications:</strong> If you email us
+							at <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>, we
+							receive your email address and message content solely to reply to
+							your inquiry or address a technical correction. We do not sell or
+							rent email addresses to third parties.
+						</li>
+						<li>
+							<strong>Standard Server &amp; Security Logs:</strong> Our hosting
+							and CDN provider (Cloudflare Pages) automatically processes basic
+							technical request metadata such as IP address, browser user agent,
+							referring URL, and timestamp to deliver pages fast and protect the
+							Site from automated abuse and DDoS attacks.
+						</li>
+					</ul>
+				</section>
+
+				<section class="wt-section">
+					<h2>3. Advertising, Cookies &amp; Third-Party Vendors</h2>
+					<p>
+						WattRun Calc may display advertisements served by third-party ad
+						networks, including Google AdSense and Journey by Mediavine. These
+						advertising partners may use cookies, web beacons, or similar
+						technologies to measure ad performance and serve ads based on your
+						prior visits to this website or other websites.
+					</p>
+					<ul>
+						<li>
+							Third-party vendors, including Google, use cookies to serve ads
+							based on a user's prior visits to your website or other websites.
+						</li>
+						<li>
+							Google's use of advertising cookies enables it and its partners to
+							serve ads based on your visit to WattRun Calc and other sites on
+							the Internet.
+						</li>
+						<li>
+							You may opt out of personalized advertising by visiting
+							<a
+								href="https://adssettings.google.com/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								Google Ads Settings
+							</a>
+							or the Digital Advertising Alliance opt-out portal at
+							<a
+								href="https://optout.aboutads.info/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								aboutads.info
+							</a>.
+						</li>
+					</ul>
+				</section>
+
+				<section class="wt-section">
+					<h2>4. Affiliate Links &amp; External Websites</h2>
+					<p>
+						WattRun Calc participates in affiliate marketing programs, including
+						the Amazon Services LLC Associates Program and portable power
+						station brand affiliate programs. When you click an outbound product
+						link (such as "Check Current Price on Amazon"), the destination
+						retailer may place a referral cookie in your browser to credit our
+						site if you make a qualifying purchase. Once you leave
+						wattruncalc.com, your activity is governed by that external
+						retailer's privacy policy.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>5. Your Privacy Rights (GDPR &amp; CCPA / CPRA)</h2>
+					<p>
+						Depending on your jurisdiction—including residents of California
+						(CCPA/CPRA), other U.S. states with consumer privacy laws, the
+						European Economic Area (EEA), and the United Kingdom (GDPR)—you may
+						have the right to:
+					</p>
+					<ul>
+						<li>
+							Request access to or deletion of any personal information you
+							directly emailed to us.
+						</li>
+						<li>
+							Control or reject non-essential cookies via your browser settings
+							or consent preferences where applicable.
+						</li>
+						<li>
+							Opt out of personalized advertising through industry opt-out tools
+							listed in Section 3.
+						</li>
+					</ul>
+					<p>
+						To exercise these rights regarding any correspondence with WattRun
+						Calc, contact us at
+						<a href={`mailto:${BUSINESS.email}`} class="cs-mono">
+							{BUSINESS.email}
+						</a>.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>6. Children's Privacy</h2>
+					<p>
+						WattRun Calc is intended for a general adult audience researching
+						household energy bills and electrical equipment. We do not knowingly
+						collect personal information from children under 13 years of age.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>7. Changes to This Policy</h2>
+					<p>
+						We may update this Privacy Policy periodically as we add new tools,
+						analytics, or advertising partners. The updated effective date will
+						always be posted at the top of this page.
+					</p>
+				</section>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-legal-flow {
+		display: flex;
+		flex-direction: column;
+		gap: 1.85rem;
+
+		a {
+			color: var(--primaryInk);
+		}
+
+		code {
+			font-family: var(--font-mono);
+			font-size: 0.875rem;
+			padding: 0.1rem 0.3rem;
+			background-color: var(--surfaceLight);
+			border: 1px solid var(--borderLight);
+			border-radius: 4px;
+		}
+	}
+</style>

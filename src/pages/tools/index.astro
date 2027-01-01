@@ -1,0 +1,271 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { SITE } from "@data/client";
+import {
+	TOOLS,
+	TOOL_CATEGORIES,
+	getToolUrl,
+	getToolsByCategory,
+} from "@data/tools";
+import "@styles/tools.less";
+
+const pageTitle =
+	"All 15 Electricity Cost & Backup Power Calculators | WattRun Calc";
+const pageDescription =
+	"Browse all 15 free US home electricity cost, portable power station runtime, backup generator sizing, and energy savings calculators.";
+const canonicalUrl = `${SITE.url}/tools/`;
+
+const schemaGraph = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "CollectionPage",
+			name: "WattRun Calc Tool Directory",
+			url: canonicalUrl,
+			description: pageDescription,
+			mainEntity: {
+				"@type": "ItemList",
+				numberOfItems: TOOLS.length,
+				itemListElement: TOOLS.map((tool, index) => ({
+					"@type": "ListItem",
+					position: index + 1,
+					name: tool.title,
+					url: `${SITE.url}${getToolUrl(tool.slug)}`,
+				})),
+			},
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "Home",
+					item: `${SITE.url}/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "Calculators",
+					item: canonicalUrl,
+				},
+			],
+		},
+	],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<script
+		slot="schema"
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaGraph)}
+	/>
+
+	<div class="wt-page">
+		<div class="wt-container">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Calculators</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				<span class="wt-cat-tag">15 Free Browser-Based Tools</span>
+				<h1>Electricity Cost &amp; Backup Power Calculators</h1>
+				<p class="wt-lead">
+					Every calculator runs locally in your browser with U.S. state utility
+					rates, real inverter efficiency math, and compressor duty cycles.
+				</p>
+			</header>
+
+			<div class="wt-hub-controls">
+				<div class="wt-hub-search">
+					<label class="wt-label" for="wt-hub-filter">Find a calculator</label>
+					<input
+						id="wt-hub-filter"
+						type="search"
+						class="wt-input"
+						placeholder="Filter by appliance or topic (e.g. CPAP, fridge, space heater, EV, amps)..."
+						autocomplete="off"
+					/>
+				</div>
+				<div class="wt-hub-jumps" aria-label="Jump to category">
+					{
+						TOOL_CATEGORIES.map((cat) => (
+							<a href={`#${cat.id}`} class="wt-preset-btn">
+								{cat.shortName} ({getToolsByCategory(cat.id).length})
+							</a>
+						))
+					}
+				</div>
+			</div>
+
+			<p class="wt-hub-empty" id="wt-hub-empty" hidden>
+				No calculators match that keyword. Try searching for "heater", "battery",
+				"fridge", "EV", or "watts".
+			</p>
+
+			<div class="wt-hub-sections">
+				{
+					TOOL_CATEGORIES.map((cat) => {
+						const items = getToolsByCategory(cat.id);
+						return (
+							<section
+								class="wt-section wt-hub-cat"
+								id={cat.id}
+								data-hub-category
+							>
+								<div class="wt-hub-cat-head">
+									<h2>{cat.name}</h2>
+									<p>{cat.description}</p>
+								</div>
+
+								<div class="wt-link-grid wt-link-grid--3">
+									{items.map((tool) => (
+										<a
+											href={getToolUrl(tool.slug)}
+											class="wt-tool-card"
+											data-hub-card
+											data-search={`${tool.title} ${tool.shortTitle} ${tool.summary} ${tool.keywords.join(" ")}`.toLowerCase()}
+										>
+											<div>
+												<div class="wt-card-top">
+													<span class="wt-card-badge">{tool.badge}</span>
+												</div>
+												<h3>{tool.shortTitle}</h3>
+												<p>{tool.summary}</p>
+											</div>
+											<span class="wt-card-arrow">Open calculator &rarr;</span>
+										</a>
+									))}
+								</div>
+							</section>
+						);
+					})
+				}
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-hub-controls {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1.15rem 1.25rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
+		margin-bottom: 2.25rem;
+	}
+
+	.wt-hub-search {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		max-width: 34rem;
+	}
+
+	.wt-hub-jumps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+
+		a {
+			text-decoration: none;
+		}
+	}
+
+	.wt-hub-sections {
+		display: flex;
+		flex-direction: column;
+		gap: 3rem;
+	}
+
+	.wt-hub-cat {
+		scroll-margin-top: 5.5rem;
+	}
+
+	.wt-hub-cat-head {
+		margin-bottom: 1.15rem;
+
+		p {
+			margin-top: 0.35rem;
+			max-width: 48rem;
+			font-size: 0.9375rem;
+			color: var(--mutedTextColor);
+		}
+	}
+
+	.wt-hub-empty {
+		padding: 1.25rem;
+		margin-bottom: 2rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
+		font-size: 0.9375rem;
+		color: var(--mutedTextColor);
+	}
+
+	@media only screen and (min-width: 58rem) {
+		.wt-hub-controls {
+			flex-direction: row;
+			align-items: flex-end;
+			justify-content: space-between;
+		}
+
+		.wt-hub-search {
+			flex: 1;
+		}
+	}
+</style>
+
+<script>
+	function initToolHubFilter() {
+		const input = document.getElementById(
+			"wt-hub-filter",
+		) as HTMLInputElement | null;
+		const emptyMsg = document.getElementById("wt-hub-empty");
+		if (!input || input.dataset.bound === "true") return;
+		input.dataset.bound = "true";
+
+		const categories = Array.from(
+			document.querySelectorAll<HTMLElement>("[data-hub-category]"),
+		);
+
+		function applyFilter() {
+			const q = input!.value.trim().toLowerCase();
+			let visibleTotal = 0;
+
+			categories.forEach((sec) => {
+				const cards = Array.from(
+					sec.querySelectorAll<HTMLElement>("[data-hub-card]"),
+				);
+				let secVisible = 0;
+
+				cards.forEach((card) => {
+					const haystack = card.dataset.search || "";
+					const match = !q || haystack.includes(q);
+					card.hidden = !match;
+					if (match) {
+						secVisible += 1;
+						visibleTotal += 1;
+					}
+				});
+
+				sec.hidden = secVisible === 0;
+			});
+
+			if (emptyMsg) {
+				emptyMsg.hidden = visibleTotal > 0;
+			}
+		}
+
+		input.addEventListener("input", applyFilter);
+	}
+
+	document.addEventListener("astro:page-load", initToolHubFilter);
+</script>

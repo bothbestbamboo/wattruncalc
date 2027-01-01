@@ -1,0 +1,517 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How long will a 1000Wh power station run a full-size refrigerator?",
+		answer:
+			"A standard full-size refrigerator pulls roughly 150W to 220W when the compressor is active, but the compressor typically cycles on only 35% to 45% of the time if you keep the doors closed. On a 1,024Wh LiFePO4 station (accounting for 85% AC inverter efficiency and 15W inverter idle draw), expect roughly 9 to 13 hours of real runtime.",
+	},
+	{
+		question: "Why does a refrigerator need a 1,200W+ inverter even though it averages under 100W?",
+		answer:
+			"When a refrigerator compressor kicks on from a dead stop, the motor draws a brief starting surge of 800W to 1,500W for 1 to 2 seconds. Compact 300Wh or 500Wh stations with 500W to 600W inverters often trip overload protection during startup even if average wattage looks small.",
+	},
+	{
+		question: "How long does food stay safe in an unopened refrigerator without power?",
+		answer:
+			"Per USDA food safety guidelines, an unopened refrigerator keeps perishable food safely below 40 F for about 4 hours, while a full, unopened freezer holds safe temperatures for roughly 48 hours (24 hours if half full). Plugging into a battery station before hour 4 prevents spoilage.",
+	},
+	{
+		question: "Can I extend refrigerator battery runtime during a multi-day blackout?",
+		answer:
+			"Yes. Keep doors closed as much as possible, turn off the automatic ice maker and door dispenser heater, and pack empty freezer space with frozen water jugs beforehand. You can also cycle the power station AC port on for 2 hours and off for 2 hours to eliminate continuous inverter standby drain.",
+	},
+];
+---
+
+<ToolLayout slug="refrigerator-backup-power-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="rf-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Refrigerator &amp; Power Station Specs</span>
+				<span class="wt-label-hint">Includes compressor duty cycle</span>
+			</div>
+
+			<div class="wt-field">
+				<span class="wt-label">Refrigerator / Freezer Presets</span>
+				<div class="wt-presets" id="rf-presets">
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-run="90"
+						data-surge="450"
+						data-duty="35"
+					>
+						Mini Fridge (90W)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-run="140"
+						data-surge="900"
+						data-duty="38"
+					>
+						Energy Star Fridge (140W)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn is-active"
+						data-run="200"
+						data-surge="1200"
+						data-duty="40"
+					>
+						Standard Full-Size (200W)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-run="260"
+						data-surge="1500"
+						data-duty="42"
+					>
+						Large French Door (260W)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-run="160"
+						data-surge="1000"
+						data-duty="33"
+					>
+						Chest Deep Freezer (160W)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<span class="wt-label">Power Station Battery Presets</span>
+				<div class="wt-presets" id="rf-wh-presets">
+					<button type="button" class="wt-preset-btn" data-wh="512">
+						512 Wh
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-wh="1024">
+						1,024 Wh
+					</button>
+					<button type="button" class="wt-preset-btn" data-wh="2048">
+						2,048 Wh
+					</button>
+					<button type="button" class="wt-preset-btn" data-wh="3600">
+						3,600 Wh
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="rf-wh">Battery Capacity (Wh)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="rf-wh"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="1024"
+							min="200"
+							max="20000"
+							step="16"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">Wh</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="rf-run-w">Compressor Running Watts</label>
+					<div class="wt-input-wrap">
+						<input
+							id="rf-run-w"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="200"
+							min="40"
+							max="900"
+							step="10"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<div class="wt-label-row">
+					<label class="wt-label" for="rf-duty">Compressor Duty Cycle</label>
+					<span class="wt-label-hint" id="rf-duty-label">40% active cycling</span>
+				</div>
+				<input
+					id="rf-duty"
+					type="range"
+					min="25"
+					max="70"
+					step="1"
+					value="40"
+				/>
+				<div class="wt-presets" id="rf-duty-presets">
+					<button type="button" class="wt-preset-btn" data-duty="33">
+						33% Cool / Door Closed
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-duty="40">
+						40% Normal Home
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="55">
+						55% Hot Summer Kitchen
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="rf-surge">Est. Starting Surge (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="rf-surge"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="1200"
+							min="200"
+							max="3000"
+							step="50"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="rf-idle">AC Inverter Idle Draw (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="rf-idle"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="15"
+							min="0"
+							max="50"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Fridge Outage Backup Runtime</span>
+				<span class="wt-label-hint">85% AC inverter efficiency</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Estimated Real-World Runtime</div>
+				<div class="wt-result-value" id="rf-out-runtime">9 hrs 10 mins</div>
+				<div class="wt-result-sub" id="rf-out-sub">
+					9.16 hours at 80W avg compressor draw + 15W inverter idle
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Average Fridge Draw</span>
+					<span class="wt-stat-val" id="rf-out-avg-w">80 W</span>
+					<span class="wt-stat-note" id="rf-out-daily-kwh">1.92 kWh/day (fridge only)</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Min. Inverter Surge Rating</span>
+					<span class="wt-stat-val" id="rf-out-surge">1,200 W+</span>
+					<span class="wt-stat-note">For compressor startup</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Battery Needed (24 Hours)</span>
+					<span class="wt-stat-val" id="rf-out-24h">2,682 Wh</span>
+					<span class="wt-stat-note">Continuous AC plug-in</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Battery Needed (48 Hours)</span>
+					<span class="wt-stat-val" id="rf-out-48h">5,365 Wh</span>
+					<span class="wt-stat-note">Without solar recharge</span>
+				</div>
+			</div>
+
+			<ul class="wt-breakdown">
+				<li>
+					<span>Usable Battery Output (at 85% AC Efficiency)</span>
+					<strong id="rf-out-usable">870 Wh</strong>
+				</li>
+				<li>
+					<span>Total Food-Safe Window (Runtime + 4h Unopened Buffer)</span>
+					<strong id="rf-out-safe">13.2 hrs</strong>
+				</li>
+			</ul>
+
+			<div class="wt-note-banner" id="rf-note">
+				Tip: Turning off the automatic ice maker and keeping the doors shut
+				prevents unnecessary 400W+ defrost and ice-harvest heating cycles.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="rf-affiliate-slot"
+		gearIds={[
+			"powerStation1000",
+			"powerStation2000",
+			"powerStation3600",
+			"killAWattMeter",
+		]}
+		defaultIds={["powerStation1000", "powerStation2000"]}
+		heading="Matched Power Stations Rated for Refrigerator Startup Surge"
+	/>
+
+	<div slot="formula">
+		<p>
+			Refrigerators do not draw their nameplate running wattage 24 hours a day.
+			Once cabinet temperature reaches 37 F, the compressor shuts off until heat
+			leaks back in. Realistic battery runtime combines the compressor duty
+			cycle with AC inverter overhead:
+		</p>
+		<div class="wt-formula-box">
+			Average Fridge Watts = Compressor Running Watts x (Duty Cycle % / 100)<br />
+			Total Battery Drain (W) = Average Fridge Watts + AC Inverter Idle Draw (W)<br />
+			Usable Capacity (Wh) = Rated Battery Wh x 0.85<br />
+			Estimated Runtime (Hours) = Usable Capacity (Wh) / Total Battery Drain (W)
+		</div>
+		<p>
+			Need to back up a refrigerator together with a sump pump, gas furnace, or
+			window AC? Combine all essential circuits in our
+			<a href="/tools/backup-generator-wattage-calculator/">backup generator wattage calculator</a>
+			or compare general devices in the
+			<a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Estimated outage backup hours (85% AC inverter efficiency, 15W inverter
+			idle draw, doors kept mostly closed) across common power station sizes:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Refrigeration Unit</th>
+						<th>Avg Load (Duty Cycle)</th>
+						<th>1,024 Wh Station</th>
+						<th>2,048 Wh Station</th>
+						<th>3,600 Wh Station</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Energy Star Top-Freezer (140W)</td>
+						<td>53 W (38%)</td>
+						<td>12.8 hrs</td>
+						<td>25.5 hrs</td>
+						<td>44.9 hrs</td>
+					</tr>
+					<tr>
+						<td>Standard Full-Size Fridge (200W)</td>
+						<td>80 W (40%)</td>
+						<td>9.2 hrs</td>
+						<td>18.3 hrs</td>
+						<td>32.2 hrs</td>
+					</tr>
+					<tr>
+						<td>Large French Door Fridge (260W)</td>
+						<td>109 W (42%)</td>
+						<td>7.0 hrs</td>
+						<td>14.0 hrs</td>
+						<td>24.6 hrs</td>
+					</tr>
+					<tr>
+						<td>Chest Deep Freezer (160W)</td>
+						<td>53 W (33%)</td>
+						<td>12.8 hrs</td>
+						<td>25.7 hrs</td>
+						<td>45.1 hrs</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initFridgeBackupCalc() {
+		const root = document.getElementById("rf-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const whEl = document.getElementById("rf-wh") as HTMLInputElement;
+		const runWEl = document.getElementById("rf-run-w") as HTMLInputElement;
+		const dutyEl = document.getElementById("rf-duty") as HTMLInputElement;
+		const surgeEl = document.getElementById("rf-surge") as HTMLInputElement;
+		const idleEl = document.getElementById("rf-idle") as HTMLInputElement;
+
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#rf-presets .wt-preset-btn"),
+		);
+		const whBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>(
+				"#rf-wh-presets .wt-preset-btn",
+			),
+		);
+		const dutyBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>(
+				"#rf-duty-presets .wt-preset-btn",
+			),
+		);
+
+		const dutyLabel = document.getElementById("rf-duty-label")!;
+		const outRuntime = document.getElementById("rf-out-runtime")!;
+		const outSub = document.getElementById("rf-out-sub")!;
+		const outAvgW = document.getElementById("rf-out-avg-w")!;
+		const outDailyKwh = document.getElementById("rf-out-daily-kwh")!;
+		const outSurge = document.getElementById("rf-out-surge")!;
+		const out24h = document.getElementById("rf-out-24h")!;
+		const out48h = document.getElementById("rf-out-48h")!;
+		const outUsable = document.getElementById("rf-out-usable")!;
+		const outSafe = document.getElementById("rf-out-safe")!;
+		const noteBox = document.getElementById("rf-note")!;
+
+		function formatHrs(hours: number): string {
+			const totalMins = Math.round(hours * 60);
+			const h = Math.floor(totalMins / 60);
+			const m = totalMins % 60;
+			if (h >= 72) return `${h} hrs (${(hours / 24).toFixed(1)} days)`;
+			return m === 0 ? `${h} hrs` : `${h} hrs ${m} mins`;
+		}
+
+		function calculate() {
+			const wh = Math.max(100, parseFloat(whEl.value) || 1024);
+			const runW = Math.max(30, parseFloat(runWEl.value) || 200);
+			const duty = Math.min(80, Math.max(20, parseFloat(dutyEl.value) || 40));
+			const surgeW = Math.max(runW, parseFloat(surgeEl.value) || 1200);
+			const idleW = Math.max(0, parseFloat(idleEl.value) || 15);
+
+			const avgFridgeW = runW * (duty / 100);
+			const dailyKwh = (avgFridgeW * 24) / 1000;
+			const totalDrainW = avgFridgeW + idleW;
+			const usableWh = wh * 0.85;
+			const runtimeHrs = usableWh / totalDrainW;
+			const safeWindowHrs = runtimeHrs + 4;
+
+			const need24h = Math.ceil((totalDrainW * 24) / 0.85);
+			const need48h = need24h * 2;
+
+			dutyLabel.textContent = `${duty}% active cycling`;
+			outRuntime.textContent = formatHrs(runtimeHrs);
+			outSub.textContent = `${runtimeHrs.toFixed(2)} hours at ${Math.round(avgFridgeW)}W avg compressor draw + ${Math.round(idleW)}W inverter idle`;
+			outAvgW.textContent = `${Math.round(avgFridgeW)} W`;
+			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day (fridge only)`;
+			outSurge.textContent = `${Math.round(surgeW).toLocaleString("en-US")} W+`;
+			out24h.textContent = `${need24h.toLocaleString("en-US")} Wh`;
+			out48h.textContent = `${need48h.toLocaleString("en-US")} Wh`;
+			outUsable.textContent = `${Math.round(usableWh).toLocaleString("en-US")} Wh`;
+			outSafe.textContent = `${safeWindowHrs.toFixed(1)} hrs`;
+
+			noteBox.classList.remove("is-warning", "is-success");
+			if (wh < 750 && surgeW >= 1000) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent = `Startup surge warning: Most power stations under 750Wh only have a 500W to 800W AC inverter, which may trip on a ${Math.round(surgeW)}W fridge compressor surge. Choose at least a 1,000Wh-class station with a 1,500W+ inverter.`;
+			} else if (runtimeHrs >= 18) {
+				noteBox.classList.add("is-success");
+				noteBox.textContent = `Strong protection: ${formatHrs(runtimeHrs)} of active runtime plus 4 hours of sealed-door cold retention keeps food safe for over ${Math.floor(safeWindowHrs)} hours.`;
+			} else {
+				noteBox.textContent =
+					"Tip: Measure your exact refrigerator with a plug-in watt meter for 24 hours before an outage to verify true daily kWh including defrost cycles.";
+			}
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				if (need24h >= 3000 || wh >= 2800) {
+					aff.render(
+						"rf-affiliate-slot",
+						[
+							{
+								id: "powerStation3600",
+								reason: `Your refrigerator requires roughly ${need24h.toLocaleString("en-US")} Wh per 24 hours. A 3,600Wh+ home backup unit delivers over a full day without solar or recharging.`,
+							},
+							{
+								id: "powerStation2000",
+								reason: `Portable 2,048Wh option covering ${formatHrs((2048 * 0.85) / totalDrainW)} of fridge backup with 2,400W surge headroom.`,
+							},
+						],
+						"Matched High-Capacity Stations for 24+ Hour Fridge Backup",
+					);
+				} else {
+					aff.render(
+						"rf-affiliate-slot",
+						[
+							{
+								id: "powerStation1000",
+								reason: `A 1,024Wh LiFePO4 station with a 1,500W to 1,800W inverter easily clears ${Math.round(surgeW)}W startup surge and runs this fridge for ${formatHrs((1024 * 0.85) / totalDrainW)}.`,
+							},
+							{
+								id: "powerStation2000",
+								reason: `Step up to 2,048Wh to stretch backup to ${formatHrs((2048 * 0.85) / totalDrainW)} plus extra headroom for lights, Wi-Fi, or a freezer.`,
+							},
+						],
+						"Matched LiFePO4 Power Stations for Refrigerator Backup",
+					);
+				}
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				runWEl.value = btn.dataset.run || "200";
+				surgeEl.value = btn.dataset.surge || "1200";
+				dutyEl.value = btn.dataset.duty || "40";
+				dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				calculate();
+			});
+		});
+
+		whBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				whBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				whEl.value = btn.dataset.wh || "1024";
+				calculate();
+			});
+		});
+
+		dutyBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				dutyEl.value = btn.dataset.duty || "40";
+				calculate();
+			});
+		});
+
+		[whEl, runWEl, dutyEl, surgeEl, idleEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === whEl) {
+					whBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				if (el === runWEl || el === surgeEl) {
+					presetBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				if (el === dutyEl) {
+					dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initFridgeBackupCalc);
+</script>

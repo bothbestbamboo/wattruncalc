@@ -1,0 +1,97 @@
+{
+  "site": "wattruncalc",
+  "domain": "https://wattruncalc.com",
+  "mothership": [],
+  "internal": [
+    {
+      "url": "/tools/appliance-electricity-cost-calculator/",
+      "label": "Appliance Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["appliance electricity cost", "electric bill", "kwh cost", "electricity cost calculator"]
+    },
+    {
+      "url": "/tools/space-heater-electricity-cost-calculator/",
+      "label": "Space Heater Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["space heater electricity cost", "1500w space heater", "oil-filled radiator", "electric heater cost"]
+    },
+    {
+      "url": "/tools/air-conditioner-electricity-cost-calculator/",
+      "label": "Air Conditioner & Window AC Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["window ac cost", "portable ac electricity cost", "central ac electricity", "btu eer watts"]
+    },
+    {
+      "url": "/tools/pool-pump-electricity-cost-calculator/",
+      "label": "Pool Pump Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["pool pump electricity cost", "variable-speed pool pump", "single-speed pool pump"]
+    },
+    {
+      "url": "/tools/clothes-dryer-electricity-cost-calculator/",
+      "label": "Clothes Dryer Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["clothes dryer electricity cost", "dryer cost per load", "heat pump dryer"]
+    },
+    {
+      "url": "/tools/dehumidifier-electricity-cost-calculator/",
+      "label": "Dehumidifier Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["dehumidifier electricity cost", "50-pint dehumidifier", "basement dehumidifier cost"]
+    },
+    {
+      "url": "/tools/pc-nas-electricity-cost-calculator/",
+      "label": "PC, Gaming Rig & Home NAS Electricity Cost Calculator",
+      "category": "Appliance Cost",
+      "keywords": ["gaming pc electricity cost", "home nas electricity cost", "pc sleep mode power"]
+    },
+    {
+      "url": "/tools/portable-power-station-runtime-calculator/",
+      "label": "Portable Power Station Runtime Calculator",
+      "category": "Backup Power",
+      "keywords": ["portable power station runtime", "85% inverter efficiency", "1000wh runtime", "2048wh power station"]
+    },
+    {
+      "url": "/tools/backup-generator-wattage-calculator/",
+      "label": "Backup Generator Wattage & Surge Sizing Calculator",
+      "category": "Backup Power",
+      "keywords": ["backup generator wattage", "starting surge watts", "generator sizing", "propane derating"]
+    },
+    {
+      "url": "/tools/cpap-battery-runtime-calculator/",
+      "label": "CPAP Battery Runtime Calculator",
+      "category": "Backup Power",
+      "keywords": ["cpap battery runtime", "resmed airsense dc converter", "cpap battery backup"]
+    },
+    {
+      "url": "/tools/refrigerator-backup-power-calculator/",
+      "label": "Refrigerator Backup Power & Runtime Calculator",
+      "category": "Backup Power",
+      "keywords": ["refrigerator backup power", "fridge compressor duty cycle", "run a fridge on a power station"]
+    },
+    {
+      "url": "/tools/sump-pump-backup-battery-calculator/",
+      "label": "Sump Pump Backup Battery Runtime Calculator",
+      "category": "Backup Power",
+      "keywords": ["sump pump backup battery", "sump pump battery runtime", "agm vs lifepo4 sump pump"]
+    },
+    {
+      "url": "/tools/ev-charging-vs-gas-calculator/",
+      "label": "EV Home Charging vs Gas Cost Calculator",
+      "category": "Savings & Converters",
+      "keywords": ["ev home charging cost", "ev charging vs gas", "level 2 charger efficiency"]
+    },
+    {
+      "url": "/tools/heat-pump-water-heater-savings-calculator/",
+      "label": "Heat Pump Water Heater Savings & Payback Calculator",
+      "category": "Savings & Converters",
+      "keywords": ["heat pump water heater savings", "hybrid water heater payback", "water heater uef"]
+    },
+    {
+      "url": "/tools/watts-amps-volts-kwh-calculator/",
+      "label": "Watts, Amps, Volts & kWh Converter",
+      "category": "Savings & Converters",
+      "keywords": ["watts to amps", "ah to wh", "nec 80% rule", "breaker capacity"]
+    }
+  ]
+}

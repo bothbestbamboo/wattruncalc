@@ -1,0 +1,495 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "Does an 850W PC power supply always use 850 watts?",
+		answer:
+			"No. The PSU wattage rating is only its maximum capacity. A mid-range gaming PC with an 850W power supply typically draws 60W to 90W while browsing the web and 320W to 450W during demanding 3D gaming (plus 30W to 60W for the monitor).",
+	},
+	{
+		question: "How much does a 24/7 home NAS or Plex server cost per year?",
+		answer:
+			"A 4-bay home NAS drawing 30W idle and 45W during active streaming uses roughly 285 kWh per year, costing about $48 per year ($4/month) at $0.17/kWh. An older desktop PC repurposed as a 90W 24/7 server costs roughly $134/year.",
+	},
+	{
+		question: "How much electricity do I save by using Windows Sleep mode instead of leaving my PC idle?",
+		answer:
+			"An awake desktop idling at 70W for 16 hours a day costs about $69 per year at $0.17/kWh, whereas Sleep mode draws 2W to 4W (under $4 per year). Enabling a 15-minute sleep timer saves $50 to $80 annually with zero performance trade-off.",
+	},
+	{
+		question: "Does an 80 Plus Gold PSU noticeably reduce my electric bill?",
+		answer:
+			"An 80 Plus Gold PSU converts wall AC power at roughly 88% to 90% efficiency compared to 80% on basic units. On a 24/7 server or heavy daily gaming rig, higher PSU efficiency trims 8% to 12% off wall wattage.",
+	},
+];
+---
+
+<ToolLayout slug="pc-nas-electricity-cost-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="pc-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Active vs Idle Power Profile</span>
+				<span class="wt-label-hint">Include monitor wattage</span>
+			</div>
+
+			<StateRateSelect selectId="pc-state" rateInputId="pc-rate" />
+
+			<div class="wt-field">
+				<span class="wt-label">PC &amp; Home Server Presets</span>
+				<div class="wt-presets" id="pc-presets">
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-aw="120"
+						data-ah="8"
+						data-iw="25"
+						data-ih="2"
+					>
+						Office PC + Monitor
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn is-active"
+						data-aw="380"
+						data-ah="4"
+						data-iw="65"
+						data-ih="4"
+					>
+						Mid-Range Gaming Rig
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-aw="600"
+						data-ah="4"
+						data-iw="85"
+						data-ih="4"
+					>
+						High-End GPU Rig
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-aw="45"
+						data-ah="4"
+						data-iw="28"
+						data-ih="20"
+					>
+						4-Bay Home NAS (24/7)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-aw="25"
+						data-ah="6"
+						data-iw="10"
+						data-ih="18"
+					>
+						Mini PC Server (24/7)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="pc-active-w">Active / Gaming Watts</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-active-w"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="380"
+							min="5"
+							max="2000"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pc-active-h">Active Hours / Day</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-active-h"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="4"
+							min="0"
+							max="24"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="pc-idle-w">Idle / Awake Standby Watts</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-idle-w"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="65"
+							min="0"
+							max="1000"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pc-idle-h">Idle Hours / Day</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-idle-h"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="4"
+							min="0"
+							max="24"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="pc-days">Days Used / Month</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-days"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="30"
+							min="1"
+							max="31"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">days</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pc-sleep-w">Sleep / Off Phantom Draw</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-sleep-w"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="3"
+							min="0"
+							max="50"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Computer / NAS Power Cost</span>
+				<span class="wt-label-hint" id="pc-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Monthly Electricity Cost</div>
+				<div class="wt-result-value" id="pc-out-monthly">$9.32</div>
+				<div class="wt-result-sub" id="pc-out-monthly-kwh">
+					54.8 kWh per month (Active + Idle + Sleep)
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Annual Cost</span>
+					<span class="wt-stat-val" id="pc-out-yearly">$111.87</span>
+					<span class="wt-stat-note" id="pc-out-yearly-kwh">658 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Daily Cost</span>
+					<span class="wt-stat-val" id="pc-out-daily">$0.31</span>
+					<span class="wt-stat-note" id="pc-out-daily-kwh">1.83 kWh/day</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Active Load Share</span>
+					<span class="wt-stat-val" id="pc-out-active-pct">83%</span>
+					<span class="wt-stat-note" id="pc-out-active-cost">$7.75/mo</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Idle + Sleep Share</span>
+					<span class="wt-stat-val" id="pc-out-idle-pct">17%</span>
+					<span class="wt-stat-note" id="pc-out-idle-cost">$1.57/mo</span>
+				</div>
+			</div>
+
+			<ul class="wt-breakdown">
+				<li>
+					<span>24-Hour Schedule Split</span>
+					<strong id="pc-out-schedule">4h active / 4h idle / 16h sleep</strong>
+				</li>
+				<li>
+					<span>If Left Awake Idle 24/7 Instead of Sleeping</span>
+					<strong id="pc-out-247-extra">+$6.53/mo</strong>
+				</li>
+			</ul>
+
+			<div class="wt-note-banner" id="pc-note">
+				Tip: Pair a 24/7 NAS or workstation with a pure sine wave UPS to prevent
+				drive corruption during utility brownouts.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="pc-affiliate-slot"
+		gearIds={["upsBatteryPc", "killAWattMeter", "smartEnergyPlug"]}
+		defaultIds={["upsBatteryPc", "killAWattMeter"]}
+		heading="Matched Power Protection & Wattage Meters for PCs & NAS"
+	/>
+
+	<div slot="formula">
+		<p>
+			Computers and home servers rarely sit at one constant wattage. This
+			calculator splits a 24-hour day into active workload, awake idle time, and
+			remaining sleep/standby hours:
+		</p>
+		<div class="wt-formula-box">
+			Sleep Hours = max(0, 24 - Active Hours - Idle Hours)<br />
+			Daily kWh = ((Active W x Active Hrs) + (Idle W x Idle Hrs) + (Sleep W x Sleep Hrs)) / 1,000<br />
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+		</div>
+		<p>
+			Want to know how long a portable power station can keep your desktop,
+			router, or NAS online during a blackout? Test your active watts in our
+			<a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Typical wall-socket power draw (including PSU conversion losses and a
+			27-inch monitor where applicable) at $0.17/kWh:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>System Profile</th>
+						<th>Active Draw</th>
+						<th>Idle Draw</th>
+						<th>Daily Schedule</th>
+						<th>Est. Annual Cost</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Mini PC / Raspberry Pi Home Server</td>
+						<td>25 W</td>
+						<td>10 W</td>
+						<td>6h active / 18h idle (24/7)</td>
+						<td>$20.47 / yr</td>
+					</tr>
+					<tr>
+						<td>4-Bay Home NAS (4x HDDs)</td>
+						<td>45 W</td>
+						<td>28 W</td>
+						<td>4h active / 20h idle (24/7)</td>
+						<td>$45.36 / yr</td>
+					</tr>
+					<tr>
+						<td>Office Desktop + 27-in Monitor</td>
+						<td>120 W</td>
+						<td>25 W</td>
+						<td>8h active / 2h idle / 14h sleep</td>
+						<td>$64.48 / yr</td>
+					</tr>
+					<tr>
+						<td>Mid-Range Gaming PC + Monitor</td>
+						<td>380 W</td>
+						<td>65 W</td>
+						<td>4h active / 4h idle / 16h sleep</td>
+						<td>$111.87 / yr</td>
+					</tr>
+					<tr>
+						<td>High-End Flagship GPU Gaming Rig</td>
+						<td>600 W</td>
+						<td>85 W</td>
+						<td>4h active / 4h idle / 16h sleep</td>
+						<td>$170.51 / yr</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initPcNasCalc() {
+		const root = document.getElementById("pc-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("pc-rate") as HTMLInputElement;
+		const activeWEl = document.getElementById("pc-active-w") as HTMLInputElement;
+		const activeHEl = document.getElementById("pc-active-h") as HTMLInputElement;
+		const idleWEl = document.getElementById("pc-idle-w") as HTMLInputElement;
+		const idleHEl = document.getElementById("pc-idle-h") as HTMLInputElement;
+		const daysEl = document.getElementById("pc-days") as HTMLInputElement;
+		const sleepWEl = document.getElementById("pc-sleep-w") as HTMLInputElement;
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#pc-presets .wt-preset-btn"),
+		);
+
+		const rateBadge = document.getElementById("pc-rate-badge")!;
+		const outMonthly = document.getElementById("pc-out-monthly")!;
+		const outMonthlyKwh = document.getElementById("pc-out-monthly-kwh")!;
+		const outYearly = document.getElementById("pc-out-yearly")!;
+		const outYearlyKwh = document.getElementById("pc-out-yearly-kwh")!;
+		const outDaily = document.getElementById("pc-out-daily")!;
+		const outDailyKwh = document.getElementById("pc-out-daily-kwh")!;
+		const outActivePct = document.getElementById("pc-out-active-pct")!;
+		const outActiveCost = document.getElementById("pc-out-active-cost")!;
+		const outIdlePct = document.getElementById("pc-out-idle-pct")!;
+		const outIdleCost = document.getElementById("pc-out-idle-cost")!;
+		const outSchedule = document.getElementById("pc-out-schedule")!;
+		const out247Extra = document.getElementById("pc-out-247-extra")!;
+		const noteBox = document.getElementById("pc-note")!;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const activeW = Math.max(0, parseFloat(activeWEl.value) || 0);
+			let activeH = Math.min(24, Math.max(0, parseFloat(activeHEl.value) || 0));
+			const idleW = Math.max(0, parseFloat(idleWEl.value) || 0);
+			let idleH = Math.min(24, Math.max(0, parseFloat(idleHEl.value) || 0));
+			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			const sleepW = Math.max(0, parseFloat(sleepWEl.value) || 0);
+
+			let cappedNotice = false;
+			if (activeH + idleH > 24) {
+				idleH = Math.max(0, 24 - activeH);
+				cappedNotice = true;
+			}
+			const sleepH = Math.max(0, 24 - activeH - idleH);
+
+			const activeKwhDay = (activeW * activeH) / 1000;
+			const idleKwhDay = (idleW * idleH) / 1000;
+			const sleepKwhDay = (sleepW * sleepH) / 1000;
+			const totalKwhDay = activeKwhDay + idleKwhDay + sleepKwhDay;
+
+			const monthlyKwh = totalKwhDay * days;
+			const yearlyKwh = monthlyKwh * 12;
+
+			const dailyCost = totalKwhDay * rate;
+			const monthlyCost = monthlyKwh * rate;
+			const yearlyCost = yearlyKwh * rate;
+
+			const activeMonthlyCost = activeKwhDay * days * rate;
+			const idleSleepMonthlyCost = (idleKwhDay + sleepKwhDay) * days * rate;
+			const activePct =
+				totalKwhDay > 0 ? Math.round((activeKwhDay / totalKwhDay) * 100) : 0;
+			const idlePct = Math.max(0, 100 - activePct);
+
+			// Extra monthly cost if sleep hours were left awake at idleW
+			const extraIfNoSleep =
+				sleepH > 0 ? (((Math.max(0, idleW - sleepW) * sleepH) / 1000) * days * rate) : 0;
+
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
+			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month (Active + Idle + Sleep)`;
+			outYearly.textContent = `$${yearlyCost.toFixed(2)}`;
+			outYearlyKwh.textContent = `${Math.round(yearlyKwh).toLocaleString("en-US")} kWh/yr`;
+			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
+			outDailyKwh.textContent = `${totalKwhDay.toFixed(2)} kWh/day`;
+			outActivePct.textContent = `${activePct}%`;
+			outActiveCost.textContent = `$${activeMonthlyCost.toFixed(2)}/mo`;
+			outIdlePct.textContent = `${idlePct}%`;
+			outIdleCost.textContent = `$${idleSleepMonthlyCost.toFixed(2)}/mo`;
+			outSchedule.textContent = `${activeH}h active / ${idleH}h idle / ${sleepH}h sleep`;
+			out247Extra.textContent =
+				sleepH > 0
+					? `+$${extraIfNoSleep.toFixed(2)}/mo`
+					: "Already running 24/7";
+
+			noteBox.classList.toggle("is-warning", cappedNotice);
+			if (cappedNotice) {
+				noteBox.textContent = `Active + Idle hours exceeded 24 hours/day, so idle time was capped to ${idleH}h for this calculation.`;
+			} else if (sleepH === 0) {
+				noteBox.textContent = `24/7 server profile ($${yearlyCost.toFixed(0)}/yr): Every 10W shaved off idle draw saves $${(((10 * 24 * 365) / 1000) * rate).toFixed(2)}/year at $${rate.toFixed(2)}/kWh.`;
+			} else {
+				noteBox.textContent =
+					"Tip: Enabling a 15-minute OS sleep timer avoids paying for awake idle wattage overnight without affecting wake speed.";
+			}
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"pc-affiliate-slot",
+					[
+						{
+							id: "upsBatteryPc",
+							reason:
+								sleepH === 0
+									? `For a 24/7 NAS or home server (${Math.round(activeW)}W peak), a pure sine wave UPS provides clean USB auto-shutdown during outages.`
+									: `Protects your ${Math.round(activeW)}W PC and monitor from voltage sags and sudden power cuts.`,
+						},
+						{
+							id: sleepH === 0 ? "smartEnergyPlug" : "killAWattMeter",
+							reason:
+								sleepH === 0
+									? "Log cumulative weekly and monthly wall-socket kWh for your always-on NAS, router, and switch stack."
+									: "Measure true wall wattage (including PSU efficiency loss) during gaming vs desktop idle.",
+						},
+					],
+					sleepH === 0
+						? "Matched UPS & kWh Tracking Gear for 24/7 Home Servers"
+						: "Matched UPS & Energy Monitors for Desktop & Gaming Rigs",
+				);
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				activeWEl.value = btn.dataset.aw || "380";
+				activeHEl.value = btn.dataset.ah || "4";
+				idleWEl.value = btn.dataset.iw || "65";
+				idleHEl.value = btn.dataset.ih || "4";
+				calculate();
+			});
+		});
+
+		[rateEl, activeWEl, activeHEl, idleWEl, idleHEl, daysEl, sleepWEl].forEach(
+			(el) => {
+				el.addEventListener("input", () => {
+					if (el !== rateEl && el !== daysEl) {
+						presetBtns.forEach((b) => b.classList.remove("is-active"));
+					}
+					calculate();
+				});
+			},
+		);
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initPcNasCalc);
+</script>

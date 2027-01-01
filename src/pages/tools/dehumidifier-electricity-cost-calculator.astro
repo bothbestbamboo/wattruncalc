@@ -1,0 +1,412 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How much does it cost to run a 50-pint dehumidifier 24/7 in a basement?",
+		answer:
+			"Leaving a 50-pint dehumidifier plugged in 24/7 does not mean the compressor runs non-stop. Once humidity drops to your 50% RH target, the compressor typically cycles on 45% to 60% of the day. At 520W and a 50% duty cycle, it uses about 6.24 kWh/day and costs roughly $31.80 per month at $0.17/kWh.",
+	},
+	{
+		question: "What humidity setting saves the most electricity without risking mold?",
+		answer:
+			"Set your basement dehumidifier to 50% relative humidity (RH) rather than 35% or 40%. Lowering the target from 50% to 40% forces the compressor to run nearly twice as long while offering little extra mold protection.",
+	},
+	{
+		question: "Is a 50-pint dehumidifier more expensive to run than a 30-pint unit?",
+		answer:
+			"Often no. A 50-pint Energy Star dehumidifier draws more instantaneous watts, but removes water faster per kWh (higher Integrated Energy Factor) and shuts off sooner, frequently costing less per month than an undersized 30-pint unit running non-stop.",
+	},
+	{
+		question: "Do dehumidifiers warm up a basement?",
+		answer:
+			"Yes. All electrical energy consumed plus the latent heat of condensation is released into the room as warm air. In a finished space with air conditioning, running a dehumidifier slightly increases AC cooling demand.",
+	},
+];
+---
+
+<ToolLayout slug="dehumidifier-electricity-cost-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="dh-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Dehumidifier Size &amp; Humidity Cycle</span>
+				<span class="wt-label-hint">24/7 plug-in vs compressor cycle</span>
+			</div>
+
+			<StateRateSelect selectId="dh-state" rateInputId="dh-rate" />
+
+			<div class="wt-field">
+				<span class="wt-label">Common Dehumidifier Presets</span>
+				<div class="wt-presets" id="dh-presets">
+					<button type="button" class="wt-preset-btn" data-watts="280">
+						22-Pint Small (280W)
+					</button>
+					<button type="button" class="wt-preset-btn" data-watts="380">
+						35-Pint Medium (380W)
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-watts="520">
+						50-Pint Basement (520W)
+					</button>
+					<button type="button" class="wt-preset-btn" data-watts="680">
+						70-Pint Heavy (680W)
+					</button>
+					<button type="button" class="wt-preset-btn" data-watts="750">
+						Crawlspace / Whole-Home (750W)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="dh-watts">Compressor Watts (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="dh-watts"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="520"
+							min="100"
+							max="2000"
+							step="10"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="dh-hours">Hours Powered On / Day</label>
+					<div class="wt-input-wrap">
+						<input
+							id="dh-hours"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="24"
+							min="1"
+							max="24"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<div class="wt-label-row">
+					<label class="wt-label" for="dh-duty">Humidistat Compressor Duty Cycle</label>
+					<span class="wt-label-hint" id="dh-duty-label">50% compressor active</span>
+				</div>
+				<input
+					id="dh-duty"
+					type="range"
+					min="20"
+					max="100"
+					step="5"
+					value="50"
+				/>
+				<div class="wt-presets" id="dh-duty-presets">
+					<button type="button" class="wt-preset-btn" data-duty="35">
+						35% Mild / 55% RH
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-duty="50">
+						50% Typical Basement
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="75">
+						75% Very Damp
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="100">
+						100% Continuous
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="dh-days">Days per Month</label>
+					<div class="wt-input-wrap">
+						<input
+							id="dh-days"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="30"
+							min="1"
+							max="31"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">days</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="dh-months">Humid Months / Year</label>
+					<div class="wt-input-wrap">
+						<input
+							id="dh-months"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="6"
+							min="1"
+							max="12"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">months</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Dehumidifier Cost Estimate</span>
+				<span class="wt-label-hint" id="dh-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Estimated Monthly Cost</div>
+				<div class="wt-result-value" id="dh-out-monthly">$31.82</div>
+				<div class="wt-result-sub" id="dh-out-monthly-kwh">
+					187.2 kWh/month (12.0 active compressor hrs/day)
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Daily Cost</span>
+					<span class="wt-stat-val" id="dh-out-daily">$1.06</span>
+					<span class="wt-stat-note" id="dh-out-daily-kwh">6.24 kWh/day</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label" id="dh-season-label">6-Month Season Cost</span>
+					<span class="wt-stat-val" id="dh-out-season">$190.94</span>
+					<span class="wt-stat-note" id="dh-out-season-kwh">1,123 kWh total</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Effective Avg Draw</span>
+					<span class="wt-stat-val" id="dh-out-avg-w">260 W</span>
+					<span class="wt-stat-note">Averaged over run window</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">If Run 100% Continuous</span>
+					<span class="wt-stat-val" id="dh-out-max">$63.65</span>
+					<span class="wt-stat-note">Per month (no shutoff)</span>
+				</div>
+			</div>
+
+			<div class="wt-note-banner" id="dh-note">
+				Raising the humidistat target from 45% to 50% RH typically cuts
+				compressor runtime by 15% to 25% while still preventing basement mold.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="dh-affiliate-slot"
+		gearIds={["energyStarDehumidifier", "killAWattMeter", "smartEnergyPlug"]}
+		defaultIds={["energyStarDehumidifier", "killAWattMeter"]}
+		heading="Matched Basement Dehumidifier & kWh Tracking Gear"
+	/>
+
+	<div slot="formula">
+		<p>
+			Modern dehumidifiers cycle their compressor off once ambient humidity hits
+			the target setpoint, leaving only a low-wattage fan or standby board
+			active. Effective consumption is calculated as:
+		</p>
+		<div class="wt-formula-box">
+			Active Compressor Hours = Hours Powered On x (Duty Cycle % / 100)<br />
+			Daily kWh = (Compressor Watts x Active Compressor Hours) / 1,000<br />
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+		</div>
+		<p>
+			If your basement also relies on a sump pump during heavy rainstorms, plan
+			outage coverage with our
+			<a href="/tools/sump-pump-backup-battery-calculator/">sump pump backup battery calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Monthly electricity cost for common dehumidifier sizes left plugged in
+			24/7 at $0.17/kWh across different basement humidity levels:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Unit Capacity</th>
+						<th>Typical Compressor Watts</th>
+						<th>35% Duty (Mild)</th>
+						<th>50% Duty (Typical)</th>
+						<th>75% Duty (Very Damp)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>22-Pint Small Room</td>
+						<td>280 W</td>
+						<td>$11.99 / mo</td>
+						<td>$17.14 / mo</td>
+						<td>$25.70 / mo</td>
+					</tr>
+					<tr>
+						<td>35-Pint Medium</td>
+						<td>380 W</td>
+						<td>$16.28 / mo</td>
+						<td>$23.26 / mo</td>
+						<td>$34.88 / mo</td>
+					</tr>
+					<tr>
+						<td>50-Pint Basement</td>
+						<td>520 W</td>
+						<td>$22.28 / mo</td>
+						<td>$31.82 / mo</td>
+						<td>$47.74 / mo</td>
+					</tr>
+					<tr>
+						<td>70-Pint Heavy Duty</td>
+						<td>680 W</td>
+						<td>$29.13 / mo</td>
+						<td>$41.62 / mo</td>
+						<td>$62.42 / mo</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initDehumidifierCalc() {
+		const root = document.getElementById("dh-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("dh-rate") as HTMLInputElement;
+		const wattsEl = document.getElementById("dh-watts") as HTMLInputElement;
+		const hoursEl = document.getElementById("dh-hours") as HTMLInputElement;
+		const dutyEl = document.getElementById("dh-duty") as HTMLInputElement;
+		const daysEl = document.getElementById("dh-days") as HTMLInputElement;
+		const monthsEl = document.getElementById("dh-months") as HTMLInputElement;
+
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#dh-presets .wt-preset-btn"),
+		);
+		const dutyBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>(
+				"#dh-duty-presets .wt-preset-btn",
+			),
+		);
+
+		const dutyLabel = document.getElementById("dh-duty-label")!;
+		const rateBadge = document.getElementById("dh-rate-badge")!;
+		const outMonthly = document.getElementById("dh-out-monthly")!;
+		const outMonthlyKwh = document.getElementById("dh-out-monthly-kwh")!;
+		const outDaily = document.getElementById("dh-out-daily")!;
+		const outDailyKwh = document.getElementById("dh-out-daily-kwh")!;
+		const seasonLabel = document.getElementById("dh-season-label")!;
+		const outSeason = document.getElementById("dh-out-season")!;
+		const outSeasonKwh = document.getElementById("dh-out-season-kwh")!;
+		const outAvgW = document.getElementById("dh-out-avg-w")!;
+		const outMax = document.getElementById("dh-out-max")!;
+		const noteBox = document.getElementById("dh-note")!;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const watts = Math.max(50, parseFloat(wattsEl.value) || 520);
+			const hours = Math.min(24, Math.max(1, parseFloat(hoursEl.value) || 24));
+			const duty = Math.min(100, Math.max(20, parseFloat(dutyEl.value) || 50));
+			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			const months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 6));
+
+			const activeHours = hours * (duty / 100);
+			const avgWatts = watts * (duty / 100);
+			const dailyKwh = (watts * activeHours) / 1000;
+			const monthlyKwh = dailyKwh * days;
+			const seasonKwh = monthlyKwh * months;
+
+			const dailyCost = dailyKwh * rate;
+			const monthlyCost = monthlyKwh * rate;
+			const seasonCost = seasonKwh * rate;
+			const maxMonthlyCost = ((watts * hours) / 1000) * days * rate;
+
+			dutyLabel.textContent = `${duty}% compressor active`;
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
+			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh/month (${activeHours.toFixed(1)} active compressor hrs/day)`;
+			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
+			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
+			seasonLabel.textContent = `${months}-Month Season Cost`;
+			outSeason.textContent = `$${seasonCost.toFixed(2)}`;
+			outSeasonKwh.textContent = `${Math.round(seasonKwh).toLocaleString("en-US")} kWh total`;
+			outAvgW.textContent = `${Math.round(avgWatts)} W`;
+			outMax.textContent = `$${maxMonthlyCost.toFixed(2)}`;
+
+			noteBox.classList.toggle("is-warning", duty >= 75);
+			noteBox.textContent =
+				duty >= 75
+					? `Heavy duty cycle (${duty}%): If your dehumidifier runs nearly non-stop, check for unsealed basement windows, crawlspace vapor intrusion, or an undersized unit.`
+					: "Tip: Clean the rear intake filter every 30 days—dust buildup forces the compressor to work harder and draw more watts per pint removed.";
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"dh-affiliate-slot",
+					[
+						{
+							id: "energyStarDehumidifier",
+							reason: `Your seasonal bill is roughly $${seasonCost.toFixed(0)}. A high-IEF Energy Star unit with continuous drain hose removes more water per kWh.`,
+						},
+						{
+							id: monthlyCost >= 25 ? "smartEnergyPlug" : "killAWattMeter",
+							reason:
+								monthlyCost >= 25
+									? "Track real daily kWh on a 15A energy-monitoring smart plug and schedule off-peak runs if your utility uses TOU billing."
+									: "Plug in for 48 hours to measure your basement's true compressor duty cycle.",
+						},
+					],
+					`Matched Gear for a $${monthlyCost.toFixed(0)}/Month Basement Load`,
+				);
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				wattsEl.value = btn.dataset.watts || "520";
+				calculate();
+			});
+		});
+
+		dutyBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				dutyEl.value = btn.dataset.duty || "50";
+				calculate();
+			});
+		});
+
+		[rateEl, wattsEl, hoursEl, dutyEl, daysEl, monthsEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === wattsEl) {
+					presetBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				if (el === dutyEl) {
+					dutyBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initDehumidifierCalc);
+</script>

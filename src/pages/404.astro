@@ -1,0 +1,72 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { getFeaturedTools, getToolUrl } from "@data/tools";
+import "@styles/tools.less";
+
+const featured = getFeaturedTools().slice(0, 4);
+---
+
+<BaseLayout
+	title="Page Not Found | WattRun Calc"
+	description="The requested page could not be found. Browse all 15 free electricity cost and backup power calculators on WattRun Calc."
+>
+	<div class="wt-page">
+		<div class="wt-container wt-container--narrow">
+			<div class="wt-404-box">
+				<span class="wt-cat-tag cs-mono">Error 404</span>
+				<h1>Page Not Found</h1>
+				<p class="wt-lead">
+					That URL does not exist or may have moved. Jump straight to our
+					electricity cost and backup power calculators below.
+				</p>
+
+				<div class="wt-404-actions">
+					<a href="/tools/" class="cs-button-solid">Browse All 15 Calculators</a>
+					<a href="/" class="cs-button-outline">Back to Home</a>
+				</div>
+			</div>
+
+			<section class="wt-section" style="margin-top: 2.5rem;">
+				<h2>Popular Calculators</h2>
+				<div class="wt-link-grid">
+					{
+						featured.map((tool) => (
+							<a href={getToolUrl(tool.slug)} class="wt-tool-card">
+								<div>
+									<div class="wt-card-top">
+										<span class="wt-card-badge">{tool.badge}</span>
+									</div>
+									<h3>{tool.shortTitle}</h3>
+									<p>{tool.summary}</p>
+								</div>
+								<span class="wt-card-arrow">Open calculator &rarr;</span>
+							</a>
+						))
+					}
+				</div>
+			</section>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-404-box {
+		padding: 2rem 1.75rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-left: 3px solid var(--primary);
+		border-radius: var(--radius-md);
+
+		h1 {
+			font-size: clamp(1.75rem, 3vw, 2.25rem);
+			margin: 0.35rem 0 0.65rem;
+		}
+	}
+
+	.wt-404-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+</style>

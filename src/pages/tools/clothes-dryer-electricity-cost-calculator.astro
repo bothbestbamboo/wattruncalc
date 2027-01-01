@@ -1,0 +1,361 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How much electricity does an electric clothes dryer use per load?",
+		answer:
+			"A standard U.S. 240V vented electric dryer peaks near 5,000W when the heating element turns on, but cycles on and off during the tumble. Across a 45 to 55 minute load, average consumption is 2.2 to 3.3 kWh, costing roughly $0.37 to $0.56 per load at $0.17/kWh.",
+	},
+	{
+		question: "How much cheaper is a heat pump clothes dryer to run?",
+		answer:
+			"A heat pump dryer recycles warm air in a closed loop instead of venting hot air outdoors, typically using 0.9 to 1.3 kWh per load. That cuts dryer electricity costs by 50% to 65% compared to a standard vented electric dryer.",
+	},
+	{
+		question: "What is the fastest zero-cost way to lower electric dryer bills?",
+		answer:
+			"Run your washing machine on its highest safe spin speed before transferring clothes, clean the lint trap before every single load, and use sensor-dry mode instead of a fixed 60-minute timer. Higher spin extraction removes water far more cheaply than evaporating it with heat.",
+	},
+	{
+		question: "Does a clogged dryer vent increase electricity usage?",
+		answer:
+			"Yes. Restricted exhaust airflow traps moist air in the drum, forcing the heating element to stay active 20% to 40% longer per load while also creating a serious lint fire risk.",
+	},
+];
+---
+
+<ToolLayout slug="clothes-dryer-electricity-cost-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="cd-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Dryer Type &amp; Laundry Frequency</span>
+				<span class="wt-label-hint">Per-load &amp; annual math</span>
+			</div>
+
+			<StateRateSelect selectId="cd-state" rateInputId="cd-rate" />
+
+			<div class="wt-field">
+				<span class="wt-label">Dryer Type Presets</span>
+				<div class="wt-presets" id="cd-presets">
+					<button
+						type="button"
+						class="wt-preset-btn is-active"
+						data-watts="3000"
+						data-mins="50"
+					>
+						Standard Electric (3000W avg)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-watts="4200"
+						data-mins="55"
+					>
+						Older / Heavy-Duty (4200W avg)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-watts="1500"
+						data-mins="70"
+					>
+						Compact 120V Dryer (1500W)
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-watts="850"
+						data-mins="85"
+					>
+						Heat Pump Dryer (850W)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="cd-watts">Average Cycle Watts (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="cd-watts"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="3000"
+							min="400"
+							max="6000"
+							step="100"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+					<p class="wt-help">
+						Note: A 5,000W nameplate dryer averages ~3,000W over a full cycle as
+						the heating coil cycles.
+					</p>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="cd-mins">Minutes per Load</label>
+					<div class="wt-input-wrap">
+						<input
+							id="cd-mins"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="50"
+							min="15"
+							max="180"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">mins</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<label class="wt-label" for="cd-loads">Laundry Loads per Week</label>
+				<div class="wt-input-wrap">
+					<input
+						id="cd-loads"
+						type="number"
+						class="wt-input wt-input--suffix"
+						value="6"
+						min="1"
+						max="35"
+						step="1"
+						inputmode="numeric"
+					/>
+					<span class="wt-affix wt-affix--right">loads/wk</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Dryer Electricity Breakdown</span>
+				<span class="wt-label-hint" id="cd-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label">Electricity Cost per Load</div>
+				<div class="wt-result-value" id="cd-out-load">$0.43</div>
+				<div class="wt-result-sub" id="cd-out-load-kwh">
+					2.50 kWh per load (50 mins at 3,000W avg)
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Monthly Cost</span>
+					<span class="wt-stat-val" id="cd-out-monthly">$11.05</span>
+					<span class="wt-stat-note" id="cd-out-monthly-loads">26 loads/mo</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Yearly Cost</span>
+					<span class="wt-stat-val" id="cd-out-yearly">$132.60</span>
+					<span class="wt-stat-note" id="cd-out-yearly-kwh">780 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Heat Pump Dryer Savings</span>
+					<span class="wt-stat-val" id="cd-out-hp-save">$74.26/yr</span>
+					<span class="wt-stat-note">vs ~1.1 kWh/load</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">15% Faster Dry Saves</span>
+					<span class="wt-stat-val" id="cd-out-trim">$19.89/yr</span>
+					<span class="wt-stat-note">Clean vent + wool balls</span>
+				</div>
+			</div>
+
+			<div class="wt-note-banner" id="cd-note">
+				Remember that vented dryers also exhaust conditioned indoor air, adding
+				hidden AC or heating load in extreme summer and winter weather.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="cd-affiliate-slot"
+		gearIds={["woolDryerBalls", "wholeHomeMonitor"]}
+		defaultIds={["woolDryerBalls", "wholeHomeMonitor"]}
+		heading="Simple Ways to Trim Dryer kWh & Track 240V Loads"
+	/>
+
+	<div slot="formula">
+		<p>
+			Dryer electricity cost depends on average wattage across the cycle (not
+			just the peak element wattage) multiplied by cycle duration in hours:
+		</p>
+		<div class="wt-formula-box">
+			kWh per Load = (Average Cycle Watts x (Minutes / 60)) / 1,000<br />
+			Cost per Load = kWh per Load x Utility Rate ($/kWh)<br />
+			Annual Cost = Cost per Load x Loads per Week x 52
+		</div>
+		<p>
+			Want to see which other 240V appliances drive the largest share of your
+			utility bill? Compare your results in our
+			<a href="/tools/heat-pump-water-heater-savings-calculator/">heat pump water heater calculator</a>
+			or the <a href="/tools/appliance-electricity-cost-calculator/">general appliance cost tool</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Comparison of laundry drying electricity costs for a family running 6
+			loads per week (312 loads/year) at $0.17/kWh:
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Dryer Type</th>
+						<th>Energy per Load</th>
+						<th>Cost per Load</th>
+						<th>Annual kWh</th>
+						<th>Annual Cost ($0.17/kWh)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Heat Pump Dryer (Energy Star)</td>
+						<td>1.0 to 1.2 kWh</td>
+						<td>$0.19</td>
+						<td>343 kWh</td>
+						<td>$58.34</td>
+					</tr>
+					<tr>
+						<td>Compact 120V Electric Dryer</td>
+						<td>1.75 kWh</td>
+						<td>$0.30</td>
+						<td>546 kWh</td>
+						<td>$92.82</td>
+					</tr>
+					<tr>
+						<td>Standard 240V Electric Dryer</td>
+						<td>2.50 kWh</td>
+						<td>$0.43</td>
+						<td>780 kWh</td>
+						<td>$132.60</td>
+					</tr>
+					<tr>
+						<td>Heavy / Older 240V Dryer (Towels)</td>
+						<td>3.85 kWh</td>
+						<td>$0.65</td>
+						<td>1,201 kWh</td>
+						<td>$204.20</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initDryerCalc() {
+		const root = document.getElementById("cd-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("cd-rate") as HTMLInputElement;
+		const wattsEl = document.getElementById("cd-watts") as HTMLInputElement;
+		const minsEl = document.getElementById("cd-mins") as HTMLInputElement;
+		const loadsEl = document.getElementById("cd-loads") as HTMLInputElement;
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#cd-presets .wt-preset-btn"),
+		);
+
+		const rateBadge = document.getElementById("cd-rate-badge")!;
+		const outLoad = document.getElementById("cd-out-load")!;
+		const outLoadKwh = document.getElementById("cd-out-load-kwh")!;
+		const outMonthly = document.getElementById("cd-out-monthly")!;
+		const outMonthlyLoads = document.getElementById("cd-out-monthly-loads")!;
+		const outYearly = document.getElementById("cd-out-yearly")!;
+		const outYearlyKwh = document.getElementById("cd-out-yearly-kwh")!;
+		const outHpSave = document.getElementById("cd-out-hp-save")!;
+		const outTrim = document.getElementById("cd-out-trim")!;
+		const noteBox = document.getElementById("cd-note")!;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const watts = Math.max(300, parseFloat(wattsEl.value) || 3000);
+			const mins = Math.max(10, parseFloat(minsEl.value) || 50);
+			const loadsWk = Math.max(1, parseFloat(loadsEl.value) || 6);
+
+			const kwhPerLoad = (watts * (mins / 60)) / 1000;
+			const costPerLoad = kwhPerLoad * rate;
+			const loadsPerYear = loadsWk * 52;
+			const loadsPerMonth = loadsPerYear / 12;
+
+			const yearlyKwh = kwhPerLoad * loadsPerYear;
+			const yearlyCost = costPerLoad * loadsPerYear;
+			const monthlyCost = yearlyCost / 12;
+
+			const hpYearlyCost = 1.1 * loadsPerYear * rate;
+			const hpSavings = Math.max(0, yearlyCost - hpYearlyCost);
+			const trimSavings = yearlyCost * 0.15;
+
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			outLoad.textContent = `$${costPerLoad.toFixed(2)}`;
+			outLoadKwh.textContent = `${kwhPerLoad.toFixed(2)} kWh per load (${mins} mins at ${Math.round(watts).toLocaleString("en-US")}W avg)`;
+			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
+			outMonthlyLoads.textContent = `${Math.round(loadsPerMonth)} loads/mo`;
+			outYearly.textContent = `$${yearlyCost.toFixed(2)}`;
+			outYearlyKwh.textContent = `${Math.round(yearlyKwh).toLocaleString("en-US")} kWh/yr`;
+			outHpSave.textContent =
+				hpSavings > 1 ? `$${hpSavings.toFixed(2)}/yr` : "Efficient";
+			outTrim.textContent = `$${trimSavings.toFixed(2)}/yr`;
+
+			noteBox.classList.toggle("is-success", kwhPerLoad <= 1.3);
+			noteBox.textContent =
+				kwhPerLoad <= 1.3
+					? `Low per-load draw (${kwhPerLoad.toFixed(2)} kWh): You are already in the high-efficiency heat pump dryer tier.`
+					: `At ${loadsWk} loads/week, spinning laundry at maximum washer RPM and keeping exhaust vents clear trims roughly $${trimSavings.toFixed(0)}/yr.`;
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"cd-affiliate-slot",
+					[
+						{
+							id: "woolDryerBalls",
+							reason: `Tumbling clothes with wool dryer balls improves drum airflow and can shave roughly 10% to 15% (~$${trimSavings.toFixed(0)}/yr) off standard dry times.`,
+						},
+						{
+							id: "wholeHomeMonitor",
+							reason:
+								"Electric dryers run on 240V 30A breakers where plug-in watt meters do not fit. Panel CT clamps track exact per-load kWh safely.",
+						},
+					],
+					`Matched Gear for ${loadsWk} Loads/Week ($${yearlyCost.toFixed(0)}/Year)`,
+				);
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				wattsEl.value = btn.dataset.watts || "3000";
+				minsEl.value = btn.dataset.mins || "50";
+				calculate();
+			});
+		});
+
+		[rateEl, wattsEl, minsEl, loadsEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === wattsEl || el === minsEl) {
+					presetBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initDryerCalc);
+</script>

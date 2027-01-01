@@ -1,0 +1,96 @@
+/* DARK MODE CORE STYLES */
+
+:root {
+	/* 冷静深岩灰中性色阶 */
+	--dark: #0b1120;
+	--surfaceDark: #111827;
+	--medium: #1e293b;
+	--accent: #334155;
+	--borderDark: rgba(248, 250, 252, 0.1);
+	--borderDarkStrong: rgba(248, 250, 252, 0.2);
+}
+
+body.dark-mode {
+	--headerColor: #f8fafc;
+	--bodyTextColor: #cbd5e1;
+	--mutedTextColor: #94a3b8;
+	--primary: #0284c7;
+	--primaryHover: #0369a1;
+	--primaryInk: #38bdf8;
+	--primarySoft: rgba(56, 189, 248, 0.14);
+	--secondary: #38bdf8;
+	--warning: #fbbf24;
+	--warningSoft: rgba(251, 191, 36, 0.14);
+	--success: #34d399;
+	--successSoft: rgba(52, 211, 153, 0.14);
+	--surfaceCanvas: var(--dark);
+	--surfaceLight: var(--surfaceDark);
+	--surfaceCard: var(--medium);
+	--borderLight: var(--borderDark);
+	--borderStrong: var(--borderDarkStrong);
+
+	background-color: var(--dark);
+	color: var(--bodyTextColor);
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		color: var(--headerColor);
+	}
+
+	p,
+	li {
+		color: var(--bodyTextColor);
+	}
+
+	a,
+	button {
+		&:focus-visible {
+			outline-color: var(--primaryLight);
+		}
+	}
+
+	.cs-button-solid {
+		color: #ffffff;
+		background-color: var(--primary);
+
+		&:hover {
+			background-color: var(--primaryHover);
+			color: #ffffff;
+		}
+	}
+
+	.cs-button-outline {
+		color: var(--headerColor);
+		background-color: var(--medium);
+		border-color: var(--borderDarkStrong);
+
+		&:hover {
+			background-color: var(--accent);
+			border-color: var(--headerColor);
+		}
+	}
+
+	#blog-content {
+		h1,
+		h2,
+		h3,
+		h4,
+		h5,
+		h6 {
+			color: var(--headerColor);
+		}
+
+		p,
+		li {
+			color: var(--bodyTextColor);
+		}
+
+		a {
+			color: var(--primaryLight);
+		}
+	}
+}

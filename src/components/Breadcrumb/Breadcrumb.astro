@@ -1,0 +1,135 @@
+---
+// src/components/Breadcrumb/Breadcrumb.astro
+interface Props {
+	items: Array<{ name: string; url?: string }>;
+}
+
+const { items } = Astro.props;
+const siteUrl = "https://www.bambooindustry.com";
+
+// 补全绝对路径以符合 Google 规范
+const normalizedItems = items.map((item) => ({
+	name: item.name,
+	url: item.url ? (item.url.startsWith("http") ? item.url : `${siteUrl}${item.url}`) : undefined,
+}));
+
+// 自动生成 BreadcrumbList 结构化数据
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: normalizedItems.map((item, index) => ({
+		"@type": "ListItem",
+		position: index + 1,
+		name: item.name,
+		...(item.url && { item: item.url }),
+	})),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<nav class="cs-breadcrumb" aria-label="Breadcrumb">
+	<div class="cs-container">
+		<ol class="cs-breadcrumb-list">
+			{
+				normalizedItems.map((item, index) => {
+					const isLast = index === normalizedItems.length - 1;
+					return (
+						<li class="cs-breadcrumb-item">
+							{item.url && !isLast ? (
+								<a href={item.url} class="cs-breadcrumb-link">
+									{item.name}
+								</a>
+							) : (
+								<span class="cs-breadcrumb-text" aria-current={isLast ? "page" : undefined}>
+									{item.name}
+								</span>
+							)}
+							{!isLast && (
+								<span class="cs-breadcrumb-separator" aria-hidden="true">
+									/
+								</span>
+							)}
+						</li>
+					);
+				})
+			}
+		</ol>
+	</div>
+</nav>
+
+<style>
+	.cs-breadcrumb {
+		background-color: var(--surfaceLight, #f3f4ee);
+		padding: 0.75rem 1.5rem;
+		border-bottom: 1px solid var(--borderLight, rgba(25, 28, 21, 0.1));
+		font-size: 0.8125rem;
+	}
+
+	.cs-breadcrumb .cs-container {
+		width: 100%;
+		max-width: 80rem;
+		margin: 0 auto;
+	}
+
+	.cs-breadcrumb-list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		gap: 0.25rem 0;
+	}
+
+	.cs-breadcrumb-item {
+		display: inline-flex;
+		align-items: center;
+		line-height: 1.4;
+	}
+
+	.cs-breadcrumb-link {
+		font-size: 0.8125rem;
+		color: var(--mutedTextColor, #6c7264);
+		text-decoration: none;
+		transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+	}
+
+	.cs-breadcrumb-link:hover {
+		color: var(--primaryInk, #4a6408);
+	}
+
+	.cs-breadcrumb-text {
+		font-size: 0.8125rem;
+		color: var(--headerColor, #191c15);
+		font-weight: 500;
+	}
+
+	.cs-breadcrumb-separator {
+		margin: 0 0.5rem;
+		color: var(--borderStrong, rgba(25, 28, 21, 0.28));
+		user-select: none;
+	}
+
+	/* 暗黑模式适配（使用 :global 确保命中 body.dark-mode） */
+	:global(body.dark-mode) .cs-breadcrumb {
+		background-color: var(--surfaceDark, #161913);
+		border-bottom-color: var(--borderDark, rgba(243, 244, 238, 0.1));
+	}
+
+	:global(body.dark-mode) .cs-breadcrumb-link {
+		color: var(--mutedTextColor, #8b9284);
+	}
+
+	:global(body.dark-mode) .cs-breadcrumb-link:hover {
+		color: var(--primaryLight, #b2d836);
+	}
+
+	:global(body.dark-mode) .cs-breadcrumb-text {
+		color: var(--headerColor, #f3f4ee);
+	}
+
+	:global(body.dark-mode) .cs-breadcrumb-separator {
+		color: var(--borderDarkStrong, rgba(243, 244, 238, 0.22));
+	}
+</style>

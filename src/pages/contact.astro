@@ -1,0 +1,238 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { BUSINESS, SITE } from "@data/client";
+import "@styles/tools.less";
+
+const pageTitle = "Contact WattRun Calc | Corrections, Feedback & Inquiries";
+const pageDescription =
+	"Contact WattRun Editorial for calculator suggestions, utility rate corrections, technical feedback, or advertising inquiries.";
+const canonicalUrl = `${SITE.url}/contact/`;
+
+const schemaGraph = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "ContactPage",
+			name: "Contact WattRun Calc",
+			url: canonicalUrl,
+			description: pageDescription,
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "Home",
+					item: `${SITE.url}/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "Contact",
+					item: canonicalUrl,
+				},
+			],
+		},
+	],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<script
+		slot="schema"
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaGraph)}
+	/>
+
+	<div class="wt-page">
+		<div class="wt-container wt-container--narrow">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Contact</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				<span class="wt-cat-tag">Contact</span>
+				<h1>Contact WattRun Editorial</h1>
+				<p class="wt-lead">
+					Have a calculator request, a formula correction, or a partnership
+					inquiry? Reach us directly by email—no support tickets or bots.
+				</p>
+			</header>
+
+			<div class="wt-contact-card">
+				<div>
+					<span class="wt-cat-tag">Direct Email</span>
+					<p class="wt-contact-email cs-mono" id="wt-contact-email">
+						{BUSINESS.email}
+					</p>
+					<p class="wt-help">
+						We typically respond within 2 to 3 business days.
+					</p>
+				</div>
+
+				<div class="wt-contact-btns">
+					<a href={`mailto:${BUSINESS.email}`} class="cs-button-solid">
+						Send Email
+					</a>
+					<button
+						type="button"
+						class="cs-button-outline"
+						id="wt-copy-email-btn"
+						data-email={BUSINESS.email}
+					>
+						Copy Address
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-contact-grid">
+				<section class="wt-info-box">
+					<h2>Calculator Suggestions &amp; Corrections</h2>
+					<p>
+						Include the calculator URL, the inputs you entered, and the device
+						wattage or local utility tariff you are comparing against. Reader
+						measurements from Kill A Watt meters and smart panels help keep our
+						presets accurate.
+					</p>
+				</section>
+
+				<section class="wt-info-box">
+					<h2>Partnerships &amp; Editorial Inquiries</h2>
+					<p>
+						For portable power station testing inquiries, brand affiliate
+						programs, or display advertising questions, please email
+						<a href={`mailto:${BUSINESS.email}`} class="cs-mono">
+							{BUSINESS.email}
+						</a>
+						with a clear subject line. Note that we do not sell paid links or
+						sponsored guest posts.
+					</p>
+				</section>
+			</div>
+
+			<div class="wt-contact-note">
+				<p>
+					<strong>Please note:</strong> WattRun Calc provides general energy
+					estimation tools and cannot offer licensed electrical wiring advice,
+					home panel engineering sign-offs, or medical guidance for backup CPAP
+					equipment. Please consult a licensed electrician or your equipment
+					provider for safety-critical installations.
+				</p>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-contact-card {
+		padding: 1.5rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-left: 3px solid var(--primary);
+		border-radius: var(--radius-md);
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		margin-bottom: 1.75rem;
+	}
+
+	.wt-contact-email {
+		font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+		font-weight: 600;
+		color: var(--headerColor);
+		margin: 0.15rem 0 0.35rem;
+		word-break: break-all;
+	}
+
+	.wt-contact-btns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+
+	.wt-contact-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.wt-info-box {
+		padding: 1.25rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
+
+		h2 {
+			font-size: 1.0625rem;
+			margin: 0 0 0.5rem;
+		}
+
+		p {
+			font-size: 0.9375rem;
+			line-height: 1.6;
+			color: var(--bodyTextColor);
+			margin: 0;
+		}
+
+		a {
+			color: var(--primaryInk);
+		}
+	}
+
+	.wt-contact-note {
+		padding: 1.1rem 1.25rem;
+		background-color: var(--surfaceLight);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
+
+		p {
+			font-size: 0.875rem;
+			line-height: 1.6;
+			color: var(--bodyTextColor);
+			margin: 0;
+		}
+	}
+
+	@media only screen and (min-width: 44rem) {
+		.wt-contact-card {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.wt-contact-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>
+
+<script>
+	function initCopyEmail() {
+		const btn = document.getElementById(
+			"wt-copy-email-btn",
+		) as HTMLButtonElement | null;
+		if (!btn || btn.dataset.bound === "true") return;
+		btn.dataset.bound = "true";
+
+		btn.addEventListener("click", async () => {
+			const email = btn.dataset.email || "contact@wattruncalc.com";
+			try {
+				await navigator.clipboard.writeText(email);
+				const prev = btn.textContent;
+				btn.textContent = "Copied!";
+				setTimeout(() => {
+					btn.textContent = prev || "Copy Address";
+				}, 2000);
+			} catch {
+				window.location.href = `mailto:${email}`;
+			}
+		});
+	}
+
+	document.addEventListener("astro:page-load", initCopyEmail);
+</script>

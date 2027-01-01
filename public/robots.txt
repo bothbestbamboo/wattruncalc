@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wattruncalc.com/sitemap-index.xml

@@ -1,0 +1,448 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "Why should I include a 10% charging loss when calculating EV home electricity cost?",
+		answer:
+			"Not every kWh billed by your utility meter makes it into the vehicle battery pack. Onboard AC-to-DC conversion, cable resistance, and battery thermal management use roughly 8% to 12% extra wall energy on a 240V Level 2 charger, and 15% to 20% on a slow 120V Level 1 outlet.",
+	},
+	{
+		question: "How much does it cost to charge an EV at home per month?",
+		answer:
+			"Driving 1,000 miles per month in a 3.5 mi/kWh EV with 10% Level 2 charging loss uses about 317 kWh of wall electricity. At the $0.17/kWh U.S. average, home charging costs roughly $54 per month—compared to $118/month for a 28 MPG gas car at $3.30/gal.",
+	},
+	{
+		question: "Is charging an EV at home still cheaper than gas in high-rate states like California?",
+		answer:
+			"On standard peak residential tiers ($0.35 to $0.45/kWh), home EV charging costs nearly as much per mile as a 45 MPG hybrid. However, switching to a utility EV Time-of-Use (TOU) overnight plan with a scheduled Level 2 charger typically lowers off-peak rates substantially and restores $500 to $1,000+ in annual fuel savings.",
+	},
+	{
+		question: "Does a Level 2 home EV charger save electricity compared to a 120V Level 1 cord?",
+		answer:
+			"Yes. Because the car's onboard computers and cooling pumps stay awake for far fewer hours during a 240V charge session, Level 2 charging cuts charging efficiency losses from roughly 16% down to 10%, saving 6% to 8% on every kWh while letting you fit all charging inside cheaper off-peak utility hours.",
+	},
+];
+---
+
+<ToolLayout slug="ev-charging-vs-gas-calculator" faqs={faqs}>
+	<div class="wt-calc-card" id="ev-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Driving, Utility Rate &amp; Vehicle Inputs</span>
+				<span class="wt-label-hint">Includes charging efficiency loss</span>
+			</div>
+
+			<StateRateSelect
+				selectId="ev-state"
+				rateInputId="ev-rate"
+				rateLabel="Home EV Rate ($/kWh)"
+			/>
+
+			<div class="wt-field">
+				<span class="wt-label">Common Vehicle Comparison Presets</span>
+				<div class="wt-presets" id="ev-presets">
+					<button
+						type="button"
+						class="wt-preset-btn is-active"
+						data-ev="3.8"
+						data-mpg="32"
+					>
+						Compact EV vs 32 MPG Sedan
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-ev="3.2"
+						data-mpg="26"
+					>
+						EV SUV vs 26 MPG SUV
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-ev="2.1"
+						data-mpg="18"
+					>
+						EV Pickup vs 18 MPG Truck
+					</button>
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-ev="4.0"
+						data-mpg="48"
+					>
+						Efficient EV vs 48 MPG Hybrid
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="ev-miles">Annual Miles Driven</label>
+					<div class="wt-input-wrap">
+						<input
+							id="ev-miles"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="12000"
+							min="1000"
+							max="60000"
+							step="500"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">mi/yr</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ev-gas-price">Local Gas Price ($/gal)</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="ev-gas-price"
+							type="number"
+							class="wt-input wt-input--prefix wt-input--suffix"
+							value="3.30"
+							min="1.50"
+							max="9.00"
+							step="0.05"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">/gal</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="ev-eff">EV Efficiency (Miles / kWh)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="ev-eff"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="3.8"
+							min="1.2"
+							max="6.0"
+							step="0.1"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">mi/kWh</span>
+					</div>
+					<p class="wt-help">
+						Sedans: 3.5 to 4.2 · SUVs: 2.9 to 3.4 · Trucks: 1.9 to 2.3
+					</p>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ev-mpg">Gas Vehicle Economy (MPG)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="ev-mpg"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="32"
+							min="8"
+							max="75"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">MPG</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<label class="wt-label" for="ev-charger">Home Charger Type (Conversion Efficiency)</label>
+				<select id="ev-charger" class="wt-select">
+					<option value="0.90" selected>
+						Level 2 Home Charger (240V — 10% charging loss)
+					</option>
+					<option value="0.84">
+						Level 1 Wall Outlet (120V — 16% charging loss)
+					</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. EV vs Gas Fuel Cost Comparison</span>
+				<span class="wt-label-hint" id="ev-rate-badge">$0.17/kWh</span>
+			</div>
+
+			<div class="wt-result-hero">
+				<div class="wt-result-label" id="ev-hero-label">Estimated Annual Fuel Savings (EV)</div>
+				<div class="wt-result-value" id="ev-out-savings">$640.91 / yr</div>
+				<div class="wt-result-sub" id="ev-out-5yr">
+					5-Year Cumulative Difference: $3,205 saved with home EV charging
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">EV Home Charging Cost</span>
+					<span class="wt-stat-val" id="ev-out-ev-yr">$596.59/yr</span>
+					<span class="wt-stat-note" id="ev-out-ev-mo">$49.72/mo · 292 kWh/mo</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Gas Vehicle Fuel Cost</span>
+					<span class="wt-stat-val" id="ev-out-gas-yr">$1,237.50/yr</span>
+					<span class="wt-stat-note" id="ev-out-gas-mo">$103.13/mo · 375 gal/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Cost per Mile (EV vs Gas)</span>
+					<span class="wt-stat-val" id="ev-out-cpm">5.0&cent; vs 10.3&cent;</span>
+					<span class="wt-stat-note">Fuel energy only</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">EV Equivalent Gas Price</span>
+					<span class="wt-stat-val" id="ev-out-egallon">$1.59 / gal</span>
+					<span class="wt-stat-note">eGallon vs $3.30 pump</span>
+				</div>
+			</div>
+
+			<ul class="wt-breakdown">
+				<li>
+					<span>Annual Wall Electricity Needed (Incl. Charging Loss)</span>
+					<strong id="ev-out-kwh">3,509 kWh/yr</strong>
+				</li>
+				<li>
+					<span>Cost for a Full 65 kWh Home Charge (0% to 100%)</span>
+					<strong id="ev-out-full">$12.28</strong>
+				</li>
+			</ul>
+
+			<div class="wt-note-banner is-success" id="ev-note">
+				Home charging beats pump gas by roughly 52% per mile at your selected
+				utility rate.
+			</div>
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="ev-affiliate-slot"
+		gearIds={["evChargerLevel2", "wholeHomeMonitor"]}
+		defaultIds={["evChargerLevel2", "wholeHomeMonitor"]}
+		heading="Matched Level 2 Home EV Chargers & Circuit Monitors"
+	/>
+
+	<div slot="formula">
+		<p>
+			Real-world EV fuel comparisons must divide driving energy by charger
+			efficiency (0.90 for 240V Level 2 or 0.84 for 120V Level 1) so the kWh
+			matches what your utility bills at the meter:
+		</p>
+		<div class="wt-formula-box">
+			Annual EV Wall kWh = (Annual Miles / EV Miles per kWh) / Charger Efficiency<br />
+			Annual EV Cost = Annual EV Wall kWh x Utility Rate ($/kWh)<br />
+			Annual Gas Cost = (Annual Miles / Gas MPG) x Gas Price ($/gal)<br />
+			EV Equivalent Gas Price (eGallon) = (Gas MPG / (EV mi/kWh x Charger Efficiency)) x Utility Rate
+		</div>
+		<p>
+			Checking how a 240V 48A EV charger affects your home electrical panel
+			capacity? Convert breaker amps and charging kilowatts with our
+			<a href="/tools/watts-amps-volts-kwh-calculator/">watts, amps, and volts converter</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Annual fuel cost comparison for 12,000 miles/year (3.5 mi/kWh EV on Level
+			2 with 10% charging loss vs 28 MPG gas car at $3.30/gal = $1,414/yr):
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>U.S. State Utility Benchmark</th>
+						<th>Avg Rate</th>
+						<th>Annual EV Cost</th>
+						<th>EV eGallon</th>
+						<th>Annual Savings vs Gas</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Washington / Idaho</td>
+						<td>$0.12 / kWh</td>
+						<td>$457 / yr</td>
+						<td>$1.07 / gal</td>
+						<td>+$957 / yr</td>
+					</tr>
+					<tr>
+						<td>Texas / Florida</td>
+						<td>$0.15 / kWh</td>
+						<td>$571 / yr</td>
+						<td>$1.33 / gal</td>
+						<td>+$843 / yr</td>
+					</tr>
+					<tr>
+						<td>U.S. National Average</td>
+						<td>$0.17 / kWh</td>
+						<td>$648 / yr</td>
+						<td>$1.51 / gal</td>
+						<td>+$766 / yr</td>
+					</tr>
+					<tr>
+						<td>New York</td>
+						<td>$0.24 / kWh</td>
+						<td>$914 / yr</td>
+						<td>$2.13 / gal</td>
+						<td>+$500 / yr</td>
+					</tr>
+					<tr>
+						<td>California (Standard Avg)</td>
+						<td>$0.32 / kWh</td>
+						<td>$1,219 / yr</td>
+						<td>$2.84 / gal</td>
+						<td>+$195 / yr (more on TOU)</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</ToolLayout>
+
+<script>
+	function initEvGasCalc() {
+		const root = document.getElementById("ev-calc");
+		if (!root || root.dataset.bound === "true") return;
+		root.dataset.bound = "true";
+
+		const rateEl = document.getElementById("ev-rate") as HTMLInputElement;
+		const milesEl = document.getElementById("ev-miles") as HTMLInputElement;
+		const gasPriceEl = document.getElementById(
+			"ev-gas-price",
+		) as HTMLInputElement;
+		const evEffEl = document.getElementById("ev-eff") as HTMLInputElement;
+		const mpgEl = document.getElementById("ev-mpg") as HTMLInputElement;
+		const chargerEl = document.getElementById(
+			"ev-charger",
+		) as HTMLSelectElement;
+
+		const presetBtns = Array.from(
+			document.querySelectorAll<HTMLButtonElement>("#ev-presets .wt-preset-btn"),
+		);
+
+		const rateBadge = document.getElementById("ev-rate-badge")!;
+		const heroLabel = document.getElementById("ev-hero-label")!;
+		const outSavings = document.getElementById("ev-out-savings")!;
+		const out5yr = document.getElementById("ev-out-5yr")!;
+		const outEvYr = document.getElementById("ev-out-ev-yr")!;
+		const outEvMo = document.getElementById("ev-out-ev-mo")!;
+		const outGasYr = document.getElementById("ev-out-gas-yr")!;
+		const outGasMo = document.getElementById("ev-out-gas-mo")!;
+		const outCpm = document.getElementById("ev-out-cpm")!;
+		const outEgallon = document.getElementById("ev-out-egallon")!;
+		const outKwh = document.getElementById("ev-out-kwh")!;
+		const outFull = document.getElementById("ev-out-full")!;
+		const noteBox = document.getElementById("ev-note")!;
+
+		function calculate() {
+			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
+			const miles = Math.max(500, parseFloat(milesEl.value) || 12000);
+			const gasPrice = Math.max(0.5, parseFloat(gasPriceEl.value) || 3.3);
+			const evEff = Math.max(0.8, parseFloat(evEffEl.value) || 3.8);
+			const mpg = Math.max(5, parseFloat(mpgEl.value) || 32);
+			const chargerEff = parseFloat(chargerEl.value) || 0.9;
+
+			const wallKwhYr = miles / evEff / chargerEff;
+			const evYr = wallKwhYr * rate;
+			const evMo = evYr / 12;
+
+			const gasGalYr = miles / mpg;
+			const gasYr = gasGalYr * gasPrice;
+			const gasMo = gasYr / 12;
+
+			const diffYr = gasYr - evYr;
+			const diff5yr = diffYr * 5;
+
+			const evCentsMi = (evYr / miles) * 100;
+			const gasCentsMi = (gasYr / miles) * 100;
+			const eGallon = (mpg / (evEff * chargerEff)) * rate;
+			const fullCharge65 = (65 / chargerEff) * rate;
+
+			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+
+			if (diffYr >= 0) {
+				heroLabel.textContent = "Estimated Annual Fuel Savings (EV)";
+				outSavings.textContent = `$${diffYr.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / yr`;
+				out5yr.textContent = `5-Year Cumulative Difference: $${Math.round(diff5yr).toLocaleString("en-US")} saved with home EV charging`;
+			} else {
+				heroLabel.textContent = "Estimated Annual Fuel Advantage (Gas)";
+				outSavings.textContent = `$${Math.abs(diffYr).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / yr`;
+				out5yr.textContent = `At $${rate.toFixed(2)}/kWh vs $${gasPrice.toFixed(2)}/gal, gas/hybrid costs less unless using off-peak EV rates`;
+			}
+
+			outEvYr.textContent = `$${evYr.toFixed(2)}/yr`;
+			outEvMo.textContent = `$${evMo.toFixed(2)}/mo · ${Math.round(wallKwhYr / 12)} kWh/mo`;
+			outGasYr.textContent = `$${gasYr.toFixed(2)}/yr`;
+			outGasMo.textContent = `$${gasMo.toFixed(2)}/mo · ${Math.round(gasGalYr)} gal/yr`;
+			outCpm.textContent = `${evCentsMi.toFixed(1)}¢ vs ${gasCentsMi.toFixed(1)}¢`;
+			outEgallon.textContent = `$${eGallon.toFixed(2)} / gal`;
+			outKwh.textContent = `${Math.round(wallKwhYr).toLocaleString("en-US")} kWh/yr`;
+			outFull.textContent = `$${fullCharge65.toFixed(2)}`;
+
+			noteBox.classList.remove("is-warning", "is-success");
+			if (diffYr < 150) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent = `High electric rate alert ($${rate.toFixed(2)}/kWh): Check if your utility offers an overnight EV Time-of-Use (TOU) tariff. Scheduling a Level 2 charger after midnight often cuts kWh rates by 30% to 50%.`;
+			} else {
+				const pctSave = Math.round((diffYr / gasYr) * 100);
+				noteBox.classList.add("is-success");
+				noteBox.textContent = `Home EV charging cuts per-mile fuel costs by roughly ${pctSave}% at $${rate.toFixed(2)}/kWh—equivalent to buying gas at $${eGallon.toFixed(2)}/gal.`;
+			}
+
+			const aff = (window as unknown as { WattRunAffiliate?: any })
+				.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"ev-affiliate-slot",
+					[
+						{
+							id: "evChargerLevel2",
+							reason:
+								chargerEff < 0.88
+									? `Upgrading from Level 1 (16% loss) to a 240V Level 2 smart charger trims charging waste and lets you schedule overnight off-peak kWh windows.`
+									: `Schedule automatic off-peak overnight charging on your 240V circuit to lock in your lowest utility rate across ${miles.toLocaleString("en-US")} miles/year.`,
+						},
+						{
+							id: "wholeHomeMonitor",
+							reason: `Track exact monthly EV charging kWh (${Math.round(wallKwhYr / 12)} kWh/mo) separately from the rest of your home electric bill.`,
+						},
+					],
+					"Matched Smart Level 2 EV Chargers & Circuit Energy Monitors",
+				);
+			}
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				presetBtns.forEach((b) => b.classList.remove("is-active"));
+				btn.classList.add("is-active");
+				evEffEl.value = btn.dataset.ev || "3.8";
+				mpgEl.value = btn.dataset.mpg || "32";
+				calculate();
+			});
+		});
+
+		[rateEl, milesEl, gasPriceEl, evEffEl, mpgEl].forEach((el) => {
+			el.addEventListener("input", () => {
+				if (el === evEffEl || el === mpgEl) {
+					presetBtns.forEach((b) => b.classList.remove("is-active"));
+				}
+				calculate();
+			});
+		});
+
+		chargerEl.addEventListener("change", calculate);
+
+		queueMicrotask(calculate);
+	}
+
+	document.addEventListener("astro:page-load", initEvGasCalc);
+</script>

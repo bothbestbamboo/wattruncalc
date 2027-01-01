@@ -1,0 +1,155 @@
+---
+import { buildGearPayload, type GearClientPayload } from "@data/affiliate-gear";
+
+interface Props {
+	gearIds: string[];
+	defaultIds?: string[];
+	slotId?: string;
+	heading?: string;
+}
+
+const {
+	gearIds,
+	defaultIds = gearIds.slice(0, 2),
+	slotId = "wt-affiliate-slot",
+	heading = "Matched Hardware for Your Estimate",
+} = Astro.props;
+
+const catalog = buildGearPayload(gearIds);
+const initialItems: GearClientPayload[] = defaultIds
+	.map((id) => catalog[id])
+	.filter((item): item is GearClientPayload => Boolean(item));
+---
+
+<section
+	class="wt-affiliate-box"
+	id={slotId}
+	aria-label="Recommended hardware based on calculation"
+	data-wt-affiliate-slot
+>
+	<div class="wt-affiliate-head">
+		<h2 data-wt-affiliate-heading>{heading}</h2>
+		<span class="wt-affiliate-disclosure">
+			As an Amazon Associate, we earn from qualifying purchases.
+		</span>
+	</div>
+
+	<div class="wt-affiliate-grid" data-wt-affiliate-grid>
+		{
+			initialItems.map((item) => (
+				<article class="wt-gear-card">
+					<div>
+						<span class="wt-gear-tag">{item.categoryTag}</span>
+						<h3 class="wt-gear-name">{item.name}</h3>
+						<p class="wt-gear-reason">{item.bestFor}</p>
+						<p class="wt-gear-spec">{item.specHighlight}</p>
+					</div>
+					<a
+						href={item.url}
+						target="_blank"
+						rel="nofollow sponsored noopener noreferrer"
+						class="cs-button-solid wt-gear-cta"
+					>
+						{item.ctaLabel}
+					</a>
+				</article>
+			))
+		}
+	</div>
+
+	<script
+		type="application/json"
+		data-wt-gear-catalog
+		set:html={JSON.stringify(catalog)}
+	/>
+</section>
+
+<script>
+	interface GearItem {
+		id: string;
+		categoryTag: string;
+		name: string;
+		specHighlight: string;
+		bestFor: string;
+		url: string;
+		ctaLabel: string;
+	}
+
+	interface RenderRequest {
+		id: string;
+		reason?: string;
+	}
+
+	function createGearCard(item: GearItem, reasonOverride?: string): HTMLElement {
+		const article = document.createElement("article");
+		article.className = "wt-gear-card";
+
+		const body = document.createElement("div");
+
+		const tag = document.createElement("span");
+		tag.className = "wt-gear-tag";
+		tag.textContent = item.categoryTag;
+
+		const title = document.createElement("h3");
+		title.className = "wt-gear-name";
+		title.textContent = item.name;
+
+		const reason = document.createElement("p");
+		reason.className = "wt-gear-reason";
+		reason.textContent = reasonOverride || item.bestFor;
+
+		const spec = document.createElement("p");
+		spec.className = "wt-gear-spec";
+		spec.textContent = item.specHighlight;
+
+		body.append(tag, title, reason, spec);
+
+		const link = document.createElement("a");
+		link.className = "cs-button-solid wt-gear-cta";
+		link.href = item.url;
+		link.target = "_blank";
+		link.rel = "nofollow sponsored noopener noreferrer";
+		link.textContent = item.ctaLabel;
+
+		article.append(body, link);
+		return article;
+	}
+
+	const api = {
+		render(
+			slotId: string,
+			requests: Array<string | RenderRequest>,
+			headingOverride?: string,
+		) {
+			const slot = document.getElementById(slotId);
+			if (!slot) return;
+
+			const dataEl = slot.querySelector("[data-wt-gear-catalog]");
+			const gridEl = slot.querySelector("[data-wt-affiliate-grid]");
+			const headingEl = slot.querySelector("[data-wt-affiliate-heading]");
+			if (!dataEl || !gridEl) return;
+
+			let catalog: Record<string, GearItem> = {};
+			try {
+				catalog = JSON.parse(dataEl.textContent || "{}");
+			} catch {
+				return;
+			}
+
+			if (headingOverride && headingEl) {
+				headingEl.textContent = headingOverride;
+			}
+
+			gridEl.replaceChildren();
+			for (const req of requests) {
+				const id = typeof req === "string" ? req : req.id;
+				const reason = typeof req === "string" ? undefined : req.reason;
+				const item = catalog[id];
+				if (!item) continue;
+				gridEl.appendChild(createGearCard(item, reason));
+			}
+		},
+	};
+
+	(window as unknown as { WattRunAffiliate: typeof api }).WattRunAffiliate = api;
+</script>

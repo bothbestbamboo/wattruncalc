@@ -1,0 +1,22 @@
+[
+  {
+    "key": "Home",
+    "url": "/"
+  },
+  {
+    "key": "About",
+    "url": "/about/"
+  },
+  {
+    "key": "Projects",
+    "url": "/projects/bamboo-flooring/"
+  },
+  {
+    "key": "Reviews",
+    "url": "/reviews/"
+  },
+  {
+    "key": "Blog",
+    "url": "/news/"
+  }
+]

@@ -1,0 +1,851 @@
+/* ==========================================================================
+   WATTRUN CALC — SHARED CALCULATOR & TOOL HUB STYLES
+   Minimal utility aesthetic, zero external fonts, strict tabular-nums
+   ========================================================================== */
+
+.wt-page {
+	padding: 5.75rem 0 4.5rem;
+	min-height: 70vh;
+}
+
+.wt-container {
+	width: 100%;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.wt-container--narrow {
+	max-width: 54rem;
+}
+
+/* Breadcrumbs */
+.wt-breadcrumb {
+	margin-bottom: 1.25rem;
+
+	ol {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.8125rem;
+		color: var(--mutedTextColor);
+	}
+
+	li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.8125rem;
+		color: var(--mutedTextColor);
+
+		&:not(:last-child)::after {
+			content: "/";
+			color: var(--borderStrong);
+		}
+	}
+
+	a {
+		font-size: 0.8125rem;
+		color: var(--mutedTextColor);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--primaryInk);
+			text-decoration: underline;
+		}
+	}
+}
+
+/* Tool Page Header */
+.wt-tool-header {
+	margin-bottom: 1.75rem;
+	max-width: 52rem;
+
+	.wt-cat-tag {
+		display: inline-block;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--primaryInk);
+		margin-bottom: 0.45rem;
+	}
+
+	h1 {
+		font-size: clamp(1.625rem, 3vw, 2.25rem);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		color: var(--headerColor);
+		margin: 0 0 0.65rem;
+	}
+
+	.wt-lead {
+		font-size: 1rem;
+		line-height: 1.6;
+		color: var(--bodyTextColor);
+		margin: 0;
+	}
+}
+
+/* Main Calculator Card (2-Column Desktop, Stacked Mobile) */
+.wt-calc-card {
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-lg);
+	display: grid;
+	grid-template-columns: 1fr;
+	overflow: hidden;
+}
+
+.wt-inputs {
+	padding: 1.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.wt-results {
+	padding: 1.5rem;
+	background-color: var(--surfaceLight);
+	border-top: 1px solid var(--borderLight);
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.wt-panel-title {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--headerColor);
+	margin: 0 0 0.25rem;
+	padding-bottom: 0.6rem;
+	border-bottom: 1px solid var(--borderLight);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+/* Form Controls */
+.wt-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.wt-field-row {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1rem;
+}
+
+.wt-label-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.wt-label {
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--headerColor);
+}
+
+.wt-label-hint {
+	font-size: 0.75rem;
+	color: var(--mutedTextColor);
+	font-variant-numeric: tabular-nums;
+}
+
+.wt-input-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.wt-input,
+.wt-select {
+	width: 100%;
+	min-height: 2.625rem;
+	padding: 0.5rem 0.75rem;
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--headerColor);
+	background-color: var(--surfaceCanvas);
+	border: 1px solid var(--borderStrong);
+	border-radius: var(--radius-sm);
+	transition:
+		border-color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+
+	&:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 2px var(--primarySoft);
+	}
+}
+
+.wt-input--prefix {
+	padding-left: 1.75rem;
+}
+
+.wt-input--suffix {
+	padding-right: 3.75rem;
+}
+
+.wt-affix {
+	position: absolute;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--mutedTextColor);
+	pointer-events: none;
+	user-select: none;
+}
+
+.wt-affix--left {
+	left: 0.75rem;
+}
+
+.wt-affix--right {
+	right: 0.75rem;
+}
+
+.wt-help {
+	font-size: 0.78125rem;
+	line-height: 1.45;
+	color: var(--mutedTextColor);
+	margin: 0;
+}
+
+/* Quick Preset Buttons & Segmented Tabs */
+.wt-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.wt-preset-btn {
+	padding: 0.35rem 0.65rem;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--bodyTextColor);
+	background-color: var(--surfaceLight);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-sm);
+	transition:
+		border-color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		border-color: var(--primary);
+		color: var(--headerColor);
+	}
+
+	&.is-active {
+		background-color: var(--primarySoft);
+		border-color: var(--primary);
+		color: var(--primaryInk);
+	}
+}
+
+.wt-tabs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+	gap: 0.35rem;
+	padding: 0.25rem;
+	background-color: var(--surfaceLight);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-sm);
+}
+
+.wt-tab-btn {
+	padding: 0.45rem 0.65rem;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--bodyTextColor);
+	background-color: transparent;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		color: var(--headerColor);
+	}
+
+	&.is-active {
+		background-color: var(--surfaceCard);
+		border-color: var(--borderLight);
+		color: var(--headerColor);
+	}
+}
+
+/* State Electric Rate Grid */
+.wt-rate-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.75rem;
+	padding: 0.875rem;
+	background-color: var(--surfaceLight);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+
+	.wt-input,
+	.wt-select {
+		background-color: var(--surfaceCard);
+	}
+}
+
+/* Checklist / Multi-Load Rows (for Generator Sizing etc.) */
+.wt-load-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.wt-load-row {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.6rem 0.75rem;
+	background-color: var(--surfaceCanvas);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-sm);
+
+	input[type="checkbox"] {
+		width: 1rem;
+		height: 1rem;
+		accent-color: var(--primary);
+		cursor: pointer;
+	}
+
+	.wt-load-name {
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--headerColor);
+	}
+
+	.wt-load-meta {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--mutedTextColor);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.wt-load-watts {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.8125rem;
+		color: var(--bodyTextColor);
+		text-align: right;
+	}
+}
+
+/* Results Display */
+.wt-result-hero {
+	padding: 1.15rem 1.25rem;
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-left: 3px solid var(--primary);
+	border-radius: var(--radius-md);
+
+	.wt-result-label {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--mutedTextColor);
+		margin-bottom: 0.25rem;
+	}
+
+	.wt-result-value {
+		font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		color: var(--headerColor);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.wt-result-sub {
+		font-size: 0.8125rem;
+		color: var(--bodyTextColor);
+		margin-top: 0.35rem;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.wt-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.wt-stat-box {
+	padding: 0.85rem 0.95rem;
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+
+	.wt-stat-label {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--mutedTextColor);
+		margin-bottom: 0.2rem;
+	}
+
+	.wt-stat-val {
+		display: block;
+		font-size: 1.1875rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		font-variant-numeric: tabular-nums;
+		line-height: 1.25;
+	}
+
+	.wt-stat-note {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--mutedTextColor);
+		margin-top: 0.2rem;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.wt-breakdown {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	border-top: 1px solid var(--borderLight);
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--borderLight);
+		font-size: 0.875rem;
+
+		span:first-child {
+			color: var(--mutedTextColor);
+		}
+
+		strong,
+		span:last-child {
+			color: var(--headerColor);
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+			text-align: right;
+		}
+	}
+}
+
+.wt-note-banner {
+	padding: 0.75rem 0.9rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--borderLight);
+	background-color: var(--surfaceCard);
+	color: var(--bodyTextColor);
+
+	&.is-warning {
+		background-color: var(--warningSoft);
+		border-color: rgba(180, 83, 9, 0.25);
+		color: var(--headerColor);
+	}
+
+	&.is-success {
+		background-color: var(--successSoft);
+		border-color: rgba(4, 120, 87, 0.25);
+		color: var(--headerColor);
+	}
+}
+
+/* Dynamic Affiliate Gear Recommendation Box (Directly Below Results) */
+.wt-affiliate-box {
+	margin-top: 1.25rem;
+	padding: 1.25rem 1.5rem;
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-lg);
+}
+
+.wt-affiliate-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-bottom: 1rem;
+
+	h2 {
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		margin: 0;
+	}
+
+	.wt-affiliate-disclosure {
+		font-size: 0.75rem;
+		color: var(--mutedTextColor);
+	}
+}
+
+.wt-affiliate-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1rem;
+}
+
+.wt-gear-card {
+	padding: 1rem 1.1rem;
+	background-color: var(--surfaceCanvas);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.wt-gear-tag {
+	display: inline-block;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--primaryInk);
+	margin-bottom: 0.25rem;
+}
+
+.wt-gear-name {
+	font-size: 0.96875rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--headerColor);
+	margin: 0 0 0.35rem;
+}
+
+.wt-gear-reason {
+	font-size: 0.84375rem;
+	line-height: 1.5;
+	color: var(--bodyTextColor);
+	margin: 0 0 0.35rem;
+}
+
+.wt-gear-spec {
+	font-size: 0.78125rem;
+	line-height: 1.45;
+	color: var(--mutedTextColor);
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.wt-gear-cta {
+	margin-top: 0.25rem;
+	width: 100%;
+	min-height: 2.375rem;
+	font-size: 0.875rem;
+}
+
+/* Editorial Content Sections (Formula, Reference Table, FAQ) */
+.wt-content-flow {
+	margin-top: 2.75rem;
+	display: flex;
+	flex-direction: column;
+	gap: 2.5rem;
+}
+
+.wt-section {
+	h2 {
+		font-size: 1.3125rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		margin: 0 0 0.85rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--borderLight);
+	}
+
+	h3 {
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		margin: 1.1rem 0 0.45rem;
+	}
+
+	p {
+		font-size: 0.96875rem;
+		line-height: 1.68;
+		color: var(--bodyTextColor);
+		margin: 0 0 0.85rem;
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	ul,
+	ol {
+		padding-left: 1.25rem;
+		margin: 0 0 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	li {
+		font-size: 0.96875rem;
+		line-height: 1.6;
+	}
+}
+
+.wt-formula-box {
+	padding: 1rem 1.25rem;
+	margin: 0.75rem 0 1rem;
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-left: 3px solid var(--primary);
+	border-radius: var(--radius-md);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	color: var(--headerColor);
+	overflow-x: auto;
+}
+
+/* Parameter Reference Tables */
+.wt-table-wrap {
+	width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+	background-color: var(--surfaceCard);
+}
+
+.wt-table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+	font-size: 0.875rem;
+
+	th,
+	td {
+		padding: 0.7rem 0.9rem;
+		border-bottom: 1px solid var(--borderLight);
+		vertical-align: top;
+	}
+
+	thead th {
+		font-weight: 600;
+		color: var(--headerColor);
+		background-color: var(--surfaceLight);
+		white-space: nowrap;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	tbody td {
+		color: var(--bodyTextColor);
+		font-variant-numeric: tabular-nums;
+
+		&:first-child {
+			font-weight: 500;
+			color: var(--headerColor);
+		}
+	}
+}
+
+/* Native FAQ Accordion */
+.wt-faq-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.wt-faq-item {
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+	overflow: hidden;
+
+	summary {
+		padding: 0.95rem 1.15rem;
+		font-size: 0.96875rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		cursor: pointer;
+		list-style: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+
+		&::after {
+			content: "+";
+			font-family: var(--font-mono);
+			font-size: 1.125rem;
+			font-weight: 500;
+			color: var(--mutedTextColor);
+			flex-shrink: 0;
+		}
+	}
+
+	&[open] summary::after {
+		content: "-";
+		color: var(--primaryInk);
+	}
+
+	.wt-faq-body {
+		padding: 0 1.15rem 1rem;
+		font-size: 0.9375rem;
+		line-height: 1.65;
+		color: var(--bodyTextColor);
+		border-top: 1px solid var(--borderLight);
+		padding-top: 0.85rem;
+	}
+}
+
+/* Related Tools & Related Guides Internal Linking Cards */
+.wt-link-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.9rem;
+}
+
+.wt-tool-card {
+	padding: 1.1rem 1.15rem;
+	background-color: var(--surfaceCard);
+	border: 1px solid var(--borderLight);
+	border-radius: var(--radius-md);
+	text-decoration: none;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 0.55rem;
+	transition:
+		border-color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		border-color: var(--primary);
+		background-color: var(--surfaceCard);
+
+		.wt-card-arrow {
+			color: var(--primaryInk);
+		}
+	}
+
+	.wt-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.wt-card-badge {
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--primaryInk);
+	}
+
+	h3 {
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--headerColor);
+		margin: 0;
+	}
+
+	p {
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--bodyTextColor);
+		margin: 0;
+	}
+
+	.wt-card-arrow {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--mutedTextColor);
+		margin-top: 0.2rem;
+	}
+}
+
+/* Responsive Breakpoints */
+@media only screen and (min-width: 40rem) {
+	.wt-field-row {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wt-rate-grid {
+		grid-template-columns: 1.35fr 1fr;
+		align-items: end;
+	}
+
+	.wt-affiliate-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wt-link-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media only screen and (min-width: 58rem) {
+	.wt-page {
+		padding: 6.25rem 0 5rem;
+	}
+
+	.wt-calc-card {
+		grid-template-columns: 1.12fr 0.88fr;
+	}
+
+	.wt-inputs {
+		padding: 1.75rem;
+	}
+
+	.wt-results {
+		padding: 1.75rem;
+		border-top: none;
+		border-left: 1px solid var(--borderLight);
+	}
+
+	.wt-link-grid--3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* Dark Mode Fine-Tuning */
+body.dark-mode {
+	.wt-input,
+	.wt-select {
+		background-color: var(--dark);
+		color: var(--headerColor);
+		border-color: var(--borderDarkStrong);
+	}
+
+	.wt-rate-grid {
+		.wt-input,
+		.wt-select {
+			background-color: var(--dark);
+		}
+	}
+
+	.wt-gear-card,
+	.wt-load-row {
+		background-color: var(--surfaceDark);
+	}
+}

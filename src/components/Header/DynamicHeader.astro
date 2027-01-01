@@ -1,0 +1,757 @@
+---
+/**
+ * DYNAMIC HEADER COMPONENT — WattRun Calc
+ * 保留原 #cs-navigation 与下拉交互结构，兼容 @js/nav.js
+ */
+
+import { Icon } from "astro-icon/components";
+import DarkModeToggle from "@components/DarkModeToggle/DarkModeToggle.astro";
+
+const pathname = Astro.url.pathname;
+---
+
+<header id="cs-navigation">
+	<div class="cs-container">
+		<a href="/" class="cs-logo" aria-label="WattRun Calc Home">
+			<svg
+				class="cs-logo-mark"
+				width="28"
+				height="28"
+				viewBox="0 0 28 28"
+				fill="none"
+				aria-hidden="true"
+			>
+				<rect width="28" height="28" rx="6" fill="currentColor" class="cs-logo-bg" />
+				<path
+					d="M15.4 5.5L8.2 15.2H13.6L12.6 22.5L19.8 12.8H14.4L15.4 5.5Z"
+					fill="#ffffff"
+				/>
+			</svg>
+			<span class="cs-logo-text">
+				WattRun <span class="cs-logo-accent">Calc</span>
+			</span>
+		</a>
+
+		<nav class="cs-nav" aria-label="Main navigation">
+			<button
+				class="cs-toggle"
+				id="cs-toggle"
+				aria-expanded="false"
+				aria-controls="cs-ul-wrapper"
+				aria-haspopup="menu"
+				aria-label="Toggle mobile menu"
+			>
+				<span class="cs-box" aria-hidden="true">
+					<span class="cs-line cs-line1" aria-hidden="true"></span>
+					<span class="cs-line cs-line2" aria-hidden="true"></span>
+					<span class="cs-line cs-line3" aria-hidden="true"></span>
+				</span>
+			</button>
+
+			<div class="cs-ul-wrapper" id="cs-ul-wrapper">
+				<ul id="cs-expanded" class="cs-ul">
+					<!-- Calculators 下拉菜单 -->
+					<li class="cs-li cs-dropdown">
+						<a
+							href="/tools/"
+							class:list={[
+								"cs-li-link cs-dropdown-toggle",
+								{ "cs-active": pathname.startsWith("/tools") },
+							]}
+							aria-haspopup="menu"
+							aria-expanded="false"
+							id="tools-dropdown-toggle"
+						>
+							Calculators
+							<Icon name="mdi--caret" class="cs-drop-icon" />
+						</a>
+						<ul
+							class="cs-drop-ul cs-drop-card-style"
+							aria-labelledby="tools-dropdown-toggle"
+						>
+							<li class="cs-drop-li">
+								<a href="/tools/#appliance-cost" class="cs-li-link cs-drop-link">
+									<span class="cs-drop-title">Appliance Electricity Cost</span>
+									<span class="cs-drop-desc">Space heaters, AC, pool pumps &amp; daily bills</span>
+								</a>
+							</li>
+							<li class="cs-drop-li">
+								<a href="/tools/#backup-power" class="cs-li-link cs-drop-link">
+									<span class="cs-drop-title">Backup &amp; Power Station</span>
+									<span class="cs-drop-desc">Battery runtime, generator watts, CPAP &amp; fridge</span>
+								</a>
+							</li>
+							<li class="cs-drop-li">
+								<a href="/tools/#savings-converters" class="cs-li-link cs-drop-link">
+									<span class="cs-drop-title">Savings &amp; Converters</span>
+									<span class="cs-drop-desc">EV charging vs gas, heat pumps &amp; unit math</span>
+								</a>
+							</li>
+							<li class="cs-drop-li cs-drop-divider">
+								<a href="/tools/" class="cs-li-link cs-drop-link">
+									<span class="cs-drop-title">Browse All 15 Calculators &rarr;</span>
+								</a>
+							</li>
+						</ul>
+					</li>
+
+					<li class="cs-li">
+						<a
+							href="/tools/appliance-electricity-cost-calculator/"
+							class:list={[
+								"cs-li-link",
+								{
+									"cs-active":
+										pathname === "/tools/appliance-electricity-cost-calculator/",
+								},
+							]}
+							aria-current={
+								pathname === "/tools/appliance-electricity-cost-calculator/"
+									? "page"
+									: undefined
+							}
+						>
+							Appliance Cost
+						</a>
+					</li>
+
+					<li class="cs-li">
+						<a
+							href="/tools/portable-power-station-runtime-calculator/"
+							class:list={[
+								"cs-li-link",
+								{
+									"cs-active":
+										pathname === "/tools/portable-power-station-runtime-calculator/",
+								},
+							]}
+							aria-current={
+								pathname === "/tools/portable-power-station-runtime-calculator/"
+									? "page"
+									: undefined
+							}
+						>
+							Power Station
+						</a>
+					</li>
+
+					<li class="cs-li">
+						<a
+							href="/guides/"
+							class:list={[
+								"cs-li-link",
+								{ "cs-active": pathname.startsWith("/guides") },
+							]}
+							aria-current={pathname.startsWith("/guides") ? "page" : undefined}
+						>
+							Guides
+						</a>
+					</li>
+
+					<li class="cs-li cs-hide-on-desktop">
+						<a
+							href="/about/"
+							class:list={["cs-li-link", { "cs-active": pathname === "/about/" }]}
+							aria-current={pathname === "/about/" ? "page" : undefined}
+						>
+							About
+						</a>
+					</li>
+
+					<li class="cs-li cs-hide-on-desktop">
+						<a
+							href="/contact/"
+							class:list={["cs-li-link", { "cs-active": pathname === "/contact/" }]}
+							aria-current={pathname === "/contact/" ? "page" : undefined}
+						>
+							Contact
+						</a>
+					</li>
+				</ul>
+			</div>
+		</nav>
+
+		<a href="/tools/" class="cs-button-solid cs-nav-button">All 15 Tools</a>
+		<DarkModeToggle />
+	</div>
+</header>
+
+<style lang="less">
+	/* Brand Logo Shared */
+	#cs-navigation {
+		.cs-logo {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			text-decoration: none;
+			color: var(--headerColor);
+			flex-shrink: 0;
+		}
+
+		.cs-logo-mark {
+			width: 1.75rem;
+			height: 1.75rem;
+			color: var(--primary);
+			flex-shrink: 0;
+		}
+
+		.cs-logo-text {
+			font-size: 1.125rem;
+			font-weight: 600;
+			letter-spacing: -0.025em;
+			line-height: 1;
+			color: var(--headerColor);
+			white-space: nowrap;
+		}
+
+		.cs-logo-accent {
+			color: var(--primaryInk);
+			font-weight: 500;
+		}
+
+		.cs-drop-divider {
+			margin-top: 0.25rem;
+			padding-top: 0.25rem;
+			border-top: 1px solid var(--borderLight);
+		}
+	}
+
+	/*-- -------------------------- -->
+	<---      Mobile Navigation     -->
+	<--- -------------------------- -*/
+
+	@media only screen and (max-width: 63.9375rem) {
+		:global(body.cs-open) {
+			overflow: hidden;
+		}
+
+		#cs-navigation {
+			width: 100%;
+			padding: 0.75rem 1.25rem;
+			background-color: var(--surfaceCanvas);
+			border-bottom: 1px solid var(--borderLight);
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 10000;
+
+			&:before {
+				content: "";
+				width: 100%;
+				height: 100vh;
+				background: rgba(15, 23, 42, 0.45);
+				opacity: 0;
+				pointer-events: none;
+				display: block;
+				position: absolute;
+				top: 100%;
+				left: 0;
+				z-index: -11;
+				transition: opacity var(--duration-base) var(--ease-out);
+			}
+
+			&.cs-active {
+				&:before {
+					opacity: 1;
+					pointer-events: auto;
+				}
+
+				.cs-ul-wrapper {
+					opacity: 1;
+					visibility: visible;
+					transform: translateX(0);
+				}
+
+				.cs-li {
+					opacity: 1;
+					transform: translateX(0);
+				}
+			}
+
+			.cs-container {
+				width: 100%;
+				display: flex;
+				justify-content: flex-end;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.cs-logo {
+				margin: 0 auto 0 0;
+				z-index: 10;
+			}
+
+			.cs-toggle {
+				width: 2.5rem;
+				height: 2.5rem;
+				background-color: transparent;
+				border: 1px solid transparent;
+				border-radius: var(--radius-sm);
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out);
+
+				&:hover {
+					background-color: var(--surfaceLight);
+					border-color: var(--borderLight);
+				}
+			}
+
+			.cs-active {
+				.cs-line1 {
+					transform: translateY(6px) rotate(45deg);
+				}
+				.cs-line2 {
+					opacity: 0;
+				}
+				.cs-line3 {
+					transform: translateY(-6px) rotate(-45deg);
+				}
+			}
+
+			.cs-box {
+				width: 1.25rem;
+				height: 0.875rem;
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+			}
+
+			.cs-line {
+				width: 100%;
+				height: 1.5px;
+				background-color: var(--headerColor);
+				border-radius: 1px;
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					opacity var(--duration-fast) var(--ease-out);
+			}
+
+			.cs-ul-wrapper {
+				width: 86vw;
+				max-width: 20rem;
+				height: calc(~"100vh - 4rem");
+				background-color: var(--surfaceCanvas);
+				border-left: 1px solid var(--borderLight);
+				opacity: 0;
+				visibility: hidden;
+				position: absolute;
+				top: 100%;
+				right: 0;
+				z-index: -1;
+				overflow-y: auto;
+				transform: translateX(1rem);
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					opacity var(--duration-base) var(--ease-out),
+					visibility var(--duration-base) var(--ease-out);
+			}
+
+			.cs-ul {
+				width: 100%;
+				margin: 0;
+				padding: 1.25rem 1.25rem 2.5rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.25rem;
+			}
+
+			.cs-li {
+				list-style: none;
+				width: 100%;
+				opacity: 0;
+				transform: translateX(0.5rem);
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					opacity var(--duration-base) var(--ease-out);
+			}
+
+			.cs-li-link {
+				font-size: 1rem;
+				font-weight: 500;
+				color: var(--headerColor);
+				line-height: 1.4;
+				text-decoration: none;
+				padding: 0.625rem 0.75rem;
+				border-radius: var(--radius-sm);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				width: 100%;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out);
+
+				&:hover,
+				&.cs-active {
+					background-color: var(--surfaceLight);
+					color: var(--primaryInk);
+				}
+			}
+
+			.cs-button-solid {
+				display: none;
+			}
+
+			.cs-dropdown {
+				position: relative;
+
+				&.cs-active {
+					.cs-drop-ul {
+						display: flex;
+						opacity: 1;
+						visibility: visible;
+					}
+					.cs-drop-icon {
+						transform: rotate(0deg);
+					}
+				}
+			}
+
+			.cs-drop-icon {
+				width: 1rem;
+				height: 1rem;
+				display: inline-block;
+				color: var(--mutedTextColor);
+				transform: rotate(180deg);
+				transition: transform var(--duration-fast) var(--ease-out);
+			}
+
+			.cs-drop-ul {
+				width: 100%;
+				margin: 0.25rem 0 0.5rem;
+				padding: 0.5rem;
+				background-color: var(--surfaceLight);
+				border: 1px solid var(--borderLight);
+				border-radius: var(--radius-md);
+				display: none;
+				opacity: 0;
+				visibility: hidden;
+				flex-direction: column;
+				gap: 0.25rem;
+			}
+
+			.cs-drop-li {
+				list-style: none;
+				width: 100%;
+			}
+
+			.cs-li-link.cs-drop-link {
+				display: block;
+				padding: 0.5rem 0.75rem;
+				border-radius: var(--radius-sm);
+
+				&:hover {
+					background-color: var(--surfaceCard);
+				}
+			}
+
+			.cs-drop-title {
+				display: block;
+				font-size: 0.9375rem;
+				font-weight: 500;
+				color: var(--headerColor);
+				line-height: 1.3;
+			}
+
+			.cs-drop-desc {
+				display: block;
+				font-size: 0.75rem;
+				font-weight: 400;
+				color: var(--mutedTextColor);
+				margin-top: 0.125rem;
+				line-height: 1.35;
+			}
+
+			.cs-dropdown-toggle {
+				background-color: transparent;
+				border: none;
+				appearance: none;
+				text-align: left;
+			}
+		}
+
+		:global(body.dark-mode) #cs-navigation {
+			background-color: var(--dark);
+			border-bottom-color: var(--borderDark);
+
+			.cs-ul-wrapper {
+				background-color: var(--dark);
+				border-left-color: var(--borderDark);
+			}
+
+			.cs-drop-ul {
+				background-color: var(--surfaceDark);
+				border-color: var(--borderDark);
+			}
+
+			.cs-li-link.cs-drop-link:hover {
+				background-color: var(--medium);
+			}
+		}
+	}
+
+	/*-- -------------------------- -->
+	<---     Desktop Navigation     -->
+	<--- -------------------------- -*/
+
+	@media only screen and (min-width: 64rem) {
+		#cs-navigation {
+			width: 100%;
+			height: 4.25rem;
+			padding: 0 1.5rem;
+			background-color: var(--surfaceCanvas);
+			border-bottom: 1px solid var(--borderLight);
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 10000;
+			display: flex;
+			align-items: center;
+
+			.cs-container {
+				width: 100%;
+				max-width: 80rem;
+				height: 100%;
+				margin: auto;
+				display: flex;
+				justify-content: flex-end;
+				align-items: center;
+				gap: 1.25rem;
+			}
+
+			.cs-toggle {
+				display: none;
+			}
+
+			.cs-logo {
+				margin: 0 auto 0 0;
+				padding: 0;
+				z-index: 100;
+			}
+
+			.cs-nav {
+				height: 100%;
+				display: flex;
+				align-items: center;
+			}
+
+			.cs-ul-wrapper {
+				height: 100%;
+				display: flex;
+				align-items: center;
+			}
+
+			.cs-ul {
+				height: 100%;
+				margin: 0;
+				padding: 0;
+				display: flex;
+				align-items: center;
+				gap: 0.25rem;
+			}
+
+			.cs-li {
+				list-style: none;
+				height: 100%;
+				padding: 0 0.75rem;
+				display: flex;
+				align-items: center;
+				flex: none;
+
+				&.cs-hide-on-desktop {
+					display: none;
+				}
+			}
+
+			.cs-li-link {
+				font-size: 0.9375rem;
+				font-weight: 500;
+				line-height: 1.5;
+				text-decoration: none;
+				margin: 0;
+				padding: 0.25rem 0;
+				color: var(--bodyTextColor);
+				display: inline-flex;
+				align-items: center;
+				gap: 0.25rem;
+				position: relative;
+				transition: color var(--duration-fast) var(--ease-out);
+
+				&:hover,
+				&.cs-active {
+					color: var(--headerColor);
+				}
+
+				&:hover:before,
+				&.cs-active:before {
+					transform: scaleX(1);
+				}
+
+				&:before {
+					content: "";
+					width: 100%;
+					height: 2px;
+					background: var(--primaryInk);
+					display: block;
+					position: absolute;
+					bottom: -2px;
+					left: 0;
+					transform: scaleX(0);
+					transform-origin: left center;
+					transition: transform var(--duration-fast) var(--ease-out);
+				}
+			}
+
+			.cs-nav-button {
+				min-height: 2.375rem;
+				padding: 0 0.9375rem;
+				font-size: 0.875rem;
+			}
+
+			.cs-dropdown {
+				position: relative;
+
+				&:hover,
+				&:focus-within,
+				&.cs-active {
+					.cs-drop-ul {
+						opacity: 1;
+						visibility: visible;
+						pointer-events: auto;
+						transform: translateY(0);
+					}
+					.cs-drop-icon {
+						transform: rotate(0deg);
+					}
+				}
+			}
+
+			.cs-drop-icon {
+				width: 0.9375rem;
+				height: 0.9375rem;
+				display: inline-block;
+				color: var(--mutedTextColor);
+				transform: rotate(180deg);
+				transition: transform var(--duration-fast) var(--ease-out);
+			}
+
+			.cs-drop-ul {
+				margin: 0;
+				background-color: var(--surfaceCard);
+				border: 1px solid var(--borderLight);
+				border-radius: var(--radius-md);
+				box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+				opacity: 0;
+				visibility: hidden;
+				pointer-events: none;
+				position: absolute;
+				top: 100%;
+				left: 0;
+				z-index: 20;
+				transform: translateY(4px);
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					opacity var(--duration-fast) var(--ease-out),
+					visibility var(--duration-fast) var(--ease-out);
+			}
+
+			.cs-drop-card-style {
+				min-width: 18.5rem;
+				padding: 0.5rem;
+
+				.cs-drop-li {
+					margin-bottom: 0.125rem;
+					&:last-child {
+						margin-bottom: 0;
+					}
+				}
+
+				.cs-drop-link {
+					padding: 0.625rem 0.75rem;
+					border-radius: var(--radius-sm);
+
+					&:hover {
+						background-color: var(--surfaceLight);
+					}
+				}
+			}
+
+			.cs-drop-title {
+				display: block;
+				font-size: 0.875rem;
+				font-weight: 500;
+				color: var(--headerColor);
+				line-height: 1.3;
+			}
+
+			.cs-drop-desc {
+				display: block;
+				font-size: 0.75rem;
+				font-weight: 400;
+				color: var(--mutedTextColor);
+				margin-top: 0.125rem;
+				line-height: 1.35;
+			}
+
+			.cs-drop-li {
+				list-style: none;
+				width: 100%;
+			}
+
+			.cs-li-link.cs-drop-link {
+				line-height: 1.4;
+				text-decoration: none;
+				white-space: nowrap;
+				width: 100%;
+				color: var(--bodyTextColor);
+				display: block;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out);
+
+				&:before {
+					display: none;
+				}
+			}
+
+			.cs-dropdown-toggle {
+				background-color: transparent;
+				border: none;
+				appearance: none;
+			}
+		}
+
+		:global(body.dark-mode) #cs-navigation {
+			background-color: var(--dark);
+			border-bottom-color: var(--borderDark);
+
+			.cs-li-link {
+				color: var(--bodyTextColor);
+
+				&:hover,
+				&.cs-active {
+					color: var(--headerColor);
+				}
+
+				&:before {
+					background-color: var(--primaryLight);
+				}
+			}
+
+			.cs-drop-ul {
+				background-color: var(--medium);
+				border-color: var(--borderDark);
+				box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+			}
+
+			.cs-li-link.cs-drop-link:hover {
+				background-color: var(--accent);
+			}
+		}
+	}
+</style>

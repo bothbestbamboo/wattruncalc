@@ -1,0 +1,170 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { BUSINESS, SITE } from "@data/client";
+import "@styles/tools.less";
+
+const pageTitle = "About WattRun Calc | Methodology & Editorial Standards";
+const pageDescription =
+	"Learn how WattRun Calc models U.S. electricity bills, 85% AC inverter efficiency, compressor duty cycles, and backup generator sizing.";
+const canonicalUrl = `${SITE.url}/about/`;
+
+const schemaGraph = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "AboutPage",
+			name: "About WattRun Calc",
+			url: canonicalUrl,
+			description: pageDescription,
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "Home",
+					item: `${SITE.url}/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "About",
+					item: canonicalUrl,
+				},
+			],
+		},
+	],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+	<script
+		slot="schema"
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaGraph)}
+	/>
+
+	<div class="wt-page">
+		<div class="wt-container wt-container--narrow">
+			<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">About</li>
+				</ol>
+			</nav>
+
+			<header class="wt-tool-header">
+				<span class="wt-cat-tag">About WattRun Calc</span>
+				<h1>Practical Electricity Cost &amp; Backup Power Math</h1>
+				<p class="wt-lead">
+					WattRun Calc is an independent, browser-based toolkit built to help
+					U.S. homeowners, campers, and emergency planners calculate real
+					appliance operating costs and realistic battery backup runtimes.
+				</p>
+			</header>
+
+			<div class="wt-legal-flow">
+				<section class="wt-section">
+					<h2>Why We Built WattRun Calc</h2>
+					<p>
+						Most online wattage calculators rely on textbook shortcuts that fail
+						in real households. Dividing a 1,024Wh power station by a 100W
+						device suggests 10.2 hours of runtime, yet real AC wall outlets
+						deliver closer to 7.5 hours once inverter conversion losses and
+						standby draw are counted. Similarly, multiplying a refrigerator or
+						space heater nameplate rating by 24 hours dramatically overstates
+						actual utility bills.
+					</p>
+					<p>
+						Every calculator on WattRun Calc runs instantaneously inside your
+						browser with transparent formulas, U.S. state electricity rate
+						benchmarks, and realistic real-world efficiency adjustments.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>Our Calculation Standards</h2>
+					<ul>
+						<li>
+							<strong>U.S. State Electricity Rates:</strong> All 50 U.S. states,
+							Washington D.C., and the national average are preloaded from U.S.
+							Energy Information Administration (EIA) residential utility
+							benchmarks, with one-click custom rate override for local
+							Time-of-Use (TOU) plans.
+						</li>
+						<li>
+							<strong>Real Battery &amp; Inverter Losses:</strong> Portable
+							power station tools default to 85% AC inverter efficiency plus
+							typical 12W to 15W AC standby tare draw, and show side-by-side
+							12V/24V DC savings where applicable.
+						</li>
+						<li>
+							<strong>Duty Cycles &amp; Surge Loads:</strong> Heating, cooling,
+							refrigeration, and sump pump calculators factor in thermostat and
+							compressor duty cycles along with locked-rotor motor starting
+							surges.
+						</li>
+						<li>
+							<strong>Electrical Code Headroom:</strong> Circuit ampacity
+							converters reference the National Electrical Code (NEC) 80%
+							continuous load rule for 15A, 20A, 30A, 50A, and 60A U.S.
+							breakers.
+						</li>
+					</ul>
+				</section>
+
+				<section class="wt-section">
+					<h2>How WattRun Calc Stays Free</h2>
+					<p>
+						All 15 calculators and editorial guides on WattRun Calc are free to
+						use without accounts, paywalls, or data collection. To cover domain,
+						development, and research costs, the site is supported by display
+						advertising and affiliate partnerships (including the Amazon
+						Services LLC Associates Program).
+					</p>
+					<p>
+						Hardware recommendations shown beneath calculator results are
+						matched automatically to your calculated wattage, battery capacity,
+						or breaker tier—never paid placements that override the math. For
+						full details, read our <a href="/disclaimer/">Affiliate Disclaimer</a>.
+					</p>
+				</section>
+
+				<section class="wt-section">
+					<h2>Get in Touch</h2>
+					<p>
+						Spotted a local utility rate shift, want to suggest a new appliance
+						calculator, or have a technical correction? Email
+						<strong>WattRun Editorial</strong> at
+						<a href={`mailto:${BUSINESS.email}`} class="cs-mono">
+							{BUSINESS.email}
+						</a>
+						or visit our <a href="/contact/">Contact page</a>.
+					</p>
+				</section>
+
+				<div class="wt-legal-actions">
+					<a href="/tools/" class="cs-button-solid">Browse All 15 Calculators</a>
+					<a href="/guides/" class="cs-button-outline">Read Energy Guides</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.wt-legal-flow {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	.wt-legal-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--borderLight);
+	}
+</style>

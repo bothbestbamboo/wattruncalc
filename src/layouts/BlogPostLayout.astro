@@ -1,0 +1,572 @@
+---
+import { getCollection, render } from "astro:content";
+import { Picture } from "astro:assets";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import TableOfContents from "@components/TableOfContents/TableOfContents.astro";
+import { SITE } from "@data/client";
+import { getToolUrl, matchToolsForText } from "@data/tools";
+import "@styles/markdown.less";
+import "@styles/sidebar.less";
+import "@styles/tools.less";
+
+const { post } = Astro.props;
+const { title, date, description, image, imageAlt, author } = post.data;
+const { Content, headings } = await render(post);
+
+const displayAuthor =
+	!author || author.toLowerCase().trim() === "bothbest"
+		? SITE.author
+		: author;
+
+const hasTocHeadings = headings.some(
+	(heading) =>
+		heading.depth <= 3 && heading.text && heading.text.trim() !== "",
+);
+
+// 估算阅读时长
+const wordCount = post.body
+	? post.body.trim().split(/\s+/).filter(Boolean).length
+	: 0;
+const readingTime = Math.max(1, Math.ceil(wordCount / 220));
+
+function formatDate(d: Date): string {
+	return new Intl.DateTimeFormat("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	}).format(d);
+}
+
+// 自动匹配 2 个最相关的站内计算器（文章 -> 工具高转化内链）
+const matchedTools = matchToolsForText(`${title} ${description}`, 2);
+
+// 自动拉取最新 4 篇其他指南用于侧边栏互链
+const allPosts = await getCollection("blog");
+const recentOtherGuides = allPosts
+	.filter((entry) => entry.id !== post.id)
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 4);
+
+const canonicalUrl = `${SITE.url}/guides/${post.id}/`;
+const imageUrl = image.src.startsWith("http")
+	? image.src
+	: `${SITE.url}${image.src.startsWith("/") ? "" : "/"}${image.src}`;
+
+const schemaGraph = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Article",
+			headline: title,
+			description,
+			url: canonicalUrl,
+			mainEntityOfPage: canonicalUrl,
+			image: [imageUrl],
+			datePublished: date.toISOString(),
+			dateModified: date.toISOString(),
+			author: {
+				"@type": "Organization",
+				name: displayAuthor,
+				url: SITE.url,
+			},
+			publisher: {
+				"@type": "Organization",
+				name: "WattRun Calc",
+				url: SITE.url,
+			},
+		},
+		{
+			"@type": "BreadcrumbList",
+			itemListElement: [
+				{
+					"@type": "ListItem",
+					position: 1,
+					name: "Home",
+					item: `${SITE.url}/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 2,
+					name: "Guides",
+					item: `${SITE.url}/guides/`,
+				},
+				{
+					"@type": "ListItem",
+					position: 3,
+					name: title,
+					item: canonicalUrl,
+				},
+			],
+		},
+	],
+};
+---
+
+<BaseLayout
+	title={`${title} | WattRun Calc`}
+	description={description}
+	heroImage={image}
+>
+	<script
+		slot="schema"
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaGraph)}
+	/>
+
+	<div class="blog-container is-blog-post">
+		<nav class="wt-breadcrumb" aria-label="Breadcrumb">
+			<ol>
+				<li><a href="/">Home</a></li>
+				<li><a href="/guides/">Guides</a></li>
+				<li aria-current="page">{title}</li>
+			</ol>
+		</nav>
+
+		<div class="blog-wrapper-inner">
+			<section class="main-content">
+				<article class="blog-article">
+					<header class="blog-header">
+						<div class="article-eyebrow">
+							<span>Energy Guide</span>
+							<span class="meta-sep" aria-hidden="true">&middot;</span>
+							<span class="cs-num">{readingTime} min read</span>
+						</div>
+
+						<h1 class="blog-h1">{title}</h1>
+
+						<div class="blog-authorGroup">
+							<span class="blog-author-badge" aria-hidden="true">
+								<svg width="16" height="16" viewBox="0 0 28 28" fill="none">
+									<rect width="28" height="28" rx="6" fill="currentColor" />
+									<path
+										d="M15.4 5.5L8.2 15.2H13.6L12.6 22.5L19.8 12.8H14.4L15.4 5.5Z"
+										fill="#ffffff"
+									/>
+								</svg>
+							</span>
+							<span class="blog-author">{displayAuthor}</span>
+							<span aria-hidden="true" class="meta-sep">&middot;</span>
+							<time
+								class="blog-date cs-mono"
+								datetime={date.toISOString()}
+							>
+								{formatDate(date)}
+							</time>
+						</div>
+					</header>
+
+					<div class="blog-mainImage">
+						<Picture
+							src={image}
+							alt={imageAlt || title}
+							widths={[640, 960]}
+							sizes="(min-width: 64rem) 860px, 100vw"
+							formats={["avif", "webp"]}
+							priority
+							decoding="async"
+							pictureAttributes={{ class: "main-picture" }}
+						/>
+					</div>
+
+					<!-- AD_SLOT_GUIDE_TOP: Display ad above article body -->
+
+					{
+						hasTocHeadings && (
+							<div class="blog-sidebar_widget-wrapper cs-hide-on-desktop">
+								<TableOfContents
+									headings={headings}
+									levels={3}
+									isProduct={false}
+								/>
+							</div>
+						)
+					}
+
+					<div id="blog-content">
+						<Content />
+					</div>
+
+					<!-- AD_SLOT_GUIDE_BOTTOM: Display ad below article body -->
+
+					<!-- 自动匹配的高转化计算器内链卡片（文章 -> 工具） -->
+					<section
+						class="wt-guide-tool-cta"
+						aria-labelledby="matched-calc-heading"
+					>
+						<div class="wt-guide-tool-head">
+							<h2 id="matched-calc-heading">
+								Run Your Own Numbers With Our Free Calculators
+							</h2>
+							<a href="/tools/">All 15 tools &rarr;</a>
+						</div>
+						<div class="wt-link-grid">
+							{
+								matchedTools.map((tool) => (
+									<a href={getToolUrl(tool.slug)} class="wt-tool-card">
+										<div>
+											<div class="wt-card-top">
+												<span class="wt-card-badge">{tool.badge}</span>
+											</div>
+											<h3>{tool.shortTitle}</h3>
+											<p>{tool.summary}</p>
+										</div>
+										<span class="wt-card-arrow">Open calculator &rarr;</span>
+									</a>
+								))
+							}
+						</div>
+					</section>
+
+					<footer class="article-footer">
+						<a href="/guides/" class="back-to-blog">
+							&larr; Back to all guides
+						</a>
+						<a href="/tools/" class="cs-button-solid">
+							Browse All 15 Calculators
+						</a>
+					</footer>
+				</article>
+			</section>
+
+			<aside class="blog-sidebar">
+				<!-- 侧边栏直达匹配计算器 -->
+				<div class="wt-sidebar-card">
+					<h2 class="wt-sidebar-title">Matched Calculators</h2>
+					<ul class="wt-sidebar-links">
+						{
+							matchedTools.map((tool) => (
+								<li>
+									<a href={getToolUrl(tool.slug)}>
+										<span class="wt-sidebar-link-title">{tool.shortTitle}</span>
+										<span class="wt-sidebar-link-meta">{tool.badge}</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+
+				{
+					hasTocHeadings && (
+						<div
+							class="blog-sidebar_widget-wrapper cs-hide-on-mobile"
+							id="desktop-toc"
+						>
+							<TableOfContents
+								headings={headings}
+								levels={3}
+								isProduct={false}
+							/>
+						</div>
+					)
+				}
+
+				<!-- AD_SLOT_GUIDE_SIDEBAR: Sticky sidebar display ad -->
+
+				{
+					recentOtherGuides.length > 0 && (
+						<div class="wt-sidebar-card">
+							<h2 class="wt-sidebar-title">Recent Energy Guides</h2>
+							<ul class="wt-sidebar-links">
+								{recentOtherGuides.map((entry) => (
+									<li>
+										<a href={`/guides/${entry.id}/`}>
+											<span class="wt-sidebar-link-title">
+												{entry.data.title}
+											</span>
+											<span class="wt-sidebar-link-meta cs-mono">
+												{formatDate(entry.data.date)}
+											</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					)
+				}
+			</aside>
+		</div>
+	</div>
+</BaseLayout>
+
+<style lang="less">
+	.blog-container {
+		width: 100%;
+		max-width: 76rem;
+		margin: auto;
+		padding: 5.75rem 1.25rem 4.5rem;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+	}
+
+	.blog-wrapper-inner {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		row-gap: 2.5rem;
+	}
+
+	.main-content {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.blog-sidebar {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.blog-article {
+		width: 100%;
+		display: block;
+
+		.blog-header {
+			margin-bottom: 1.5rem;
+		}
+
+		.article-eyebrow {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.8125rem;
+			font-weight: 500;
+			color: var(--primaryInk);
+			margin-bottom: 0.55rem;
+		}
+
+		.meta-sep {
+			color: var(--mutedTextColor);
+		}
+
+		.blog-h1 {
+			font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+			font-weight: 600;
+			line-height: 1.24;
+			letter-spacing: -0.025em;
+			width: 100%;
+			margin: 0 0 0.85rem;
+			color: var(--headerColor);
+			word-wrap: break-word;
+		}
+
+		.blog-authorGroup {
+			display: flex;
+			justify-content: flex-start;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+		}
+
+		.blog-author-badge {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--primary);
+		}
+
+		.blog-author,
+		.blog-date {
+			font-size: 0.8125rem;
+			font-weight: 400;
+			line-height: 1.4;
+			color: var(--mutedTextColor);
+		}
+
+		.blog-mainImage {
+			width: 100%;
+			aspect-ratio: 16 / 9;
+			max-height: 28rem;
+			margin-bottom: 1.75rem;
+			border-radius: var(--radius-md);
+			border: 1px solid var(--borderLight);
+			display: block;
+			position: relative;
+			overflow: hidden;
+			background-color: var(--surfaceLight);
+
+			.main-picture {
+				display: block;
+				width: 100%;
+				height: 100%;
+			}
+
+			:global(img) {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: center;
+				display: block;
+			}
+		}
+
+		#blog-content {
+			margin-top: 0.5rem;
+			padding-top: 1.5rem;
+			border-top: 1px solid var(--borderLight);
+
+			:global(hr) {
+				display: block;
+				height: 1px;
+				border: 0;
+				border-top: 1px solid var(--borderLight);
+				margin: 2rem 0;
+				padding: 0;
+				clear: both;
+			}
+		}
+
+		.wt-guide-tool-cta {
+			margin-top: 2.5rem;
+			padding: 1.25rem 1.35rem;
+			background-color: var(--surfaceLight);
+			border: 1px solid var(--borderLight);
+			border-radius: var(--radius-md);
+		}
+
+		.wt-guide-tool-head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0.5rem 1rem;
+			margin-bottom: 1rem;
+
+			h2 {
+				font-size: 1.0625rem;
+				font-weight: 600;
+				margin: 0;
+				color: var(--headerColor);
+			}
+
+			a {
+				font-size: 0.8125rem;
+				font-weight: 500;
+				color: var(--primaryInk);
+				text-decoration: none;
+
+				&:hover {
+					text-decoration: underline;
+				}
+			}
+		}
+
+		.article-footer {
+			margin-top: 2.5rem;
+			padding-top: 1.5rem;
+			border-top: 1px solid var(--borderLight);
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+		}
+
+		.back-to-blog {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.875rem;
+			font-weight: 500;
+			color: var(--bodyTextColor);
+			text-decoration: none;
+
+			&:hover {
+				color: var(--primaryInk);
+			}
+		}
+	}
+
+	.wt-sidebar-card {
+		padding: 1.15rem;
+		background-color: var(--surfaceCard);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
+	}
+
+	.wt-sidebar-title {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--headerColor);
+		margin: 0 0 0.75rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--borderLight);
+	}
+
+	.wt-sidebar-links {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+
+		a {
+			display: block;
+			padding: 0.55rem 0.65rem;
+			border-radius: var(--radius-sm);
+			background-color: var(--surfaceCanvas);
+			border: 1px solid var(--borderLight);
+			text-decoration: none;
+			transition: border-color var(--duration-fast) var(--ease-out);
+
+			&:hover {
+				border-color: var(--primary);
+			}
+		}
+	}
+
+	.wt-sidebar-link-title {
+		display: block;
+		font-size: 0.84375rem;
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--headerColor);
+	}
+
+	.wt-sidebar-link-meta {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--primaryInk);
+		margin-top: 0.15rem;
+	}
+
+	@media only screen and (min-width: 64rem) {
+		.blog-container {
+			padding-top: 6.25rem;
+		}
+
+		.blog-wrapper-inner {
+			flex-direction: row;
+			align-items: flex-start;
+			column-gap: 2.5rem;
+		}
+
+		.main-content {
+			flex: 1;
+			width: auto;
+			min-width: 0;
+		}
+
+		.blog-sidebar {
+			flex: 0 0 20rem;
+			width: 20rem;
+			max-width: 20rem;
+			position: sticky;
+			top: 5.5rem;
+			max-height: calc(~"100vh - 6.5rem");
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			scrollbar-width: none;
+			-ms-overflow-style: none;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+	}
+</style>

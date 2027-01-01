@@ -1,0 +1,122 @@
+---
+import rateData from "@data/us-electric-rates.json";
+
+interface Props {
+	selectId?: string;
+	rateInputId?: string;
+	stateLabel?: string;
+	rateLabel?: string;
+}
+
+const {
+	selectId = "wt-state-select",
+	rateInputId = "wt-rate-input",
+	stateLabel = "U.S. State Utility Average",
+	rateLabel = "Electricity Rate ($/kWh)",
+} = Astro.props;
+---
+
+<div class="wt-rate-grid" data-wt-rate-group>
+	<div class="wt-field">
+		<label class="wt-label" for={selectId}>{stateLabel}</label>
+		<select id={selectId} class="wt-select" data-wt-state-select>
+			{
+				rateData.rates.map((item) => (
+					<option
+						value={item.code}
+						data-rate={item.rate.toFixed(2)}
+						selected={item.code === rateData.defaultCode}
+					>
+						{item.name} (${item.rate.toFixed(2)}/kWh)
+					</option>
+				))
+			}
+			<option value="CUSTOM">Custom Local Utility Rate</option>
+		</select>
+	</div>
+
+	<div class="wt-field">
+		<label class="wt-label" for={rateInputId}>{rateLabel}</label>
+		<div class="wt-input-wrap">
+			<span class="wt-affix wt-affix--left">$</span>
+			<input
+				id={rateInputId}
+				type="number"
+				class="wt-input wt-input--prefix wt-input--suffix"
+				value="0.17"
+				min="0.01"
+				max="2.00"
+				step="0.01"
+				inputmode="decimal"
+				data-wt-rate-input
+			/>
+			<span class="wt-affix wt-affix--right">/kWh</span>
+		</div>
+	</div>
+</div>
+
+<script>
+	function initStateRateGroups() {
+		const groups = document.querySelectorAll("[data-wt-rate-group]");
+		if (!groups.length) return;
+
+		const savedState = localStorage.getItem("wattrun_state_code");
+		const savedRate = localStorage.getItem("wattrun_electric_rate");
+
+		groups.forEach((group) => {
+			if (group.getAttribute("data-bound") === "true") return;
+			group.setAttribute("data-bound", "true");
+
+			const selectEl = group.querySelector(
+				"[data-wt-state-select]",
+			) as HTMLSelectElement | null;
+			const inputEl = group.querySelector(
+				"[data-wt-rate-input]",
+			) as HTMLInputElement | null;
+			if (!selectEl || !inputEl) return;
+
+			if (savedState && selectEl.querySelector(`option[value="${savedState}"]`)) {
+				selectEl.value = savedState;
+				if (savedState === "CUSTOM" && savedRate) {
+					inputEl.value = savedRate;
+				} else {
+					const opt = selectEl.selectedOptions[0];
+					const r = opt?.getAttribute("data-rate");
+					if (r) inputEl.value = r;
+				}
+			}
+
+			selectEl.addEventListener("change", () => {
+				const opt = selectEl.selectedOptions[0];
+				const r = opt?.getAttribute("data-rate");
+				localStorage.setItem("wattrun_state_code", selectEl.value);
+				if (r) {
+					inputEl.value = r;
+					localStorage.setItem("wattrun_electric_rate", r);
+					inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+				}
+			});
+
+			inputEl.addEventListener("input", () => {
+				const currentVal = parseFloat(inputEl.value);
+				if (!Number.isFinite(currentVal)) return;
+				const matchedOpt = Array.from(selectEl.options).find(
+					(o) =>
+						o.getAttribute("data-rate") &&
+						Math.abs(parseFloat(o.getAttribute("data-rate") || "0") - currentVal) <
+							0.001,
+				);
+				if (matchedOpt) {
+					selectEl.value = matchedOpt.value;
+					localStorage.setItem("wattrun_state_code", matchedOpt.value);
+				} else {
+					selectEl.value = "CUSTOM";
+					localStorage.setItem("wattrun_state_code", "CUSTOM");
+				}
+				localStorage.setItem("wattrun_electric_rate", currentVal.toFixed(2));
+			});
+		});
+	}
+
+	document.addEventListener("astro:page-load", initStateRateGroups);
+</script>
