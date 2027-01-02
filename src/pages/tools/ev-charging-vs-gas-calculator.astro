@@ -1,44 +1,50 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "Why should I include a 10% charging loss when calculating EV home electricity cost?",
 		answer:
-			"Not every kWh billed by your utility meter makes it into the vehicle battery pack. Onboard AC-to-DC conversion, cable resistance, and battery thermal management use roughly 8% to 12% extra wall energy on a 240V Level 2 charger, and 15% to 20% on a slow 120V Level 1 outlet.",
+			"Not every kWh billed by your utility meter makes it into the battery pack. Onboard AC-to-DC conversion, cable resistance, and battery thermal management consume roughly 8% to 12% extra wall energy on a 240V Level 2 charger, and 15% to 20% on a slower 120V Level 1 outlet.",
 	},
 	{
-		question: "How much does it cost to charge an EV at home per month?",
+		question: "How much does public DC fast charging affect annual EV fuel savings?",
 		answer:
-			"Driving 1,000 miles per month in a 3.5 mi/kWh EV with 10% Level 2 charging loss uses about 317 kWh of wall electricity. At the $0.17/kWh U.S. average, home charging costs roughly $54 per month—compared to $118/month for a 28 MPG gas car at $3.30/gal.",
+			"Public DC fast chargers (such as Tesla Superchargers or Electrify America) commonly cost $0.40 to $0.60/kWh—often 2 to 3 times higher than overnight home electricity. Doing 85% to 95% of charging at home preserves large fuel savings, whereas relying heavily on public fast chargers can narrow the gap against a 40+ MPG hybrid.",
 	},
 	{
-		question: "Is charging an EV at home still cheaper than gas in high-rate states like California?",
+		question: "Is charging an EV at home still cheaper than gas in high-rate states like California or Massachusetts?",
 		answer:
-			"On standard peak residential tiers ($0.35 to $0.45/kWh), home EV charging costs nearly as much per mile as a 45 MPG hybrid. However, switching to a utility EV Time-of-Use (TOU) overnight plan with a scheduled Level 2 charger typically lowers off-peak rates substantially and restores $500 to $1,000+ in annual fuel savings.",
+			"On standard flat or peak residential rates ($0.30 to $0.45/kWh), EV charging per mile can approach a fuel-efficient hybrid. Switching to a utility EV Time-of-Use (TOU) overnight plan with a scheduled Level 2 charger lowers off-peak rates substantially and restores $500 to $1,000+ in annual savings.",
 	},
 	{
-		question: "Does a Level 2 home EV charger save electricity compared to a 120V Level 1 cord?",
+		question: "How much does cold winter weather reduce EV charging efficiency?",
 		answer:
-			"Yes. Because the car's onboard computers and cooling pumps stay awake for far fewer hours during a 240V charge session, Level 2 charging cuts charging efficiency losses from roughly 16% down to 10%, saving 6% to 8% on every kWh while letting you fit all charging inside cheaper off-peak utility hours.",
+			"Cabin heating and battery preconditioning reduce EV miles per kWh by 15% to 30% during freezing winter months. Averaged across a full 12-month year in cold northern states, winter weather reduces overall annual efficiency by roughly 8% to 15% compared to EPA window-sticker ratings.",
 	},
 ];
 ---
 
-<ToolLayout slug="ev-charging-vs-gas-calculator" faqs={faqs}>
+<ToolLayout
+	slug="ev-charging-vs-gas-calculator"
+	intro="Compare 5-year EV charging costs vs gasoline using U.S. state flat and Off-Peak TOU rates, Level 2 charging losses, home vs public fast-charging mix, and winter climate adjustments."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="ev-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Driving, Utility Rate &amp; Vehicle Inputs</span>
-				<span class="wt-label-hint">Includes charging efficiency loss</span>
+				<span>1. Driving, Utility Rate &amp; Charging Mix</span>
+				<span class="wt-label-hint">Home TOU + Public Fast Charge</span>
 			</div>
 
 			<StateRateSelect
 				selectId="ev-state"
 				rateInputId="ev-rate"
 				rateLabel="Home EV Rate ($/kWh)"
+				showTou={true}
 			/>
 
 			<div class="wt-field">
@@ -50,7 +56,7 @@ const faqs: FaqItem[] = [
 						data-ev="3.8"
 						data-mpg="32"
 					>
-						Compact EV vs 32 MPG Sedan
+						EV Sedan vs 32 MPG Gas
 					</button>
 					<button
 						type="button"
@@ -79,33 +85,33 @@ const faqs: FaqItem[] = [
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="ev-miles">Annual Miles Driven</label>
+					<label class="wt-label" for="ev-miles">Annual Miles</label>
 					<div class="wt-input-wrap">
 						<input
 							id="ev-miles"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="12000"
 							min="1000"
 							max="60000"
 							step="500"
 							inputmode="numeric"
 						/>
-						<span class="wt-affix wt-affix--right">mi/yr</span>
+						<span class="wt-affix wt-affix--right">mi</span>
 					</div>
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="ev-gas-price">Local Gas Price ($/gal)</label>
+					<label class="wt-label" for="ev-gas-price">Gas Price</label>
 					<div class="wt-input-wrap">
 						<span class="wt-affix wt-affix--left">$</span>
 						<input
 							id="ev-gas-price"
 							type="number"
-							class="wt-input wt-input--prefix wt-input--suffix"
-							value="3.30"
+							class="wt-input wt-input--prefix wt-input--suffix-sm"
+							value="3.35"
 							min="1.50"
 							max="9.00"
 							step="0.05"
@@ -114,11 +120,29 @@ const faqs: FaqItem[] = [
 						<span class="wt-affix wt-affix--right">/gal</span>
 					</div>
 				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ev-pub-rate">Fast Charge</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="ev-pub-rate"
+							type="number"
+							class="wt-input wt-input--prefix wt-input--suffix-sm"
+							value="0.48"
+							min="0.15"
+							max="1.20"
+							step="0.02"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">/kWh</span>
+					</div>
+				</div>
 			</div>
 
 			<div class="wt-field-row">
 				<div class="wt-field">
-					<label class="wt-label" for="ev-eff">EV Efficiency (Miles / kWh)</label>
+					<label class="wt-label" for="ev-eff">EV Efficiency (EPA mi/kWh)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="ev-eff"
@@ -132,9 +156,6 @@ const faqs: FaqItem[] = [
 						/>
 						<span class="wt-affix wt-affix--right">mi/kWh</span>
 					</div>
-					<p class="wt-help">
-						Sedans: 3.5 to 4.2 · SUVs: 2.9 to 3.4 · Trucks: 1.9 to 2.3
-					</p>
 				</div>
 
 				<div class="wt-field">
@@ -156,70 +177,131 @@ const faqs: FaqItem[] = [
 			</div>
 
 			<div class="wt-field">
-				<label class="wt-label" for="ev-charger">Home Charger Type (Conversion Efficiency)</label>
-				<select id="ev-charger" class="wt-select">
-					<option value="0.90" selected>
-						Level 2 Home Charger (240V — 10% charging loss)
-					</option>
-					<option value="0.84">
-						Level 1 Wall Outlet (120V — 16% charging loss)
-					</option>
-				</select>
+				<div class="wt-label-row">
+					<label class="wt-label" for="ev-home-pct">Home vs Public Fast Charging Split</label>
+					<span class="wt-label-hint" id="ev-home-pct-label">90% Home / 10% Public</span>
+				</div>
+				<input
+					id="ev-home-pct"
+					type="range"
+					min="0"
+					max="100"
+					step="5"
+					value="90"
+				/>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="ev-charger">Home Charger Type</label>
+					<select id="ev-charger" class="wt-select">
+						<option value="0.90" selected>
+							Level 2 (240V · 10% loss)
+						</option>
+						<option value="0.84">
+							Level 1 (120V · 16% loss)
+						</option>
+					</select>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ev-climate">Climate / Winter Penalty</label>
+					<select id="ev-climate" class="wt-select">
+						<option value="0">Mild Year-Round (0% loss)</option>
+						<option value="0.08" selected>4-Season Climate (-8% annual avg)</option>
+						<option value="0.15">Cold Northern Winter (-15% annual avg)</option>
+					</select>
+				</div>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. EV vs Gas Fuel Cost Comparison</span>
-				<span class="wt-label-hint" id="ev-rate-badge">$0.17/kWh</span>
+				<span>2. EV vs Gas 5-Year Fuel Cost</span>
+				<span class="wt-label-hint" id="ev-rate-badge">$0.18/kWh home</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label" id="ev-hero-label">Estimated Annual Fuel Savings (EV)</div>
-				<div class="wt-result-value" id="ev-out-savings">$640.91 / yr</div>
+			<div class="wt-result-hero is-success" id="ev-hero">
+				<div class="wt-result-label" id="ev-hero-label">
+					Estimated Annual Fuel Savings (EV)
+				</div>
+				<div class="wt-result-value" id="ev-out-savings">$468 / yr</div>
 				<div class="wt-result-sub" id="ev-out-5yr">
-					5-Year Cumulative Difference: $3,205 saved with home EV charging
+					5-Year Cumulative Difference: $2,340 saved vs gasoline
+				</div>
+			</div>
+
+			<!-- Live Inline SVG: 5-Year Cumulative Fuel Cost Lines -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">5-Year Cumulative Fuel Spend (Gas vs EV vs Off-Peak TOU)</span>
+					<span class="wt-viz-sub" id="ev-chart-sub">TOU cuts EV cost further</span>
+				</div>
+				<svg
+					id="ev-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 154"
+					role="img"
+					aria-label="5-year cumulative fuel cost line chart comparing gasoline vehicle, EV at current home rate, and EV on off-peak Time-of-Use home rate"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
+				<div class="wt-viz-legend">
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--warning);"></span>
+						<span>Gas Vehicle</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--primary);"></span>
+						<span>EV (Current Mix)</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--success);"></span>
+						<span id="ev-leg-tou">EV on Off-Peak TOU</span>
+					</span>
 				</div>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">EV Home Charging Cost</span>
-					<span class="wt-stat-val" id="ev-out-ev-yr">$596.59/yr</span>
-					<span class="wt-stat-note" id="ev-out-ev-mo">$49.72/mo · 292 kWh/mo</span>
+					<span class="wt-stat-label">EV Total Charging Cost</span>
+					<span class="wt-stat-val" id="ev-out-ev-yr">$788/yr</span>
+					<span class="wt-stat-note" id="ev-out-ev-mo">$65.67/mo · 316 kWh/mo</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Gas Vehicle Fuel Cost</span>
-					<span class="wt-stat-val" id="ev-out-gas-yr">$1,237.50/yr</span>
-					<span class="wt-stat-note" id="ev-out-gas-mo">$103.13/mo · 375 gal/yr</span>
+					<span class="wt-stat-val" id="ev-out-gas-yr">$1,256/yr</span>
+					<span class="wt-stat-note" id="ev-out-gas-mo">$104.69/mo · 375 gal/yr</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Cost per Mile (EV vs Gas)</span>
-					<span class="wt-stat-val" id="ev-out-cpm">5.0&cent; vs 10.3&cent;</span>
-					<span class="wt-stat-note">Fuel energy only</span>
+					<span class="wt-stat-val" id="ev-out-cpm">6.6&cent; vs 10.5&cent;</span>
+					<span class="wt-stat-note">Real-world incl. losses</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">EV Equivalent Gas Price</span>
-					<span class="wt-stat-val" id="ev-out-egallon">$1.59 / gal</span>
-					<span class="wt-stat-note">eGallon vs $3.30 pump</span>
+					<span class="wt-stat-val" id="ev-out-egallon">$2.10 / gal</span>
+					<span class="wt-stat-note" id="ev-out-pump-cmp">vs $3.35/gal pump</span>
 				</div>
 			</div>
 
 			<ul class="wt-breakdown">
 				<li>
-					<span>Annual Wall Electricity Needed (Incl. Charging Loss)</span>
-					<strong id="ev-out-kwh">3,509 kWh/yr</strong>
+					<span>Annual Electricity Billed (Home + Public Split)</span>
+					<strong id="ev-out-kwh">3,795 kWh/yr</strong>
 				</li>
 				<li>
-					<span>Cost for a Full 65 kWh Home Charge (0% to 100%)</span>
-					<strong id="ev-out-full">$12.28</strong>
+					<span>Full 75 kWh Home Charge (0% to 100%)</span>
+					<strong id="ev-out-full">$15.00</strong>
 				</li>
 			</ul>
 
 			<div class="wt-note-banner is-success" id="ev-note">
-				Home charging beats pump gas by roughly 52% per mile at your selected
-				utility rate.
+				Home charging beats pump gas at your selected utility rate. Click the
+				Off-Peak TOU button above to model overnight scheduled charging.
 			</div>
+
+			<ResultToolbar calcId="ev-calc" printLabel="Print EV vs Gas Sheet" />
 		</div>
 	</div>
 
@@ -232,74 +314,75 @@ const faqs: FaqItem[] = [
 
 	<div slot="formula">
 		<p>
-			Real-world EV fuel comparisons must divide driving energy by charger
-			efficiency (0.90 for 240V Level 2 or 0.84 for 120V Level 1) so the kWh
-			matches what your utility bills at the meter:
+			Real-world EV comparisons must account for seasonal efficiency, home
+			charger conversion loss (10% on 240V Level 2 or 16% on 120V Level 1), and
+			the higher price of road-trip public DC fast charging:
 		</p>
 		<div class="wt-formula-box">
-			Annual EV Wall kWh = (Annual Miles / EV Miles per kWh) / Charger Efficiency<br />
-			Annual EV Cost = Annual EV Wall kWh x Utility Rate ($/kWh)<br />
-			Annual Gas Cost = (Annual Miles / Gas MPG) x Gas Price ($/gal)<br />
-			EV Equivalent Gas Price (eGallon) = (Gas MPG / (EV mi/kWh x Charger Efficiency)) x Utility Rate
+			Adjusted EV Efficiency = EPA mi/kWh x (1 - Climate Penalty %)<br />
+			Home Wall kWh = ((Annual Miles / Adjusted Eff) x Home Share %) / Charger Efficiency<br />
+			Public Fast Charge kWh = ((Annual Miles / Adjusted Eff) x Public Share %) / 0.95<br />
+			EV eGallon Equivalent = (Total Annual EV Cost / Annual Miles) x Gas Vehicle MPG
 		</div>
 		<p>
-			Checking how a 240V 48A EV charger affects your home electrical panel
-			capacity? Convert breaker amps and charging kilowatts with our
+			Checking how a 240V 48A Level 2 EV charger fits your electrical panel
+			breaker capacity? Verify NEC 80% continuous limits and wire gauge in our
 			<a href="/tools/watts-amps-volts-kwh-calculator/">watts, amps, and volts converter</a>.
 		</p>
 	</div>
 
 	<div slot="reference">
 		<p>
-			Annual fuel cost comparison for 12,000 miles/year (3.5 mi/kWh EV on Level
-			2 with 10% charging loss vs 28 MPG gas car at $3.30/gal = $1,414/yr):
+			Annual fuel comparison for 12,000 miles/year (3.8 mi/kWh EV, 8% 4-season
+			weather adjustment, 90% Level 2 home / 10% public fast charge at $0.48/kWh
+			vs 32 MPG gas car at $3.35/gal = $1,256/yr):
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
-						<th>U.S. State Utility Benchmark</th>
-						<th>Avg Rate</th>
-						<th>Annual EV Cost</th>
-						<th>EV eGallon</th>
-						<th>Annual Savings vs Gas</th>
+						<th>U.S. State Benchmark</th>
+						<th>Flat / Off-Peak Rate</th>
+						<th>EV Cost (Flat)</th>
+						<th>EV Cost (Off-Peak TOU)</th>
+						<th>Annual Savings (TOU)</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
 						<td>Washington / Idaho</td>
-						<td>$0.12 / kWh</td>
-						<td>$457 / yr</td>
-						<td>$1.07 / gal</td>
-						<td>+$957 / yr</td>
+						<td>$0.12 / $0.09</td>
+						<td>$584 / yr</td>
+						<td>$482 / yr</td>
+						<td>+$774 / yr</td>
 					</tr>
 					<tr>
 						<td>Texas / Florida</td>
-						<td>$0.15 / kWh</td>
-						<td>$571 / yr</td>
-						<td>$1.33 / gal</td>
-						<td>+$843 / yr</td>
+						<td>$0.15 / $0.11</td>
+						<td>$687 / yr</td>
+						<td>$550 / yr</td>
+						<td>+$706 / yr</td>
 					</tr>
 					<tr>
 						<td>U.S. National Average</td>
-						<td>$0.17 / kWh</td>
-						<td>$648 / yr</td>
-						<td>$1.51 / gal</td>
-						<td>+$766 / yr</td>
+						<td>$0.18 / $0.12</td>
+						<td>$789 / yr</td>
+						<td>$584 / yr</td>
+						<td>+$672 / yr</td>
 					</tr>
 					<tr>
 						<td>New York</td>
-						<td>$0.24 / kWh</td>
-						<td>$914 / yr</td>
-						<td>$2.13 / gal</td>
-						<td>+$500 / yr</td>
+						<td>$0.25 / $0.16</td>
+						<td>$1,029 / yr</td>
+						<td>$721 / yr</td>
+						<td>+$535 / yr</td>
 					</tr>
 					<tr>
-						<td>California (Standard Avg)</td>
-						<td>$0.32 / kWh</td>
-						<td>$1,219 / yr</td>
-						<td>$2.84 / gal</td>
-						<td>+$195 / yr (more on TOU)</td>
+						<td>California</td>
+						<td>$0.33 / $0.22</td>
+						<td>$1,303 / yr</td>
+						<td>$926 / yr</td>
+						<td>+$330 / yr (more vs CA gas)</td>
 					</tr>
 				</tbody>
 			</table>
@@ -307,98 +390,384 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initEvGasCalc() {
-		const root = document.getElementById("ev-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("ev-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const rateEl = document.getElementById("ev-rate") as HTMLInputElement;
-		const milesEl = document.getElementById("ev-miles") as HTMLInputElement;
-		const gasPriceEl = document.getElementById(
-			"ev-gas-price",
-		) as HTMLInputElement;
-		const evEffEl = document.getElementById("ev-eff") as HTMLInputElement;
-		const mpgEl = document.getElementById("ev-mpg") as HTMLInputElement;
-		const chargerEl = document.getElementById(
-			"ev-charger",
-		) as HTMLSelectElement;
+		var stateEl = document.getElementById("ev-state");
+		var rateEl = document.getElementById("ev-rate");
+		var milesEl = document.getElementById("ev-miles");
+		var gasPriceEl = document.getElementById("ev-gas-price");
+		var pubRateEl = document.getElementById("ev-pub-rate");
+		var evEffEl = document.getElementById("ev-eff");
+		var mpgEl = document.getElementById("ev-mpg");
+		var homePctEl = document.getElementById("ev-home-pct");
+		var homePctLabel = document.getElementById("ev-home-pct-label");
+		var chargerEl = document.getElementById("ev-charger");
+		var climateEl = document.getElementById("ev-climate");
 
-		const presetBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#ev-presets .wt-preset-btn"),
+		var presetBtns = Array.from(
+			document.querySelectorAll("#ev-presets .wt-preset-btn")
 		);
 
-		const rateBadge = document.getElementById("ev-rate-badge")!;
-		const heroLabel = document.getElementById("ev-hero-label")!;
-		const outSavings = document.getElementById("ev-out-savings")!;
-		const out5yr = document.getElementById("ev-out-5yr")!;
-		const outEvYr = document.getElementById("ev-out-ev-yr")!;
-		const outEvMo = document.getElementById("ev-out-ev-mo")!;
-		const outGasYr = document.getElementById("ev-out-gas-yr")!;
-		const outGasMo = document.getElementById("ev-out-gas-mo")!;
-		const outCpm = document.getElementById("ev-out-cpm")!;
-		const outEgallon = document.getElementById("ev-out-egallon")!;
-		const outKwh = document.getElementById("ev-out-kwh")!;
-		const outFull = document.getElementById("ev-out-full")!;
-		const noteBox = document.getElementById("ev-note")!;
+		var rateBadge = document.getElementById("ev-rate-badge");
+		var heroBox = document.getElementById("ev-hero");
+		var heroLabel = document.getElementById("ev-hero-label");
+		var outSavings = document.getElementById("ev-out-savings");
+		var out5yr = document.getElementById("ev-out-5yr");
+		var chartEl = document.getElementById("ev-chart");
+		var chartSub = document.getElementById("ev-chart-sub");
+		var legTou = document.getElementById("ev-leg-tou");
+
+		var outEvYr = document.getElementById("ev-out-ev-yr");
+		var outEvMo = document.getElementById("ev-out-ev-mo");
+		var outGasYr = document.getElementById("ev-out-gas-yr");
+		var outGasMo = document.getElementById("ev-out-gas-mo");
+		var outCpm = document.getElementById("ev-out-cpm");
+		var outEgallon = document.getElementById("ev-out-egallon");
+		var outPumpCmp = document.getElementById("ev-out-pump-cmp");
+		var outKwh = document.getElementById("ev-out-kwh");
+		var outFull = document.getElementById("ev-out-full");
+		var noteBox = document.getElementById("ev-note");
+
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL share params
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("mi") && Number.isFinite(parseFloat(qs.get("mi")))) milesEl.value = qs.get("mi");
+		if (qs.get("gas") && Number.isFinite(parseFloat(qs.get("gas")))) gasPriceEl.value = qs.get("gas");
+		if (qs.get("pub") && Number.isFinite(parseFloat(qs.get("pub")))) pubRateEl.value = qs.get("pub");
+		if (qs.get("ev") && Number.isFinite(parseFloat(qs.get("ev")))) evEffEl.value = qs.get("ev");
+		if (qs.get("mpg") && Number.isFinite(parseFloat(qs.get("mpg")))) mpgEl.value = qs.get("mpg");
+		if (qs.get("hp") && Number.isFinite(parseFloat(qs.get("hp")))) homePctEl.value = qs.get("hp");
+		if (qs.get("cl") && climateEl.querySelector('option[value="' + qs.get("cl") + '"]')) {
+			climateEl.value = qs.get("cl");
+		}
+
+		function fmtUsd(n) {
+			return "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+		}
+
+		function getStateOffPeak(currentRate) {
+			var opt = stateEl && stateEl.selectedOptions && stateEl.selectedOptions[0];
+			if (opt && opt.getAttribute("data-offpeak")) {
+				return parseFloat(opt.getAttribute("data-offpeak"));
+			}
+			return Math.max(0.06, currentRate * 0.68);
+		}
+
+		function renderChart(gasYr, evYr, evTouYr) {
+			var W = 440;
+			var H = 154;
+			var padL = 44;
+			var padR = 56;
+			var padT = 16;
+			var padB = 24;
+			var plotW = W - padL - padR;
+			var plotH = H - padT - padB;
+
+			var gas5 = gasYr * 5;
+			var ev5 = evYr * 5;
+			var tou5 = evTouYr * 5;
+			var maxVal = Math.max(gas5, ev5, tou5, 1000) * 1.12;
+
+			var xOf = function (yr) {
+				return padL + (yr / 5) * plotW;
+			};
+			var yOf = function (val) {
+				return padT + plotH - (val / maxVal) * plotH;
+			};
+
+			var svg = [];
+
+			// Horizontal gridlines
+			[0, 0.5, 1].forEach(function (f) {
+				var v = maxVal * f;
+				var y = yOf(v);
+				svg.push(
+					'<line x1="' +
+						padL +
+						'" y1="' +
+						y.toFixed(1) +
+						'" x2="' +
+						(W - padR) +
+						'" y2="' +
+						y.toFixed(1) +
+						'" stroke="var(--borderLight)" stroke-width="1" />'
+				);
+				var lbl =
+					v >= 1000
+						? "$" + (v / 1000).toFixed(1).replace(/\.0$/, "") + "k"
+						: "$" + Math.round(v);
+				svg.push(
+					'<text x="' +
+						(padL - 6) +
+						'" y="' +
+						(y + 3.5).toFixed(1) +
+						'" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">' +
+						lbl +
+						"</text>"
+				);
+			});
+
+			// X ticks
+			[0, 1, 2, 3, 4, 5].forEach(function (yr) {
+				svg.push(
+					'<text x="' +
+						xOf(yr).toFixed(1) +
+						'" y="' +
+						(H - 6) +
+						'" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">Yr ' +
+						yr +
+						"</text>"
+				);
+			});
+
+			var x0 = xOf(0);
+			var y0 = yOf(0);
+			var x5 = xOf(5);
+			var yGas = yOf(gas5);
+			var yEv = yOf(ev5);
+			var yTou = yOf(tou5);
+
+			// Lines
+			svg.push(
+				'<line x1="' +
+					x0.toFixed(1) +
+					'" y1="' +
+					y0.toFixed(1) +
+					'" x2="' +
+					x5.toFixed(1) +
+					'" y2="' +
+					yGas.toFixed(1) +
+					'" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="5 3" />'
+			);
+			svg.push(
+				'<line x1="' +
+					x0.toFixed(1) +
+					'" y1="' +
+					y0.toFixed(1) +
+					'" x2="' +
+					x5.toFixed(1) +
+					'" y2="' +
+					yEv.toFixed(1) +
+					'" stroke="var(--primary)" stroke-width="2.6" />'
+			);
+			svg.push(
+				'<line x1="' +
+					x0.toFixed(1) +
+					'" y1="' +
+					y0.toFixed(1) +
+					'" x2="' +
+					x5.toFixed(1) +
+					'" y2="' +
+					yTou.toFixed(1) +
+					'" stroke="var(--success)" stroke-width="2" stroke-dasharray="4 2" />'
+			);
+
+			// Prevent end label overlaps
+			var endPoints = [
+				{ y: yGas, val: gas5, color: "var(--warning)" },
+				{ y: yEv, val: ev5, color: "var(--primaryInk)" },
+				{ y: yTou, val: tou5, color: "var(--success)" },
+			].sort(function (a, b) {
+				return a.y - b.y;
+			});
+
+			for (var i = 1; i < endPoints.length; i++) {
+				if (endPoints[i].y - endPoints[i - 1].y < 12) {
+					endPoints[i].y = endPoints[i - 1].y + 12;
+				}
+			}
+
+			svg.push(
+				'<circle cx="' + x5.toFixed(1) + '" cy="' + yGas.toFixed(1) + '" r="3.4" fill="var(--warning)" />'
+			);
+			svg.push(
+				'<circle cx="' + x5.toFixed(1) + '" cy="' + yEv.toFixed(1) + '" r="3.6" fill="var(--primary)" />'
+			);
+			svg.push(
+				'<circle cx="' + x5.toFixed(1) + '" cy="' + yTou.toFixed(1) + '" r="3.2" fill="var(--success)" />'
+			);
+
+			endPoints.forEach(function (ep) {
+				svg.push(
+					'<text x="' +
+						(x5 + 6).toFixed(1) +
+						'" y="' +
+						(ep.y + 3.5).toFixed(1) +
+						'" font-size="10.5" font-weight="600" fill="' +
+						ep.color +
+						'">' +
+						fmtUsd(ep.val) +
+						"</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const miles = Math.max(500, parseFloat(milesEl.value) || 12000);
-			const gasPrice = Math.max(0.5, parseFloat(gasPriceEl.value) || 3.3);
-			const evEff = Math.max(0.8, parseFloat(evEffEl.value) || 3.8);
-			const mpg = Math.max(5, parseFloat(mpgEl.value) || 32);
-			const chargerEff = parseFloat(chargerEl.value) || 0.9;
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var offPeakRate = getStateOffPeak(rate);
+			var miles = Math.max(500, parseFloat(milesEl.value) || 12000);
+			var gasPrice = Math.max(0.5, parseFloat(gasPriceEl.value) || 3.35);
+			var pubRate = Math.max(0.1, parseFloat(pubRateEl.value) || 0.48);
+			var evEff = Math.max(0.8, parseFloat(evEffEl.value) || 3.8);
+			var mpg = Math.max(5, parseFloat(mpgEl.value) || 32);
+			var homePct = Math.min(100, Math.max(0, parseFloat(homePctEl.value) || 0));
+			var chargerEff = parseFloat(chargerEl.value) || 0.9;
+			var climateLoss = parseFloat(climateEl.value) || 0;
 
-			const wallKwhYr = miles / evEff / chargerEff;
-			const evYr = wallKwhYr * rate;
-			const evMo = evYr / 12;
+			var homeShare = homePct / 100;
+			var pubShare = 1 - homeShare;
+			homePctLabel.textContent = homePct + "% Home / " + (100 - homePct) + "% Public";
 
-			const gasGalYr = miles / mpg;
-			const gasYr = gasGalYr * gasPrice;
-			const gasMo = gasYr / 12;
+			var adjEvEff = evEff * (1 - climateLoss);
+			var battKwhYr = miles / adjEvEff;
+			var homeWallKwh = (battKwhYr * homeShare) / chargerEff;
+			var pubBilledKwh = (battKwhYr * pubShare) / 0.95;
+			var totalKwhYr = homeWallKwh + pubBilledKwh;
 
-			const diffYr = gasYr - evYr;
-			const diff5yr = diffYr * 5;
+			var evYr = homeWallKwh * rate + pubBilledKwh * pubRate;
+			var evTouYr = homeWallKwh * offPeakRate + pubBilledKwh * pubRate;
+			var evMo = evYr / 12;
 
-			const evCentsMi = (evYr / miles) * 100;
-			const gasCentsMi = (gasYr / miles) * 100;
-			const eGallon = (mpg / (evEff * chargerEff)) * rate;
-			const fullCharge65 = (65 / chargerEff) * rate;
+			var gasGalYr = miles / mpg;
+			var gasYr = gasGalYr * gasPrice;
+			var gasMo = gasYr / 12;
 
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
+			var diffYr = gasYr - evYr;
+			var diff5yr = diffYr * 5;
+			var touExtra5yr = Math.max(0, (evYr - evTouYr) * 5);
 
+			var evCentsMi = (evYr / miles) * 100;
+			var gasCentsMi = (gasYr / miles) * 100;
+			var eGallon = (evYr / miles) * mpg;
+			var fullCharge75 = (75 / chargerEff) * rate;
+
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh home";
+			legTou.textContent = "EV on Off-Peak ($" + offPeakRate.toFixed(2) + ")";
+			chartSub.textContent =
+				touExtra5yr > 25
+					? "Off-Peak TOU saves +" + fmtUsd(touExtra5yr) + " over 5 yrs"
+					: "Already near Off-Peak TOU rate";
+
+			heroBox.classList.remove("is-success", "is-warning");
 			if (diffYr >= 0) {
+				heroBox.classList.add("is-success");
 				heroLabel.textContent = "Estimated Annual Fuel Savings (EV)";
-				outSavings.textContent = `$${diffYr.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / yr`;
-				out5yr.textContent = `5-Year Cumulative Difference: $${Math.round(diff5yr).toLocaleString("en-US")} saved with home EV charging`;
+				outSavings.textContent = fmtUsd(diffYr) + " / yr";
+				out5yr.textContent =
+					"5-Year Cumulative Difference: " +
+					fmtUsd(diff5yr) +
+					" saved vs gasoline";
 			} else {
+				heroBox.classList.add("is-warning");
 				heroLabel.textContent = "Estimated Annual Fuel Advantage (Gas)";
-				outSavings.textContent = `$${Math.abs(diffYr).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / yr`;
-				out5yr.textContent = `At $${rate.toFixed(2)}/kWh vs $${gasPrice.toFixed(2)}/gal, gas/hybrid costs less unless using off-peak EV rates`;
+				outSavings.textContent = fmtUsd(diffYr) + " / yr";
+				out5yr.textContent =
+					"Gas/hybrid costs less at current rates; try Off-Peak TOU ($" +
+					offPeakRate.toFixed(2) +
+					"/kWh) or higher home share";
 			}
 
-			outEvYr.textContent = `$${evYr.toFixed(2)}/yr`;
-			outEvMo.textContent = `$${evMo.toFixed(2)}/mo · ${Math.round(wallKwhYr / 12)} kWh/mo`;
-			outGasYr.textContent = `$${gasYr.toFixed(2)}/yr`;
-			outGasMo.textContent = `$${gasMo.toFixed(2)}/mo · ${Math.round(gasGalYr)} gal/yr`;
-			outCpm.textContent = `${evCentsMi.toFixed(1)}¢ vs ${gasCentsMi.toFixed(1)}¢`;
-			outEgallon.textContent = `$${eGallon.toFixed(2)} / gal`;
-			outKwh.textContent = `${Math.round(wallKwhYr).toLocaleString("en-US")} kWh/yr`;
-			outFull.textContent = `$${fullCharge65.toFixed(2)}`;
+			outEvYr.textContent = fmtUsd(evYr) + "/yr";
+			outEvMo.textContent =
+				"$" + evMo.toFixed(2) + "/mo · " + Math.round(totalKwhYr / 12) + " kWh/mo";
+			outGasYr.textContent = fmtUsd(gasYr) + "/yr";
+			outGasMo.textContent =
+				"$" + gasMo.toFixed(2) + "/mo · " + Math.round(gasGalYr) + " gal/yr";
+			outCpm.textContent = evCentsMi.toFixed(1) + "¢ vs " + gasCentsMi.toFixed(1) + "¢";
+			outEgallon.textContent = "$" + eGallon.toFixed(2) + " / gal";
+			outPumpCmp.textContent = "vs $" + gasPrice.toFixed(2) + "/gal pump";
+			outKwh.textContent =
+				Math.round(totalKwhYr).toLocaleString("en-US") +
+				" kWh/yr (" +
+				Math.round(homeWallKwh).toLocaleString("en-US") +
+				" home)";
+			outFull.textContent = "$" + fullCharge75.toFixed(2);
 
 			noteBox.classList.remove("is-warning", "is-success");
-			if (diffYr < 150) {
+			if (homePct < 50) {
 				noteBox.classList.add("is-warning");
-				noteBox.textContent = `High electric rate alert ($${rate.toFixed(2)}/kWh): Check if your utility offers an overnight EV Time-of-Use (TOU) tariff. Scheduling a Level 2 charger after midnight often cuts kWh rates by 30% to 50%.`;
+				noteBox.textContent =
+					"Heavy public fast-charging share (" +
+					(100 - homePct) +
+					"% at $" +
+					pubRate.toFixed(2) +
+					"/kWh): Public DC stations erase much of an EV's fuel cost advantage. Shifting to 85%+ home charging drops your annual EV bill dramatically.";
+			} else if (diffYr < 150) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"High electric rate alert ($" +
+					rate.toFixed(2) +
+					"/kWh): Scheduling a 240V Level 2 charger on an overnight EV TOU plan ($" +
+					offPeakRate.toFixed(2) +
+					"/kWh) drops your EV annual cost to " +
+					fmtUsd(evTouYr) +
+					"/yr.";
 			} else {
-				const pctSave = Math.round((diffYr / gasYr) * 100);
+				var pctSave = gasYr > 0 ? Math.round((diffYr / gasYr) * 100) : 0;
 				noteBox.classList.add("is-success");
-				noteBox.textContent = `Home EV charging cuts per-mile fuel costs by roughly ${pctSave}% at $${rate.toFixed(2)}/kWh—equivalent to buying gas at $${eGallon.toFixed(2)}/gal.`;
+				noteBox.textContent =
+					"Strong EV fuel advantage: Cuts per-mile energy costs by roughly " +
+					pctSave +
+					"% (equivalent to buying gas at $" +
+					eGallon.toFixed(2) +
+					"/gal) even after charging losses and climate adjustment.";
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderChart(gasYr, evYr, evTouYr);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - EV Charging vs Gas Comparison\n" +
+					"Driving: " +
+					miles.toLocaleString("en-US") +
+					" mi/yr | EV: " +
+					evEff +
+					" mi/kWh (" +
+					homePct +
+					"% home @ $" +
+					rate.toFixed(2) +
+					"/kWh) vs Gas: " +
+					mpg +
+					" MPG @ $" +
+					gasPrice.toFixed(2) +
+					"/gal\n" +
+					"Annual EV Cost: " +
+					fmtUsd(evYr) +
+					"/yr (" +
+					fmtUsd(evTouYr) +
+					"/yr on Off-Peak TOU) vs Gas: " +
+					fmtUsd(gasYr) +
+					"/yr\n" +
+					"Annual Difference: " +
+					(diffYr >= 0 ? "+" : "-") +
+					fmtUsd(diffYr) +
+					"/yr | 5-Year Difference: " +
+					(diff5yr >= 0 ? "+" : "-") +
+					fmtUsd(diff5yr) +
+					" | eGallon: $" +
+					eGallon.toFixed(2) +
+					"/gal",
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					mi: miles,
+					gas: gasPrice.toFixed(2),
+					pub: pubRate.toFixed(2),
+					ev: evEff,
+					mpg: mpg,
+					hp: homePct,
+					cl: climateEl.value,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
 				aff.render(
 					"ev-affiliate-slot",
@@ -407,42 +776,57 @@ const faqs: FaqItem[] = [
 							id: "evChargerLevel2",
 							reason:
 								chargerEff < 0.88
-									? `Upgrading from Level 1 (16% loss) to a 240V Level 2 smart charger trims charging waste and lets you schedule overnight off-peak kWh windows.`
-									: `Schedule automatic off-peak overnight charging on your 240V circuit to lock in your lowest utility rate across ${miles.toLocaleString("en-US")} miles/year.`,
+									? "Upgrading from 120V Level 1 (16% loss) to a 240V Level 2 smart charger trims conversion waste and unlocks overnight off-peak TOU scheduling."
+									: "Schedule automatic off-peak overnight charging on your 240V circuit to capture lower utility rates across " +
+										miles.toLocaleString("en-US") +
+										" miles/year.",
 						},
 						{
 							id: "wholeHomeMonitor",
-							reason: `Track exact monthly EV charging kWh (${Math.round(wallKwhYr / 12)} kWh/mo) separately from the rest of your home electric bill.`,
+							reason:
+								"Track exact monthly home EV charging (" +
+								Math.round(homeWallKwh / 12) +
+								" kWh/mo) separately from the rest of your utility bill.",
 						},
 					],
-					"Matched Smart Level 2 EV Chargers & Circuit Energy Monitors",
+					"Matched Smart Level 2 EV Chargers & Circuit Energy Monitors"
 				);
 			}
 		}
 
-		presetBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		presetBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				evEffEl.value = btn.dataset.ev || "3.8";
-				mpgEl.value = btn.dataset.mpg || "32";
+				evEffEl.value = btn.getAttribute("data-ev") || "3.8";
+				mpgEl.value = btn.getAttribute("data-mpg") || "32";
 				calculate();
 			});
 		});
 
-		[rateEl, milesEl, gasPriceEl, evEffEl, mpgEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				if (el === evEffEl || el === mpgEl) {
-					presetBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				calculate();
-			});
+		[rateEl, milesEl, gasPriceEl, pubRateEl, evEffEl, mpgEl, homePctEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
+					if (el === evEffEl || el === mpgEl) {
+						presetBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					calculate();
+				});
+			}
+		);
+
+		[chargerEl, climateEl].forEach(function (el) {
+			el.addEventListener("change", calculate);
 		});
 
-		chargerEl.addEventListener("change", calculate);
-
-		queueMicrotask(calculate);
-	}
-
-	document.addEventListener("astro:page-load", initEvGasCalc);
+		calculate();
+	})();
 </script>

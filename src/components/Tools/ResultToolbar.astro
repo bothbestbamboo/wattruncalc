@@ -1,0 +1,123 @@
+---
+interface Props {
+	calcId: string;
+	printLabel?: string;
+}
+
+const { calcId, printLabel = "Print Sheet" } = Astro.props;
+---
+
+<div class="wt-action-bar" data-wt-toolbar={calcId}>
+	<button type="button" class="wt-action-btn" data-wt-copy-summary>
+		Copy Summary
+	</button>
+	<button type="button" class="wt-action-btn" data-wt-copy-link>
+		Copy Share Link
+	</button>
+	<button type="button" class="wt-action-btn" data-wt-print>
+		{printLabel}
+	</button>
+	<span class="wt-action-status" data-wt-toolbar-status aria-live="polite"></span>
+</div>
+
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var bars = document.querySelectorAll("[data-wt-toolbar]");
+		if (!bars.length) return;
+
+		function copyText(text) {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				return navigator.clipboard.writeText(text);
+			}
+			return new Promise(function (resolve, reject) {
+				try {
+					var ta = document.createElement("textarea");
+					ta.value = text;
+					ta.style.position = "fixed";
+					ta.style.opacity = "0";
+					document.body.appendChild(ta);
+					ta.select();
+					document.execCommand("copy");
+					document.body.removeChild(ta);
+					resolve();
+				} catch (err) {
+					reject(err);
+				}
+			});
+		}
+
+		bars.forEach(function (bar) {
+			if (bar.getAttribute("data-bound") === "true") return;
+			bar.setAttribute("data-bound", "true");
+
+			var calcId = bar.getAttribute("data-wt-toolbar");
+			var copyBtn = bar.querySelector("[data-wt-copy-summary]");
+			var linkBtn = bar.querySelector("[data-wt-copy-link]");
+			var printBtn = bar.querySelector("[data-wt-print]");
+			var statusEl = bar.querySelector("[data-wt-toolbar-status]");
+
+			function flash(btn, doneText, defaultText, statusMsg) {
+				if (btn) {
+					btn.classList.add("is-done");
+					btn.textContent = doneText;
+				}
+				if (statusEl) statusEl.textContent = statusMsg || "";
+				setTimeout(function () {
+					if (btn) {
+						btn.classList.remove("is-done");
+						btn.textContent = defaultText;
+					}
+					if (statusEl) statusEl.textContent = "";
+				}, 2000);
+			}
+
+			if (copyBtn) {
+				copyBtn.addEventListener("click", function () {
+					var root = document.getElementById(calcId);
+					var payload =
+						root && typeof root._wtGetExport === "function"
+							? root._wtGetExport()
+							: null;
+					var summary =
+						payload && payload.summary
+							? payload.summary
+							: document.title + " - " + window.location.href;
+					copyText(summary).then(function () {
+						flash(copyBtn, "Copied", "Copy Summary", "Summary copied");
+					});
+				});
+			}
+
+			if (linkBtn) {
+				linkBtn.addEventListener("click", function () {
+					var root = document.getElementById(calcId);
+					var payload =
+						root && typeof root._wtGetExport === "function"
+							? root._wtGetExport()
+							: null;
+					var url = window.location.origin + window.location.pathname;
+					if (payload && payload.params) {
+						var qs = new URLSearchParams();
+						Object.keys(payload.params).forEach(function (k) {
+							var v = payload.params[k];
+							if (v !== undefined && v !== null && v !== "") {
+								qs.set(k, String(v));
+							}
+						});
+						var str = qs.toString();
+						if (str) url += "?" + str;
+					}
+					copyText(url).then(function () {
+						flash(linkBtn, "Link Copied", "Copy Share Link", "Share URL copied");
+					});
+				});
+			}
+
+			if (printBtn) {
+				printBtn.addEventListener("click", function () {
+					window.print();
+				});
+			}
+		});
+	})();
+</script>

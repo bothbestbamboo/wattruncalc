@@ -1,184 +1,410 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+import { APPLIANCE_COST_PRESETS } from "@data/presets";
 
 const faqs: FaqItem[] = [
 	{
-		question: "How do I find the exact wattage of my household appliance?",
+		question: "How do I find the exact wattage or annual kWh of my appliance?",
 		answer:
-			"Check the silver or white nameplate sticker on the back, bottom, or cord tag of the device. If it lists Volts and Amps instead of Watts, multiply Volts by Amps (for example, 120V x 10A = 1,200W). For devices that cycle on and off like fridges or dehumidifiers, a plug-in watt meter gives the most accurate real-world kWh.",
-	},
-	{
-		question: "What is the average U.S. residential electricity rate?",
-		answer:
-			"The U.S. national residential average is around $0.17 per kWh, but actual rates vary widely by state and utility plan, from roughly $0.11/kWh in Idaho and North Dakota to over $0.30/kWh in California, Massachusetts, and Hawaii.",
+			"Check the silver or white nameplate sticker on the back, bottom, or cord tag. If it lists Volts and Amps instead of Watts, multiply Volts by Amps (for example, 120V x 10A = 1,200W). For refrigerators, dishwashers, and TVs, you can also enter the annual kWh printed on the yellow U.S. EnergyGuide label directly into this calculator.",
 	},
 	{
 		question: "Why is my actual electric bill lower than nameplate wattage math?",
 		answer:
-			"Many heating and cooling appliances do not pull maximum wattage continuously. Thermostats and compressors cycle off once target temperatures are reached, so actual average power draw is often 35% to 70% of the maximum label rating.",
+			"Heating and cooling appliances do not pull maximum wattage continuously. Thermostats and compressors cycle off once target temperatures are reached, so real-world duty cycles are commonly 35% to 70% of the maximum label wattage.",
 	},
 	{
-		question: "Does standby phantom power add noticeably to my monthly bill?",
+		question: "How much can Time-of-Use (TOU) off-peak scheduling save on household appliances?",
 		answer:
-			"A single idle charger draws under 1W, costing pennies per year, but always-on devices like cable boxes, older game consoles, desktop PCs left awake, and home servers drawing 30W to 100W continuously can add $4 to $15 per month.",
+			"In states with Time-of-Use billing (such as California, Arizona, Michigan, and New York), peak afternoon rates between 4 PM and 9 PM can cost 2 to 3 times more than overnight off-peak hours. Shifting high-draw loads like EV charging, dryers, dishwashers, and pool pumps to off-peak windows often cuts those bills by 30% to 55%.",
 	},
-];
-
-const presets = [
-	{ label: "Space Heater (1500W)", watts: 1500, hours: 6 },
-	{ label: "Window AC (900W)", watts: 900, hours: 8 },
-	{ label: "Refrigerator (180W avg)", watts: 180, hours: 24 },
-	{ label: "Dehumidifier (500W)", watts: 500, hours: 10 },
-	{ label: "Gaming PC (350W)", watts: 350, hours: 4 },
-	{ label: "Electric Dryer (3000W)", watts: 3000, hours: 1 },
-	{ label: "Microwave (1100W)", watts: 1100, hours: 0.5 },
-	{ label: "65-in LED TV (120W)", watts: 120, hours: 5 },
-	{ label: "Box Fan (75W)", watts: 75, hours: 8 },
-	{ label: "Wi-Fi Router (12W)", watts: 12, hours: 24 },
+	{
+		question: "Which household appliances usually drive the biggest share of a U.S. electric bill?",
+		answer:
+			"In most U.S. homes, central HVAC heating and cooling accounts for 40% to 50% of annual electricity use, followed by electric water heaters (12% to 18%), pool pumps, electric dryers, space heaters, and basement dehumidifiers. Small electronics like Wi-Fi routers and LED bulbs typically cost under $2 per month.",
+	},
 ];
 ---
 
-<ToolLayout slug="appliance-electricity-cost-calculator" faqs={faqs}>
+<ToolLayout
+	slug="appliance-electricity-cost-calculator"
+	intro="Estimate hourly, daily, monthly, and yearly electricity bills for a single device, use a yellow EnergyGuide annual kWh label, or stack multiple appliances to audit your full monthly bill."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="app-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Appliance &amp; Utility Rate Inputs</span>
-				<span class="wt-label-hint">Updates instantly</span>
+				<span>1. Rate &amp; Appliance Setup</span>
+				<span class="wt-label-hint">Single device or whole-home list</span>
 			</div>
 
-			<StateRateSelect selectId="app-state" rateInputId="app-rate" />
+			<StateRateSelect
+				selectId="app-state"
+				rateInputId="app-rate"
+				showTou={true}
+			/>
 
 			<div class="wt-field">
-				<span class="wt-label">Quick Appliance Presets</span>
-				<div class="wt-presets" id="app-presets">
-					{
-						presets.map((p, idx) => (
-							<button
-								type="button"
-								class:list={["wt-preset-btn", { "is-active": idx === 0 }]}
-								data-watts={p.watts}
-								data-hours={p.hours}
-							>
-								{p.label}
+				<div class="wt-tabs" id="app-mode-tabs" role="tablist">
+					<button
+						type="button"
+						class="wt-tab-btn is-active"
+						data-mode="single"
+						role="tab"
+						aria-selected="true"
+					>
+						Single Appliance
+					</button>
+					<button
+						type="button"
+						class="wt-tab-btn"
+						data-mode="multi"
+						role="tab"
+						aria-selected="false"
+					>
+						Multi-Appliance Bill Audit
+					</button>
+				</div>
+			</div>
+
+			<!-- PANEL 1: Single Appliance -->
+			<div id="app-single-panel" class="wt-app-panel">
+				<div class="wt-field">
+					<div class="wt-tabs" id="app-input-tabs" role="tablist">
+						<button
+							type="button"
+							class="wt-tab-btn is-active"
+							data-source="watts"
+							role="tab"
+							aria-selected="true"
+						>
+							By Watts &amp; Hours
+						</button>
+						<button
+							type="button"
+							class="wt-tab-btn"
+							data-source="label"
+							role="tab"
+							aria-selected="false"
+						>
+							Yellow EnergyGuide (kWh/yr)
+						</button>
+					</div>
+				</div>
+
+				<div id="app-watts-block" class="wt-app-panel">
+					<div class="wt-field">
+						<span class="wt-label">Quick U.S. Appliance Presets</span>
+						<div class="wt-presets" id="app-presets">
+							{
+								APPLIANCE_COST_PRESETS.map((p, idx) => (
+									<button
+										type="button"
+										class:list={["wt-preset-btn", { "is-active": idx === 0 }]}
+										data-watts={p.watts}
+										data-hours={p.hours}
+										data-days={p.days}
+										data-duty={p.dutyPct}
+										data-name={p.shortName}
+									>
+										{p.label}
+									</button>
+								))
+							}
+						</div>
+					</div>
+
+					<div class="wt-field-row--3">
+						<div class="wt-field">
+							<label class="wt-label" for="app-watts">Power (Watts)</label>
+							<div class="wt-input-wrap">
+								<input
+									id="app-watts"
+									type="number"
+									class="wt-input wt-input--suffix-sm"
+									value="1500"
+									min="1"
+									max="50000"
+									step="1"
+									inputmode="decimal"
+								/>
+								<span class="wt-affix wt-affix--right">W</span>
+							</div>
+						</div>
+
+						<div class="wt-field">
+							<label class="wt-label" for="app-hours">Hours / Day</label>
+							<div class="wt-input-wrap">
+								<input
+									id="app-hours"
+									type="number"
+									class="wt-input wt-input--suffix-sm"
+									value="6"
+									min="0.1"
+									max="24"
+									step="0.5"
+									inputmode="decimal"
+								/>
+								<span class="wt-affix wt-affix--right">hrs</span>
+							</div>
+						</div>
+
+						<div class="wt-field">
+							<label class="wt-label" for="app-qty">Quantity</label>
+							<input
+								id="app-qty"
+								type="number"
+								class="wt-input"
+								value="1"
+								min="1"
+								max="50"
+								step="1"
+								inputmode="numeric"
+							/>
+						</div>
+					</div>
+
+					<div class="wt-field-row">
+						<div class="wt-field">
+							<div class="wt-label-row">
+								<label class="wt-label" for="app-duty">Duty Cycle (%)</label>
+								<span class="wt-label-hint" id="app-duty-label">65% active</span>
+							</div>
+							<input
+								id="app-duty"
+								type="range"
+								min="10"
+								max="100"
+								step="5"
+								value="65"
+							/>
+							<p class="wt-help">
+								100% for fans, TVs, PCs. 35% to 70% for fridges, AC, and heaters.
+							</p>
+						</div>
+
+						<div class="wt-field">
+							<label class="wt-label" for="app-days">Days / Month</label>
+							<div class="wt-input-wrap">
+								<input
+									id="app-days"
+									type="number"
+									class="wt-input wt-input--suffix"
+									value="30"
+									min="1"
+									max="31"
+									step="1"
+									inputmode="numeric"
+								/>
+								<span class="wt-affix wt-affix--right">days</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="app-label-block" class="wt-app-panel" hidden>
+					<div class="wt-field-row">
+						<div class="wt-field">
+							<label class="wt-label" for="app-label-kwh">
+								EnergyGuide Annual Use (kWh/yr)
+							</label>
+							<div class="wt-input-wrap">
+								<input
+									id="app-label-kwh"
+									type="number"
+									class="wt-input wt-input--suffix"
+									value="630"
+									min="10"
+									max="25000"
+									step="10"
+									inputmode="numeric"
+								/>
+								<span class="wt-affix wt-affix--right">kWh/yr</span>
+							</div>
+							<p class="wt-help">
+								Printed in bold in the center of the yellow U.S. EnergyGuide tag.
+							</p>
+						</div>
+
+						<div class="wt-field">
+							<label class="wt-label" for="app-label-qty">Quantity</label>
+							<input
+								id="app-label-qty"
+								type="number"
+								class="wt-input"
+								value="1"
+								min="1"
+								max="20"
+								step="1"
+								inputmode="numeric"
+							/>
+						</div>
+					</div>
+
+					<div class="wt-field">
+						<span class="wt-label">Common Yellow Label Benchmarks</span>
+						<div class="wt-presets" id="app-label-presets">
+							<button type="button" class="wt-preset-btn" data-kwh="270">
+								Dishwasher (270 kWh/yr)
 							</button>
-						))
-					}
+							<button type="button" class="wt-preset-btn is-active" data-kwh="630">
+								Full-Size Fridge (630 kWh/yr)
+							</button>
+							<button type="button" class="wt-preset-btn" data-kwh="1200">
+								Heat Pump Water Heater (1,200 kWh/yr)
+							</button>
+							<button type="button" class="wt-preset-btn" data-kwh="4200">
+								Electric Tank Water Heater (4,200 kWh/yr)
+							</button>
+						</div>
+					</div>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<!-- PANEL 2: Multi-Appliance Bill Builder -->
+			<div id="app-multi-panel" class="wt-app-panel" hidden>
 				<div class="wt-field">
-					<label class="wt-label" for="app-watts">Appliance Power (Watts)</label>
-					<div class="wt-input-wrap">
-						<input
-							id="app-watts"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="1500"
-							min="1"
-							max="50000"
-							step="1"
-							inputmode="decimal"
-						/>
-						<span class="wt-affix wt-affix--right">W</span>
+					<span class="wt-label">Quick-Add Appliance to Your Bill</span>
+					<div class="wt-presets" id="app-multi-quick">
+						<button type="button" class="wt-preset-btn" data-name="Space Heater" data-w="1500" data-h="6" data-d="65">
+							+ Space Heater
+						</button>
+						<button type="button" class="wt-preset-btn" data-name="Window AC" data-w="750" data-h="8" data-d="70">
+							+ Window AC
+						</button>
+						<button type="button" class="wt-preset-btn" data-name="Pool Pump" data-w="2000" data-h="8" data-d="100">
+							+ Pool Pump
+						</button>
+						<button type="button" class="wt-preset-btn" data-name="Electric Dryer" data-w="3000" data-h="1" data-d="100">
+							+ Dryer
+						</button>
+						<button type="button" class="wt-preset-btn" data-name="Gaming PC" data-w="380" data-h="4" data-d="100">
+							+ Gaming PC
+						</button>
+						<button type="button" class="wt-preset-btn" data-name="EV Charger L2" data-w="7200" data-h="1.5" data-d="100">
+							+ EV Charger
+						</button>
 					</div>
 				</div>
 
-				<div class="wt-field">
-					<label class="wt-label" for="app-qty">Quantity (Units)</label>
-					<input
-						id="app-qty"
-						type="number"
-						class="wt-input"
-						value="1"
-						min="1"
-						max="100"
-						step="1"
-						inputmode="numeric"
-					/>
-				</div>
-			</div>
-
-			<div class="wt-field-row">
-				<div class="wt-field">
-					<label class="wt-label" for="app-hours">Usage per Day (Hours)</label>
-					<div class="wt-input-wrap">
+				<div class="wt-field-row--3" style="align-items:end;">
+					<div class="wt-field">
+						<label class="wt-label" for="app-add-name">Custom Device</label>
 						<input
-							id="app-hours"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="6"
-							min="0.1"
-							max="24"
-							step="0.5"
-							inputmode="decimal"
+							id="app-add-name"
+							type="text"
+							class="wt-input"
+							placeholder="e.g. Garage Freezer"
+							maxlength="28"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+					<div class="wt-field">
+						<label class="wt-label" for="app-add-w">Watts</label>
+						<div class="wt-input-wrap">
+							<input
+								id="app-add-w"
+								type="number"
+								class="wt-input wt-input--suffix-sm"
+								value="250"
+								min="1"
+								max="20000"
+								step="10"
+								inputmode="numeric"
+							/>
+							<span class="wt-affix wt-affix--right">W</span>
+						</div>
+					</div>
+					<div class="wt-field">
+						<label class="wt-label" for="app-add-h">Hrs/Day</label>
+						<div class="wt-add-inline">
+							<input
+								id="app-add-h"
+								type="number"
+								class="wt-input"
+								value="8"
+								min="0.2"
+								max="24"
+								step="0.5"
+								inputmode="decimal"
+							/>
+							<button type="button" class="cs-button-solid wt-add-btn" id="app-add-btn">
+								Add
+							</button>
+						</div>
 					</div>
 				</div>
 
-				<div class="wt-field">
-					<label class="wt-label" for="app-days">Days Used per Month</label>
-					<div class="wt-input-wrap">
-						<input
-							id="app-days"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="30"
-							min="1"
-							max="31"
-							step="1"
-							inputmode="numeric"
-						/>
-						<span class="wt-affix wt-affix--right">days</span>
-					</div>
+				<div class="wt-builder-list wt-load-scroll" id="app-multi-list" style="max-height:13.5rem;">
+					<!-- Populated dynamically by script -->
 				</div>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Estimated Electricity Cost</span>
-				<span class="wt-label-hint" id="app-rate-badge">$0.17/kWh</span>
+				<span id="app-res-heading">2. Estimated Electricity Cost</span>
+				<span class="wt-label-hint" id="app-rate-badge">$0.18/kWh</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label">Monthly Electricity Cost</div>
-				<div class="wt-result-value" id="app-out-monthly">$45.90</div>
+			<div class="wt-result-hero" id="app-hero">
+				<div class="wt-result-label" id="app-hero-label">Monthly Electricity Cost</div>
+				<div class="wt-result-value" id="app-out-monthly">$31.59</div>
 				<div class="wt-result-sub" id="app-out-monthly-kwh">
-					270.0 kWh per month
+					175.5 kWh per month (at 65% active duty cycle)
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: TOU Tier Comparison (Single) OR Ranked Bill Share (Multi) -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title" id="app-viz-title">
+						Monthly Cost by Time-of-Use (TOU) Tier
+					</span>
+					<span class="wt-viz-sub" id="app-viz-sub">Off-peak vs peak impact</span>
+				</div>
+				<svg
+					id="app-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 132"
+					role="img"
+					aria-label="Horizontal bar chart comparing monthly electricity costs"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Cost per Hour</span>
-					<span class="wt-stat-val" id="app-out-hourly">$0.26</span>
-					<span class="wt-stat-note" id="app-out-hourly-kwh">1.50 kWh/hr</span>
+					<span class="wt-stat-label" id="app-s1-label">Cost per Hour (Active)</span>
+					<span class="wt-stat-val" id="app-out-hourly">$0.176</span>
+					<span class="wt-stat-note" id="app-out-hourly-kwh">0.98 kWh/hr avg</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Cost per Day</span>
-					<span class="wt-stat-val" id="app-out-daily">$1.53</span>
-					<span class="wt-stat-note" id="app-out-daily-kwh">9.00 kWh/day</span>
+					<span class="wt-stat-val" id="app-out-daily">$1.05</span>
+					<span class="wt-stat-note" id="app-out-daily-kwh">5.85 kWh/day</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Cost per Year</span>
-					<span class="wt-stat-val" id="app-out-yearly">$550.80</span>
-					<span class="wt-stat-note" id="app-out-yearly-kwh">3,240 kWh/yr</span>
+					<span class="wt-stat-val" id="app-out-yearly">$379.08</span>
+					<span class="wt-stat-note" id="app-out-yearly-kwh">2,106 kWh/yr</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Total Active Load</span>
+					<span class="wt-stat-label" id="app-s4-label">Peak Circuit Draw</span>
 					<span class="wt-stat-val" id="app-out-load">1,500 W</span>
 					<span class="wt-stat-note" id="app-out-amps">12.5 A at 120V</span>
 				</div>
 			</div>
 
 			<div class="wt-note-banner" id="app-alert">
-				Tip: Measure real plug-in wattage for 24 hours to account for thermostat
-				or compressor cycling.
+				Tip: Measure real plug-in wattage for 24 hours to verify thermostat or
+				compressor cycling.
 			</div>
+
+			<ResultToolbar calcId="app-calc" printLabel="Print Bill Audit" />
 		</div>
 	</div>
 
@@ -191,31 +417,30 @@ const presets = [
 
 	<div slot="formula">
 		<p>
-			U.S. utilities bill residential electricity by the kilowatt-hour (kWh),
-			which equals 1,000 watts running continuously for one hour. This
-			calculator converts your device wattage into kilowatts, multiplies by your
-			runtime, and applies your state or custom utility rate:
+			U.S. electric utilities bill residential customers per kilowatt-hour
+			(kWh), equal to 1,000 watts running continuously for one hour. This
+			calculator accounts for appliance duty cycle (the percentage of time a
+			heating element or compressor is actively drawing power):
 		</p>
 		<div class="wt-formula-box">
-			Daily kWh = (Watts x Quantity x Hours per Day) / 1,000<br />
-			Daily Cost = Daily kWh x Utility Rate ($/kWh)<br />
-			Monthly Cost = Daily Cost x Days per Month<br />
-			Yearly Cost = Monthly Cost x 12
+			Effective Average Watts = Nameplate Watts x (Duty Cycle % / 100)<br />
+			Daily kWh = (Effective Average Watts x Quantity x Hours per Day) / 1,000<br />
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)<br />
+			Yellow Label Mode: Monthly Cost = (Annual EnergyGuide kWh / 12) x Quantity x Rate
 		</div>
 		<p>
-			If your appliance cycles on and off automatically, enter its average
-			operating watts or use our dedicated calculators for
-			<a href="/tools/space-heater-electricity-cost-calculator/">space heaters</a>,
-			<a href="/tools/air-conditioner-electricity-cost-calculator/">air conditioners</a>,
-			or <a href="/tools/dehumidifier-electricity-cost-calculator/">dehumidifiers</a>
-			that include built-in duty cycle controls.
+			Need specialized modeling for seasonal loads? Jump directly to our
+			<a href="/tools/space-heater-electricity-cost-calculator/">space heater cost calculator</a>,
+			<a href="/tools/air-conditioner-electricity-cost-calculator/">air conditioner cost calculator</a>,
+			<a href="/tools/dehumidifier-electricity-cost-calculator/">dehumidifier cost calculator</a>,
+			or <a href="/tools/heat-pump-water-heater-savings-calculator/">heat pump water heater savings tool</a>.
 		</p>
 	</div>
 
 	<div slot="reference">
 		<p>
-			The table below shows typical U.S. household appliance wattage ranges and
-			estimated monthly bills at the national average of $0.17/kWh.
+			Typical U.S. household appliance power draw and estimated monthly bills at
+			the $0.18/kWh U.S. national average:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
@@ -225,65 +450,65 @@ const presets = [
 						<th>Typical Running Watts</th>
 						<th>Common Daily Use</th>
 						<th>Est. Monthly kWh</th>
-						<th>Est. Monthly Cost ($0.17/kWh)</th>
+						<th>Est. Monthly Cost ($0.18/kWh)</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Electric Space Heater (High)</td>
+						<td>Electric Space Heater (High, 65% Cycle)</td>
 						<td>1,500 W</td>
 						<td>6 hrs/day</td>
-						<td>270 kWh</td>
-						<td>$45.90</td>
+						<td>176 kWh</td>
+						<td>$31.59</td>
 					</tr>
 					<tr>
-						<td>Window Air Conditioner (8,000 BTU)</td>
-						<td>700 to 900 W</td>
-						<td>8 hrs/day (70% cycle)</td>
-						<td>134 kWh</td>
-						<td>$22.85</td>
+						<td>Window Air Conditioner (8,000 BTU, 70% Cycle)</td>
+						<td>750 W</td>
+						<td>8 hrs/day</td>
+						<td>126 kWh</td>
+						<td>$22.68</td>
 					</tr>
 					<tr>
-						<td>Full-Size Refrigerator</td>
-						<td>120 to 200 W avg</td>
+						<td>Full-Size Refrigerator (40% Cycle)</td>
+						<td>180 W</td>
 						<td>24 hrs/day</td>
-						<td>115 kWh</td>
-						<td>$19.55</td>
+						<td>52 kWh</td>
+						<td>$9.33</td>
 					</tr>
 					<tr>
-						<td>50-Pint Basement Dehumidifier</td>
-						<td>450 to 600 W</td>
-						<td>10 hrs/day</td>
-						<td>150 kWh</td>
-						<td>$25.50</td>
+						<td>50-Pint Basement Dehumidifier (50% Cycle)</td>
+						<td>520 W</td>
+						<td>24 hrs/day</td>
+						<td>187 kWh</td>
+						<td>$33.70</td>
 					</tr>
 					<tr>
 						<td>Electric Clothes Dryer</td>
-						<td>2,500 to 4,000 W</td>
-						<td>1 hr/day</td>
-						<td>90 kWh</td>
-						<td>$15.30</td>
+						<td>3,000 W avg</td>
+						<td>1 hr/day (26 days)</td>
+						<td>78 kWh</td>
+						<td>$14.04</td>
 					</tr>
 					<tr>
 						<td>Gaming PC + Monitor</td>
-						<td>300 to 500 W</td>
+						<td>380 W</td>
 						<td>4 hrs/day</td>
-						<td>48 kWh</td>
-						<td>$8.16</td>
+						<td>46 kWh</td>
+						<td>$8.21</td>
 					</tr>
 					<tr>
 						<td>65-Inch LED TV</td>
-						<td>90 to 150 W</td>
+						<td>120 W</td>
 						<td>5 hrs/day</td>
 						<td>18 kWh</td>
-						<td>$3.06</td>
+						<td>$3.24</td>
 					</tr>
 					<tr>
 						<td>Wi-Fi Router &amp; Modem</td>
-						<td>10 to 20 W</td>
+						<td>15 W</td>
 						<td>24 hrs/day</td>
 						<td>11 kWh</td>
-						<td>$1.87</td>
+						<td>$1.94</td>
 					</tr>
 				</tbody>
 			</table>
@@ -291,148 +516,718 @@ const presets = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initApplianceCostCalc() {
-		const root = document.getElementById("app-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<style lang="less">
+	.wt-app-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
 
-		const rateEl = document.getElementById("app-rate") as HTMLInputElement;
-		const wattsEl = document.getElementById("app-watts") as HTMLInputElement;
-		const qtyEl = document.getElementById("app-qty") as HTMLInputElement;
-		const hoursEl = document.getElementById("app-hours") as HTMLInputElement;
-		const daysEl = document.getElementById("app-days") as HTMLInputElement;
-		const presetBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#app-presets .wt-preset-btn"),
+	.wt-add-inline {
+		display: flex;
+		gap: 0.35rem;
+	}
+
+	.wt-add-btn {
+		min-height: 2.375rem;
+		padding: 0 0.85rem;
+		font-size: 0.8125rem;
+		flex-shrink: 0;
+	}
+</style>
+
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("app-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
+
+		var stateEl = document.getElementById("app-state");
+		var rateEl = document.getElementById("app-rate");
+		var wattsEl = document.getElementById("app-watts");
+		var qtyEl = document.getElementById("app-qty");
+		var hoursEl = document.getElementById("app-hours");
+		var dutyEl = document.getElementById("app-duty");
+		var dutyLabel = document.getElementById("app-duty-label");
+		var daysEl = document.getElementById("app-days");
+		var labelKwhEl = document.getElementById("app-label-kwh");
+		var labelQtyEl = document.getElementById("app-label-qty");
+
+		var modeTabs = Array.from(
+			document.querySelectorAll("#app-mode-tabs .wt-tab-btn")
+		);
+		var inputTabs = Array.from(
+			document.querySelectorAll("#app-input-tabs .wt-tab-btn")
+		);
+		var singlePanel = document.getElementById("app-single-panel");
+		var multiPanel = document.getElementById("app-multi-panel");
+		var wattsBlock = document.getElementById("app-watts-block");
+		var labelBlock = document.getElementById("app-label-block");
+
+		var presetBtns = Array.from(
+			document.querySelectorAll("#app-presets .wt-preset-btn")
+		);
+		var labelBtns = Array.from(
+			document.querySelectorAll("#app-label-presets .wt-preset-btn")
+		);
+		var multiQuickBtns = Array.from(
+			document.querySelectorAll("#app-multi-quick .wt-preset-btn")
 		);
 
-		const rateBadge = document.getElementById("app-rate-badge")!;
-		const outMonthly = document.getElementById("app-out-monthly")!;
-		const outMonthlyKwh = document.getElementById("app-out-monthly-kwh")!;
-		const outHourly = document.getElementById("app-out-hourly")!;
-		const outHourlyKwh = document.getElementById("app-out-hourly-kwh")!;
-		const outDaily = document.getElementById("app-out-daily")!;
-		const outDailyKwh = document.getElementById("app-out-daily-kwh")!;
-		const outYearly = document.getElementById("app-out-yearly")!;
-		const outYearlyKwh = document.getElementById("app-out-yearly-kwh")!;
-		const outLoad = document.getElementById("app-out-load")!;
-		const outAmps = document.getElementById("app-out-amps")!;
-		const alertBox = document.getElementById("app-alert")!;
+		var addNameEl = document.getElementById("app-add-name");
+		var addWEl = document.getElementById("app-add-w");
+		var addHEl = document.getElementById("app-add-h");
+		var addBtn = document.getElementById("app-add-btn");
+		var multiListEl = document.getElementById("app-multi-list");
 
-		const fmtMoney = (n: number) =>
-			n < 1 && n > 0 ? `$${n.toFixed(3)}` : `$${n.toFixed(2)}`;
+		var resHeading = document.getElementById("app-res-heading");
+		var rateBadge = document.getElementById("app-rate-badge");
+		var heroBox = document.getElementById("app-hero");
+		var heroLabel = document.getElementById("app-hero-label");
+		var outMonthly = document.getElementById("app-out-monthly");
+		var outMonthlyKwh = document.getElementById("app-out-monthly-kwh");
+		var vizTitle = document.getElementById("app-viz-title");
+		var vizSub = document.getElementById("app-viz-sub");
+		var chartEl = document.getElementById("app-chart");
+
+		var s1Label = document.getElementById("app-s1-label");
+		var outHourly = document.getElementById("app-out-hourly");
+		var outHourlyKwh = document.getElementById("app-out-hourly-kwh");
+		var outDaily = document.getElementById("app-out-daily");
+		var outDailyKwh = document.getElementById("app-out-daily-kwh");
+		var outYearly = document.getElementById("app-out-yearly");
+		var outYearlyKwh = document.getElementById("app-out-yearly-kwh");
+		var s4Label = document.getElementById("app-s4-label");
+		var outLoad = document.getElementById("app-out-load");
+		var outAmps = document.getElementById("app-out-amps");
+		var alertBox = document.getElementById("app-alert");
+
+		var calcMode = "single";
+		var inputSource = "watts";
+		var activePresetName = "Space Heater (1500W)";
+		var lastExport = { summary: "", params: {} };
+
+		// Pre-populated multi-appliance audit list (high-impact home culprits)
+		var auditItems = [
+			{ id: 1, name: "Space Heater (High)", watts: 1500, hours: 6, duty: 65 },
+			{ id: 2, name: "Basement Dehumidifier", watts: 520, hours: 24, duty: 50 },
+			{ id: 3, name: "Full-Size Refrigerator", watts: 180, hours: 24, duty: 40 },
+		];
+		var nextId = 4;
+
+		// Restore URL params if opened from share link
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("mode") === "multi") calcMode = "multi";
+		if (qs.get("src") === "label") inputSource = "label";
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) {
+			wattsEl.value = qs.get("w");
+		}
+		if (qs.get("h") && Number.isFinite(parseFloat(qs.get("h")))) {
+			hoursEl.value = qs.get("h");
+		}
+		if (qs.get("duty") && Number.isFinite(parseFloat(qs.get("duty")))) {
+			dutyEl.value = qs.get("duty");
+		}
+		if (qs.get("kwh") && Number.isFinite(parseFloat(qs.get("kwh")))) {
+			labelKwhEl.value = qs.get("kwh");
+		}
+
+		function fmtMoney(n) {
+			if (n > 0 && n < 1) return "$" + n.toFixed(3);
+			return (
+				"$" +
+				n.toLocaleString("en-US", {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2,
+				})
+			);
+		}
+
+		function escapeHtml(str) {
+			return String(str)
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+				.replace(/"/g, "&quot;");
+		}
+
+		function getStateTouRates(currentRate) {
+			var opt = stateEl && stateEl.selectedOptions && stateEl.selectedOptions[0];
+			var off = opt && opt.getAttribute("data-offpeak")
+				? parseFloat(opt.getAttribute("data-offpeak"))
+				: currentRate * 0.68;
+			var peak = opt && opt.getAttribute("data-peak")
+				? parseFloat(opt.getAttribute("data-peak"))
+				: currentRate * 1.52;
+			return { off: off, peak: peak };
+		}
+
+		function renderHorizontalBars(bars) {
+			var W = 440;
+			var rowH = 28;
+			var topPad = 8;
+			var H = Math.max(104, topPad + bars.length * rowH + 8);
+			chartEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+			var labelW = 136;
+			var valW = 86;
+			var trackW = W - labelW - valW - 10;
+			var maxVal = Math.max.apply(
+				null,
+				bars.map(function (b) {
+					return b.value;
+				}).concat([1])
+			);
+
+			var svg = [];
+			bars.forEach(function (b, idx) {
+				var y = topPad + idx * rowH;
+				var bw = Math.max(3, (b.value / maxVal) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 14) +
+						'" font-size="11" font-weight="' +
+						(b.bold ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						escapeHtml(b.label) +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						trackW +
+						'" height="16" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="16" rx="3" fill="' +
+						b.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 14) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						escapeHtml(b.valueText) +
+						"</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
+
+		function renderMultiList(rate) {
+			if (!auditItems.length) {
+				multiListEl.innerHTML =
+					'<div class="wt-help" style="padding:0.5rem;">Add an appliance above to build your monthly electric bill audit.</div>';
+				return;
+			}
+			var html = auditItems
+				.map(function (item) {
+					var moKwh = ((item.watts * (item.duty / 100) * item.hours) / 1000) * 30;
+					var moCost = moKwh * rate;
+					return (
+						'<div class="wt-builder-item">' +
+						'<div><strong style="color:var(--headerColor);">' +
+						escapeHtml(item.name) +
+						'</strong><div class="wt-builder-meta">' +
+						item.watts +
+						"W · " +
+						item.hours +
+						"h/day" +
+						(item.duty < 100 ? " · " + item.duty + "% cycle" : "") +
+						"</div></div>" +
+						'<strong class="cs-mono" style="color:var(--headerColor);">' +
+						fmtMoney(moCost) +
+						"/mo</strong>" +
+						'<button type="button" class="wt-remove-btn" data-remove-id="' +
+						item.id +
+						'" aria-label="Remove ' +
+						escapeHtml(item.name) +
+						'">Remove</button>' +
+						"</div>"
+					);
+				})
+				.join("");
+			multiListEl.innerHTML = html;
+
+			Array.from(multiListEl.querySelectorAll("[data-remove-id]")).forEach(
+				function (btn) {
+					btn.addEventListener("click", function () {
+						var id = parseInt(btn.getAttribute("data-remove-id") || "0", 10);
+						auditItems = auditItems.filter(function (it) {
+							return it.id !== id;
+						});
+						calculate();
+					});
+				}
+			);
+		}
+
+		function syncTabUI() {
+			modeTabs.forEach(function (t) {
+				var active = t.getAttribute("data-mode") === calcMode;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+			singlePanel.hidden = calcMode !== "single";
+			multiPanel.hidden = calcMode !== "multi";
+
+			inputTabs.forEach(function (t) {
+				var active = t.getAttribute("data-source") === inputSource;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+			wattsBlock.hidden = inputSource !== "watts";
+			labelBlock.hidden = inputSource !== "label";
+		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const watts = Math.max(0, parseFloat(wattsEl.value) || 0);
-			const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
-			const hours = Math.min(24, Math.max(0, parseFloat(hoursEl.value) || 0));
-			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var tou = getStateTouRates(rate);
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
 
-			const totalWatts = watts * qty;
-			const hourlyKwh = totalWatts / 1000;
-			const dailyKwh = hourlyKwh * hours;
-			const monthlyKwh = dailyKwh * days;
-			const yearlyKwh = monthlyKwh * 12;
+			if (calcMode === "single") {
+				resHeading.textContent = "2. Estimated Electricity Cost";
+				heroLabel.textContent = "Monthly Electricity Cost";
+				s1Label.textContent = "Cost per Hour (Avg)";
+				s4Label.textContent = "Peak Circuit Draw";
 
-			const hourlyCost = hourlyKwh * rate;
-			const dailyCost = dailyKwh * rate;
-			const monthlyCost = monthlyKwh * rate;
-			const yearlyCost = yearlyKwh * rate;
+				var monthlyKwh = 0;
+				var dailyKwh = 0;
+				var yearlyKwh = 0;
+				var hourlyKwh = 0;
+				var peakWatts = 0;
+				var subNote = "";
 
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
-			outMonthly.textContent = fmtMoney(monthlyCost);
-			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month`;
+				if (inputSource === "watts") {
+					var watts = Math.max(1, parseFloat(wattsEl.value) || 0);
+					var qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+					var hours = Math.min(24, Math.max(0.1, parseFloat(hoursEl.value) || 0));
+					var duty = Math.min(100, Math.max(10, parseFloat(dutyEl.value) || 100));
+					var days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
 
-			outHourly.textContent = fmtMoney(hourlyCost);
-			outHourlyKwh.textContent = `${hourlyKwh.toFixed(2)} kWh/hr`;
-
-			outDaily.textContent = fmtMoney(dailyCost);
-			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
-
-			outYearly.textContent = `$${yearlyCost.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-			outYearlyKwh.textContent = `${Math.round(yearlyKwh).toLocaleString("en-US")} kWh/yr`;
-
-			outLoad.textContent = `${Math.round(totalWatts).toLocaleString("en-US")} W`;
-			const amps120 = totalWatts / 120;
-			const amps240 = totalWatts / 240;
-			outAmps.textContent =
-				totalWatts >= 2000
-					? `${amps240.toFixed(1)} A at 240V`
-					: `${amps120.toFixed(1)} A at 120V`;
-
-			alertBox.classList.remove("is-warning", "is-success");
-			if (monthlyCost >= 40) {
-				alertBox.classList.add("is-warning");
-				alertBox.textContent = `High-draw load: At $${monthlyCost.toFixed(2)}/mo ($${yearlyCost.toFixed(0)}/yr), verifying true duty-cycle wattage with an energy meter often uncovers quick savings.`;
-			} else if (monthlyCost <= 5) {
-				alertBox.classList.add("is-success");
-				alertBox.textContent = `Low-impact device: Under $5/month at $${rate.toFixed(2)}/kWh. Focus bigger bill-cutting efforts on heating, cooling, and water heating loads.`;
-			} else {
-				alertBox.textContent =
-					"Tip: Appliances with thermostats or compressors cycle off periodically, so actual monthly kWh can be 25% to 50% lower than continuous max wattage.";
-			}
-
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
-			if (aff) {
-				if (totalWatts >= 1800) {
-					aff.render(
-						"app-affiliate-slot",
-						[
-							{
-								id: "wholeHomeMonitor",
-								reason: `Your ${Math.round(totalWatts)}W load is likely a 240V or dedicated-circuit appliance. A panel CT monitor tracks exact circuit kWh safely.`,
-							},
-							{
-								id: "killAWattMeter",
-								reason:
-									"For standard 120V plug-in appliances up to 15A, verify actual live watts and cumulative kWh directly at the wall outlet.",
-							},
-						],
-						"Matched Energy Monitors for Heavy Loads (1,800W+)",
-					);
+					dutyLabel.textContent = duty + "% active";
+					peakWatts = watts * qty;
+					var effWatts = peakWatts * (duty / 100);
+					hourlyKwh = effWatts / 1000;
+					dailyKwh = hourlyKwh * hours;
+					monthlyKwh = dailyKwh * days;
+					yearlyKwh = monthlyKwh * 12;
+					subNote =
+						monthlyKwh.toFixed(1) +
+						" kWh/month (" +
+						(duty < 100 ? duty + "% duty cycle" : "continuous draw") +
+						")";
 				} else {
-					aff.render(
-						"app-affiliate-slot",
-						[
-							{
-								id: "killAWattMeter",
-								reason: `Measure real-world kWh for this ${Math.round(totalWatts)}W device instead of guessing from its maximum label rating.`,
-							},
-							{
-								id: "smartEnergyPlug",
-								reason: `At ${hours} hrs/day ($${monthlyCost.toFixed(2)}/mo), automatic schedules and live kWh tracking help eliminate accidental idle hours.`,
-							},
-						],
-						"Matched Tools to Measure & Reduce Plug-In Energy Use",
-					);
+					var annualLabel = Math.max(10, parseFloat(labelKwhEl.value) || 630);
+					var lQty = Math.max(1, parseInt(labelQtyEl.value, 10) || 1);
+					yearlyKwh = annualLabel * lQty;
+					monthlyKwh = yearlyKwh / 12;
+					dailyKwh = yearlyKwh / 365;
+					hourlyKwh = dailyKwh / 24;
+					peakWatts = Math.round(hourlyKwh * 1000);
+					subNote =
+						monthlyKwh.toFixed(1) +
+						" kWh/month from EnergyGuide " +
+						Math.round(yearlyKwh).toLocaleString("en-US") +
+						" kWh/yr label";
 				}
+
+				var hourlyCost = hourlyKwh * rate;
+				var dailyCost = dailyKwh * rate;
+				var monthlyCost = monthlyKwh * rate;
+				var yearlyCost = yearlyKwh * rate;
+
+				outMonthly.textContent = fmtMoney(monthlyCost);
+				outMonthlyKwh.textContent = subNote;
+				outHourly.textContent = fmtMoney(hourlyCost);
+				outHourlyKwh.textContent = hourlyKwh.toFixed(2) + " kWh/hr";
+				outDaily.textContent = fmtMoney(dailyCost);
+				outDailyKwh.textContent = dailyKwh.toFixed(2) + " kWh/day";
+				outYearly.textContent = fmtMoney(yearlyCost);
+				outYearlyKwh.textContent =
+					Math.round(yearlyKwh).toLocaleString("en-US") + " kWh/yr";
+
+				outLoad.textContent = Math.round(peakWatts).toLocaleString("en-US") + " W";
+				outAmps.textContent =
+					inputSource === "label"
+						? "24h avg equivalent"
+						: peakWatts >= 2000
+							? (peakWatts / 240).toFixed(1) + " A at 240V"
+							: (peakWatts / 120).toFixed(1) + " A at 120V";
+
+				// Live TOU Tier Bar Chart
+				var offCost = monthlyKwh * tou.off;
+				var peakCost = monthlyKwh * tou.peak;
+				var touSave = Math.max(0, peakCost - offCost);
+				vizTitle.textContent = "Monthly Cost by Time-of-Use (TOU) Tier";
+				vizSub.textContent = "Off-peak saves up to " + fmtMoney(touSave) + "/mo vs peak";
+
+				renderHorizontalBars([
+					{
+						label: "Off-Peak ($" + tou.off.toFixed(2) + ")",
+						value: offCost,
+						valueText: fmtMoney(offCost) + "/mo",
+						color: "var(--success)",
+						bold: false,
+					},
+					{
+						label: "Your Rate ($" + rate.toFixed(2) + ")",
+						value: monthlyCost,
+						valueText: fmtMoney(monthlyCost) + "/mo",
+						color: "var(--primary)",
+						bold: true,
+					},
+					{
+						label: "Peak Tier ($" + tou.peak.toFixed(2) + ")",
+						value: peakCost,
+						valueText: fmtMoney(peakCost) + "/mo",
+						color: "var(--warning)",
+						bold: false,
+					},
+				]);
+
+				heroBox.classList.remove("is-warning", "is-success");
+				alertBox.classList.remove("is-warning", "is-success");
+				if (monthlyCost >= 40) {
+					heroBox.classList.add("is-warning");
+					alertBox.classList.add("is-warning");
+					alertBox.textContent =
+						"High-draw load (" +
+						fmtMoney(monthlyCost) +
+						"/mo): Shifting usage to off-peak hours ($" +
+						tou.off.toFixed(2) +
+						"/kWh) or verifying real duty cycle with an energy monitor can trim your bill significantly.";
+				} else if (monthlyCost <= 5) {
+					heroBox.classList.add("is-success");
+					alertBox.classList.add("is-success");
+					alertBox.textContent =
+						"Low-impact load: Under $5/month at $" +
+						rate.toFixed(2) +
+						"/kWh. Focus bill-cutting efforts on heating, cooling, water heating, and pool pumps.";
+				} else {
+					alertBox.textContent =
+						"Tip: Switch to Multi-Appliance Bill Audit above to stack several devices together and spot your biggest monthly cost driver.";
+				}
+
+				lastExport = {
+					summary:
+						"WattRun Calc - Appliance Electricity Cost\n" +
+						"Device: " +
+						(inputSource === "label" ? "EnergyGuide Label" : activePresetName) +
+						" | Rate: $" +
+						rate.toFixed(2) +
+						"/kWh\n" +
+						"Monthly: " +
+						fmtMoney(monthlyCost) +
+						" (" +
+						monthlyKwh.toFixed(1) +
+						" kWh) | Yearly: " +
+						fmtMoney(yearlyCost) +
+						"\nOff-Peak TOU Est.: " +
+						fmtMoney(offCost) +
+						"/mo | Peak TOU Est.: " +
+						fmtMoney(peakCost) +
+						"/mo",
+					params: {
+						state: stateEl ? stateEl.value : "",
+						rate: rate.toFixed(2),
+						mode: "single",
+						src: inputSource,
+						w: inputSource === "watts" ? wattsEl.value : "",
+						h: inputSource === "watts" ? hoursEl.value : "",
+						duty: inputSource === "watts" ? dutyEl.value : "",
+						kwh: inputSource === "label" ? labelKwhEl.value : "",
+					},
+				};
+
+				updateAffiliate(peakWatts, monthlyCost);
+			} else {
+				// Multi-Appliance Home Bill Audit Mode
+				renderMultiList(rate);
+				resHeading.textContent = "2. Combined Monthly Bill Audit";
+				heroLabel.textContent = "Combined Monthly Total";
+				s1Label.textContent = "Biggest Bill Driver";
+				s4Label.textContent = "Combined Peak Draw";
+
+				var scored = auditItems
+					.map(function (it) {
+						var dKwh = (it.watts * (it.duty / 100) * it.hours) / 1000;
+						var mKwh = dKwh * 30;
+						var mCost = mKwh * rate;
+						return {
+							name: it.name,
+							watts: it.watts,
+							dKwh: dKwh,
+							mKwh: mKwh,
+							mCost: mCost,
+						};
+					})
+					.sort(function (a, b) {
+						return b.mCost - a.mCost;
+					});
+
+				var totDailyKwh = scored.reduce(function (s, x) {
+					return s + x.dKwh;
+				}, 0);
+				var totMoKwh = totDailyKwh * 30;
+				var totYrKwh = totMoKwh * 12;
+				var totDailyCost = totDailyKwh * rate;
+				var totMoCost = totMoKwh * rate;
+				var totYrCost = totYrKwh * rate;
+				var totPeakW = scored.reduce(function (s, x) {
+					return s + x.watts;
+				}, 0);
+
+				outMonthly.textContent = fmtMoney(totMoCost);
+				outMonthlyKwh.textContent =
+					totMoKwh.toFixed(1) +
+					" kWh/month across " +
+					scored.length +
+					" appliance" +
+					(scored.length === 1 ? "" : "s");
+
+				if (scored.length > 0) {
+					var top = scored[0];
+					var topPct = totMoCost > 0 ? Math.round((top.mCost / totMoCost) * 100) : 0;
+					outHourly.textContent = topPct + "% Share";
+					outHourlyKwh.textContent = top.name + " (" + fmtMoney(top.mCost) + ")";
+				} else {
+					outHourly.textContent = "0%";
+					outHourlyKwh.textContent = "Add an appliance";
+				}
+
+				outDaily.textContent = fmtMoney(totDailyCost);
+				outDailyKwh.textContent = totDailyKwh.toFixed(2) + " kWh/day";
+				outYearly.textContent = fmtMoney(totYrCost);
+				outYearlyKwh.textContent =
+					Math.round(totYrKwh).toLocaleString("en-US") + " kWh/yr";
+				outLoad.textContent = Math.round(totPeakW).toLocaleString("en-US") + " W";
+				outAmps.textContent = "If all run simultaneously";
+
+				vizTitle.textContent = "Monthly Cost Share by Appliance (Ranked)";
+				vizSub.textContent = scored.length + " items · Sorted highest first";
+
+				var barColors = [
+					"var(--primary)",
+					"var(--warning)",
+					"var(--success)",
+					"var(--primaryInk)",
+					"var(--mutedTextColor)",
+				];
+				var topBars = scored.slice(0, 5).map(function (item, idx) {
+					var pct = totMoCost > 0 ? Math.round((item.mCost / totMoCost) * 100) : 0;
+					var shortLbl =
+						item.name.length > 18 ? item.name.slice(0, 17) + "..." : item.name;
+					return {
+						label: shortLbl,
+						value: item.mCost,
+						valueText: fmtMoney(item.mCost) + " (" + pct + "%)",
+						color: barColors[idx % barColors.length],
+						bold: idx === 0,
+					};
+				});
+				if (!topBars.length) {
+					topBars.push({
+						label: "No devices",
+						value: 0,
+						valueText: "$0.00",
+						color: "var(--borderStrong)",
+						bold: false,
+					});
+				}
+				renderHorizontalBars(topBars);
+
+				heroBox.classList.remove("is-warning", "is-success");
+				alertBox.classList.remove("is-warning", "is-success");
+				if (scored.length > 0 && totMoCost >= 80) {
+					alertBox.classList.add("is-warning");
+					alertBox.textContent =
+						scored[0].name +
+						" alone accounts for " +
+						Math.round((scored[0].mCost / totMoCost) * 100) +
+						"% of this combined bill (" +
+						fmtMoney(scored[0].mCost) +
+						"/mo). Targeting your #1 bar delivers the fastest bill reduction.";
+				} else {
+					alertBox.textContent =
+						"Click Print Bill Audit below to save this ranked breakdown or share it with your household.";
+				}
+
+				lastExport = {
+					summary:
+						"WattRun Calc - Multi-Appliance Electric Bill Audit ($" +
+						rate.toFixed(2) +
+						"/kWh)\n" +
+						"Combined Monthly Total: " +
+						fmtMoney(totMoCost) +
+						" (" +
+						totMoKwh.toFixed(1) +
+						" kWh/mo | " +
+						fmtMoney(totYrCost) +
+						"/yr)\nBreakdown:\n" +
+						scored
+							.map(function (s) {
+								return "- " + s.name + ": " + fmtMoney(s.mCost) + "/mo (" + s.mKwh.toFixed(1) + " kWh)";
+							})
+							.join("\n"),
+					params: {
+						state: stateEl ? stateEl.value : "",
+						rate: rate.toFixed(2),
+						mode: "multi",
+					},
+				};
+
+				updateAffiliate(totPeakW, totMoCost);
 			}
 		}
 
-		presetBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		function updateAffiliate(watts, monthlyCost) {
+			var aff = window.WattRunAffiliate;
+			if (!aff) return;
+			if (watts >= 1800) {
+				aff.render(
+					"app-affiliate-slot",
+					[
+						{
+							id: "wholeHomeMonitor",
+							reason:
+								"Your " +
+								Math.round(watts) +
+								"W load includes 240V or dedicated circuits. A panel CT energy monitor tracks exact circuit kWh safely.",
+						},
+						{
+							id: "killAWattMeter",
+							reason:
+								"For standard 120V plug-in appliances up to 15A, verify actual live watts and cumulative kWh at the wall outlet.",
+						},
+					],
+					"Matched Energy Monitors for Heavy Loads (1,800W+)"
+				);
+			} else {
+				aff.render(
+					"app-affiliate-slot",
+					[
+						{
+							id: "killAWattMeter",
+							reason:
+								"Measure real-world kWh for this " +
+								Math.round(watts) +
+								"W load instead of guessing from maximum nameplate ratings.",
+						},
+						{
+							id: "smartEnergyPlug",
+							reason:
+								"At " +
+								fmtMoney(monthlyCost) +
+								"/mo, smart plug schedules and live kWh logs cut accidental idle waste.",
+						},
+					],
+					"Matched Tools to Measure & Reduce Plug-In Energy Use"
+				);
+			}
+		}
+
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		modeTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				calcMode = tab.getAttribute("data-mode") === "multi" ? "multi" : "single";
+				syncTabUI();
+				calculate();
+			});
+		});
+
+		inputTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				inputSource = tab.getAttribute("data-source") === "label" ? "label" : "watts";
+				syncTabUI();
+				calculate();
+			});
+		});
+
+		presetBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				wattsEl.value = btn.dataset.watts || "1500";
-				hoursEl.value = btn.dataset.hours || "6";
+				wattsEl.value = btn.getAttribute("data-watts") || "1500";
+				hoursEl.value = btn.getAttribute("data-hours") || "6";
+				daysEl.value = btn.getAttribute("data-days") || "30";
+				dutyEl.value = btn.getAttribute("data-duty") || "100";
 				qtyEl.value = "1";
+				activePresetName = btn.getAttribute("data-name") || "Custom Appliance";
 				calculate();
 			});
 		});
 
-		[rateEl, wattsEl, qtyEl, hoursEl, daysEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				if (el === wattsEl || el === hoursEl) {
-					presetBtns.forEach((b) => b.classList.remove("is-active"));
-				}
+		labelBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				labelBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				labelKwhEl.value = btn.getAttribute("data-kwh") || "630";
 				calculate();
 			});
 		});
 
-		queueMicrotask(calculate);
-	}
+		multiQuickBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				auditItems.push({
+					id: nextId++,
+					name: btn.getAttribute("data-name") || "Appliance",
+					watts: parseFloat(btn.getAttribute("data-w") || "500"),
+					hours: parseFloat(btn.getAttribute("data-h") || "4"),
+					duty: parseFloat(btn.getAttribute("data-d") || "100"),
+				});
+				calculate();
+			});
+		});
 
-	document.addEventListener("astro:page-load", initApplianceCostCalc);
+		addBtn.addEventListener("click", function () {
+			var nm = (addNameEl.value || "").trim() || "Custom Device";
+			var w = Math.max(1, parseFloat(addWEl.value) || 100);
+			var h = Math.min(24, Math.max(0.1, parseFloat(addHEl.value) || 4));
+			auditItems.push({ id: nextId++, name: nm, watts: w, hours: h, duty: 100 });
+			addNameEl.value = "";
+			calculate();
+		});
+
+		[rateEl, wattsEl, qtyEl, hoursEl, dutyEl, daysEl, labelKwhEl, labelQtyEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
+					if (el === wattsEl || el === hoursEl || el === dutyEl) {
+						presetBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+						activePresetName = "Custom Appliance (" + wattsEl.value + "W)";
+					}
+					if (el === labelKwhEl) {
+						labelBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					calculate();
+				});
+			}
+		);
+
+		syncTabUI();
+		calculate();
+	})();
 </script>

@@ -1,37 +1,42 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How do I convert watts to amps on a standard 120V U.S. outlet?",
 		answer:
-			"Divide watts by volts (Amps = Watts / Volts). On a 120V household circuit, a 1,500W space heater draws 12.5 amps (1,500 / 120 = 12.5A). On a 240V dryer or EV charger circuit, divide by 240V instead.",
+			"Divide watts by volts (Amps = Watts / Volts). On a 120V household circuit, a 1,500W space heater draws 12.5 amps (1,500 / 120 = 12.5A). On a 240V dryer, water heater, or Level 2 EV charger circuit, divide by 240V instead.",
 	},
 	{
-		question: "How many watts can a standard 15-amp or 20-amp U.S. circuit safely handle?",
+		question: "How many watts can a 15-amp or 20-amp U.S. circuit safely handle continuously?",
 		answer:
-			"A 15A 120V circuit has a maximum rating of 1,800W, and a 20A 120V circuit maxes out at 2,400W. Under the National Electrical Code (NEC) 80% rule for continuous loads running 3+ hours, stay at or below 1,440W (12A) on a 15A breaker and 1,920W (16A) on a 20A breaker.",
+			"A 15A 120V circuit maxes out at 1,800W and a 20A 120V circuit maxes out at 2,400W. Under the National Electrical Code (NEC) 80% rule for continuous loads running 3 or more hours, keep continuous loads at or below 1,440W (12A) on a 15A breaker (14 AWG copper) and 1,920W (16A) on a 20A breaker (12 AWG copper).",
 	},
 	{
 		question: "How do I convert battery amp-hours (Ah) to watt-hours (Wh)?",
 		answer:
-			"Multiply Amp-hours by nominal battery voltage: Wh = Ah x Volts. A 12.8V 100Ah LiFePO4 battery stores 1,280 Wh (1.28 kWh), while a 12V 100Ah AGM battery stores 1,200 Wh rated (though only roughly 600 Wh is safely usable at 50% depth of discharge).",
+			"Multiply Amp-hours by nominal battery voltage: Wh = Ah x Volts. A 12.8V 100Ah LiFePO4 battery stores 1,280 Wh (1.28 kWh), while a 25.6V 100Ah battery stores 2,560 Wh. Always compare batteries of different voltages in Watt-Hours (Wh), not Amp-Hours (Ah).",
 	},
 	{
-		question: "What is the difference between kW and kWh?",
+		question: "What copper wire gauge (AWG) matches standard U.S. residential breakers?",
 		answer:
-			"Kilowatts (kW) measure instantaneous power draw at a single moment—like speed on a speedometer. Kilowatt-hours (kWh) measure total energy consumed over time—like miles on an odometer. Running a 1.5 kW heater for 2 hours consumes 3.0 kWh.",
+			"For standard residential branch circuits in typical indoor runs, 15A breakers use 14 AWG copper, 20A breakers use 12 AWG copper, 30A breakers use 10 AWG copper, 40A breakers use 8 AWG copper, and 50A breakers use 6 AWG copper. Long cable runs and low-voltage 12V DC battery cables require thicker wire to prevent voltage drop.",
 	},
 ];
 ---
 
-<ToolLayout slug="watts-amps-volts-kwh-calculator" faqs={faqs}>
+<ToolLayout
+	slug="watts-amps-volts-kwh-calculator"
+	intro="Two-way instant converter for Watts, Amps, Volts, battery Ah/Wh, and kWh energy costs, with live NEC 80% U.S. circuit breaker safety gauges and copper AWG wire size guidance."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="conv-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Choose Electrical Conversion</span>
-				<span class="wt-label-hint">DC, 120V &amp; 240V AC</span>
+				<span>1. Live Two-Way Electrical Converter</span>
+				<span class="wt-label-hint">Type in either box—never resets</span>
 			</div>
 
 			<div class="wt-field">
@@ -66,18 +71,10 @@ const faqs: FaqItem[] = [
 				</div>
 			</div>
 
-			<!-- PANEL 1: Watts <-> Amps -->
+			<!-- PANEL 1: True Two-Way Watts <-> Amps -->
 			<div id="conv-panel-wa" class="wt-conv-panel">
 				<div class="wt-field">
-					<label class="wt-label" for="wa-dir">Calculation Direction</label>
-					<select id="wa-dir" class="wt-select">
-						<option value="w2a" selected>Watts to Amps (Find Circuit Draw)</option>
-						<option value="a2w">Amps to Watts (Find Max Power)</option>
-					</select>
-				</div>
-
-				<div class="wt-field">
-					<span class="wt-label">Common Voltage Systems</span>
+					<span class="wt-label">Common U.S. Voltage Presets</span>
 					<div class="wt-presets" id="wa-volt-presets">
 						<button type="button" class="wt-preset-btn" data-v="12" data-pf="1">
 							12V DC
@@ -104,31 +101,48 @@ const faqs: FaqItem[] = [
 
 				<div class="wt-field-row">
 					<div class="wt-field">
-						<label class="wt-label" for="wa-input" id="wa-input-label">
-							Power (Watts)
-						</label>
+						<label class="wt-label" for="wa-watts">Power (Watts)</label>
 						<div class="wt-input-wrap">
 							<input
-								id="wa-input"
+								id="wa-watts"
 								type="number"
-								class="wt-input wt-input--suffix"
+								class="wt-input wt-input--suffix-sm"
 								value="1500"
 								min="0.1"
 								max="100000"
-								step="1"
+								step="10"
 								inputmode="decimal"
 							/>
-							<span class="wt-affix wt-affix--right" id="wa-input-unit">W</span>
+							<span class="wt-affix wt-affix--right">W</span>
 						</div>
 					</div>
 
 					<div class="wt-field">
-						<label class="wt-label" for="wa-volts">Voltage (V)</label>
+						<label class="wt-label" for="wa-amps">Current (Amps)</label>
+						<div class="wt-input-wrap">
+							<input
+								id="wa-amps"
+								type="number"
+								class="wt-input wt-input--suffix-sm"
+								value="12.5"
+								min="0.01"
+								max="1000"
+								step="0.5"
+								inputmode="decimal"
+							/>
+							<span class="wt-affix wt-affix--right">A</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="wt-field-row">
+					<div class="wt-field">
+						<label class="wt-label" for="wa-volts">System Voltage (V)</label>
 						<div class="wt-input-wrap">
 							<input
 								id="wa-volts"
 								type="number"
-								class="wt-input wt-input--suffix"
+								class="wt-input wt-input--suffix-sm"
 								value="120"
 								min="1"
 								max="600"
@@ -138,37 +152,46 @@ const faqs: FaqItem[] = [
 							<span class="wt-affix wt-affix--right">V</span>
 						</div>
 					</div>
+
+					<div class="wt-field">
+						<label class="wt-label" for="wa-pf">Power Factor (PF)</label>
+						<input
+							id="wa-pf"
+							type="number"
+							class="wt-input"
+							value="1.00"
+							min="0.50"
+							max="1.00"
+							step="0.05"
+							inputmode="decimal"
+						/>
+					</div>
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="wa-pf">Power Factor (PF)</label>
-					<input
-						id="wa-pf"
-						type="number"
-						class="wt-input"
-						value="1.00"
-						min="0.50"
-						max="1.00"
-						step="0.05"
-						inputmode="decimal"
-					/>
-					<p class="wt-help">
-						Use 1.00 for DC and resistive loads (heaters, toasters). Use 0.85 to
-						0.95 for AC motors and compressors.
-					</p>
+					<span class="wt-label">Quick Circuit Load Tests</span>
+					<div class="wt-presets" id="wa-load-presets">
+						<button type="button" class="wt-preset-btn" data-w="1500" data-v="120">
+							1,500W Heater (120V)
+						</button>
+						<button type="button" class="wt-preset-btn" data-w="1800" data-v="120">
+							1,800W Microwave (120V)
+						</button>
+						<button type="button" class="wt-preset-btn" data-w="5000" data-v="240">
+							5,000W Dryer (240V)
+						</button>
+						<button type="button" class="wt-preset-btn" data-w="9600" data-v="240">
+							40A EV Charger (240V)
+						</button>
+						<button type="button" class="wt-preset-btn" data-w="11520" data-v="240">
+							48A EV Charger (240V)
+						</button>
+					</div>
 				</div>
 			</div>
 
-			<!-- PANEL 2: Battery Ah <-> Wh -->
+			<!-- PANEL 2: True Two-Way Battery Ah <-> Wh -->
 			<div id="conv-panel-ahwh" class="wt-conv-panel" hidden>
-				<div class="wt-field">
-					<label class="wt-label" for="ah-dir">Battery Conversion Direction</label>
-					<select id="ah-dir" class="wt-select">
-						<option value="ah2wh" selected>Amp-Hours (Ah) to Watt-Hours (Wh)</option>
-						<option value="wh2ah">Watt-Hours (Wh) to Amp-Hours (Ah)</option>
-					</select>
-				</div>
-
 				<div class="wt-field">
 					<span class="wt-label">Nominal Battery Voltage Presets</span>
 					<div class="wt-presets" id="ah-volt-presets">
@@ -196,40 +219,58 @@ const faqs: FaqItem[] = [
 
 				<div class="wt-field-row">
 					<div class="wt-field">
-						<label class="wt-label" for="ah-input" id="ah-input-label">
-							Battery Capacity (Ah)
-						</label>
+						<label class="wt-label" for="ah-ah">Amp-Hours (Ah)</label>
 						<div class="wt-input-wrap">
 							<input
-								id="ah-input"
+								id="ah-ah"
 								type="number"
-								class="wt-input wt-input--suffix"
+								class="wt-input wt-input--suffix-sm"
 								value="100"
 								min="0.1"
-								max="50000"
-								step="1"
+								max="10000"
+								step="5"
 								inputmode="decimal"
 							/>
-							<span class="wt-affix wt-affix--right" id="ah-input-unit">Ah</span>
+							<span class="wt-affix wt-affix--right">Ah</span>
 						</div>
 					</div>
 
 					<div class="wt-field">
-						<label class="wt-label" for="ah-volts">Battery Voltage (V)</label>
+						<label class="wt-label" for="ah-wh">Watt-Hours (Wh)</label>
 						<div class="wt-input-wrap">
 							<input
-								id="ah-volts"
+								id="ah-wh"
 								type="number"
-								class="wt-input wt-input--suffix"
-								value="12.8"
+								class="wt-input wt-input--suffix-sm"
+								value="1280"
 								min="1"
-								max="400"
-								step="0.1"
+								max="200000"
+								step="10"
 								inputmode="decimal"
 							/>
-							<span class="wt-affix wt-affix--right">V</span>
+							<span class="wt-affix wt-affix--right">Wh</span>
 						</div>
 					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ah-volts">Nominal Battery Voltage (V)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="ah-volts"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="12.8"
+							min="1"
+							max="400"
+							step="0.1"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">V</span>
+					</div>
+					<p class="wt-help">
+						Edit either Ah or Wh directly—the opposite field updates automatically.
+					</p>
 				</div>
 			</div>
 
@@ -242,7 +283,7 @@ const faqs: FaqItem[] = [
 							<input
 								id="kwh-watts"
 								type="number"
-								class="wt-input wt-input--suffix"
+								class="wt-input wt-input--suffix-sm"
 								value="1200"
 								min="1"
 								max="50000"
@@ -259,7 +300,7 @@ const faqs: FaqItem[] = [
 							<input
 								id="kwh-hours"
 								type="number"
-								class="wt-input wt-input--suffix"
+								class="wt-input wt-input--suffix-sm"
 								value="5"
 								min="0.1"
 								max="8760"
@@ -279,7 +320,7 @@ const faqs: FaqItem[] = [
 							id="kwh-rate"
 							type="number"
 							class="wt-input wt-input--prefix wt-input--suffix"
-							value="0.17"
+							value="0.18"
 							min="0.01"
 							max="2.00"
 							step="0.01"
@@ -293,28 +334,47 @@ const faqs: FaqItem[] = [
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Conversion Result</span>
-				<span class="wt-label-hint" id="conv-badge">Watts to Amps</span>
+				<span>2. Result &amp; Circuit Safety Check</span>
+				<span class="wt-label-hint" id="conv-badge">120V AC Circuit</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label" id="conv-hero-label">Current Draw (Amps)</div>
-				<div class="wt-result-value" id="conv-hero-val">12.50 A</div>
+			<div class="wt-result-hero" id="conv-hero">
+				<div class="wt-result-label" id="conv-hero-label">Current &amp; Power Match</div>
+				<div class="wt-result-value" id="conv-hero-val">12.50 A · 1,500 W</div>
 				<div class="wt-result-sub" id="conv-hero-sub">
-					1,500 W at 120 V (PF 1.00)
+					1.50 kW at 120V (Power Factor 1.00)
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: Context-Aware Breaker Gauge / Battery Usable Bars / kWh Scaling -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title" id="conv-viz-title">
+						NEC 80% Continuous Breaker Safety Gauge
+					</span>
+					<span class="wt-viz-sub" id="conv-viz-sub">20A breaker recommended for 3+ hrs</span>
+				</div>
+				<svg
+					id="conv-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 118"
+					role="img"
+					aria-label="Live electrical safety gauge and energy comparison chart"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
-					<span class="wt-stat-label" id="conv-s1-label">Power in Kilowatts</span>
-					<span class="wt-stat-val" id="conv-s1-val">1.50 kW</span>
-					<span class="wt-stat-note" id="conv-s1-note">1,500 W</span>
+					<span class="wt-stat-label" id="conv-s1-label">Min. Continuous Breaker</span>
+					<span class="wt-stat-val" id="conv-s1-val">20 A</span>
+					<span class="wt-stat-note" id="conv-s1-note">NEC 80% rule (12.5A / 0.8)</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label" id="conv-s2-label">Min. Continuous Breaker</span>
-					<span class="wt-stat-val" id="conv-s2-val">20 A</span>
-					<span class="wt-stat-note" id="conv-s2-note">NEC 80% rule (12.5A &gt; 12A)</span>
+					<span class="wt-stat-label" id="conv-s2-label">Typical Copper Wire</span>
+					<span class="wt-stat-val" id="conv-s2-val">12 AWG Cu</span>
+					<span class="wt-stat-note" id="conv-s2-note">Standard residential run</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label" id="conv-s3-label">Energy per Hour</span>
@@ -322,16 +382,18 @@ const faqs: FaqItem[] = [
 					<span class="wt-stat-note" id="conv-s3-note">1,500 Wh/hr</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label" id="conv-s4-label">Cost per Hour ($0.17)</span>
-					<span class="wt-stat-val" id="conv-s4-val">$0.26</span>
-					<span class="wt-stat-note" id="conv-s4-note">At U.S. avg rate</span>
+					<span class="wt-stat-label" id="conv-s4-label">Est. Cost/Hr ($0.18)</span>
+					<span class="wt-stat-val" id="conv-s4-val">$0.27</span>
+					<span class="wt-stat-note" id="conv-s4-note">At U.S. avg kWh rate</span>
 				</div>
 			</div>
 
 			<div class="wt-note-banner" id="conv-note">
 				Under the NEC 80% continuous load rule, loads running 3+ hours should
-				not exceed 12A on a 15A breaker or 16A on a 20A breaker.
+				stay at or below 12A on a 15A breaker or 16A on a 20A breaker.
 			</div>
+
+			<ResultToolbar calcId="conv-calc" printLabel="Print Reference Sheet" />
 		</div>
 	</div>
 
@@ -345,8 +407,8 @@ const faqs: FaqItem[] = [
 	<div slot="formula">
 		<p>
 			Electrical conversions rely on Ohm's Power Law and time-integrated energy
-			formulas. Always use actual circuit voltage (12V, 12.8V, 120V, or 240V)
-			and include power factor for inductive AC motors:
+			equations. Use actual system voltage (12V, 12.8V, 120V, or 240V) and
+			apply power factor (typically 0.85 to 0.95) for inductive AC motors:
 		</p>
 		<div class="wt-formula-box">
 			Amps = Watts / (Volts x Power Factor)<br />
@@ -355,8 +417,8 @@ const faqs: FaqItem[] = [
 			Kilowatt-Hours (kWh) = (Watts x Hours) / 1,000
 		</div>
 		<p>
-			Want to calculate full monthly bills across U.S. state rates or estimate
-			battery backup hours? Head to our
+			Want full monthly bills using your state's utility rate or multi-device
+			battery runtime curves? Jump to our
 			<a href="/tools/appliance-electricity-cost-calculator/">appliance electricity cost calculator</a>
 			or <a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>.
 		</p>
@@ -364,18 +426,18 @@ const faqs: FaqItem[] = [
 
 	<div slot="reference">
 		<p>
-			Quick reference for standard U.S. residential circuit breakers (maximum
-			capacity vs NEC 80% safe continuous load rating):
+			Quick U.S. residential circuit breaker reference (maximum rating vs NEC
+			80% safe continuous load limit and typical copper wire gauge):
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
-						<th>U.S. Circuit Breaker</th>
+						<th>U.S. Breaker</th>
 						<th>Voltage</th>
 						<th>Max Peak Watts</th>
-						<th>NEC 80% Safe Continuous Limit</th>
-						<th>Typical Use</th>
+						<th>NEC 80% Safe Continuous</th>
+						<th>Typical Copper Wire</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -384,35 +446,42 @@ const faqs: FaqItem[] = [
 						<td>120 V</td>
 						<td>1,800 W</td>
 						<td>1,440 W (12 A)</td>
-						<td>Bedroom outlets, lights, TVs</td>
+						<td>14 AWG Cu</td>
 					</tr>
 					<tr>
 						<td>20 Amp</td>
 						<td>120 V</td>
 						<td>2,400 W</td>
 						<td>1,920 W (16 A)</td>
-						<td>Kitchen countertops, microwave, bath</td>
+						<td>12 AWG Cu</td>
 					</tr>
 					<tr>
 						<td>30 Amp</td>
 						<td>240 V</td>
 						<td>7,200 W</td>
 						<td>5,760 W (24 A)</td>
-						<td>Electric dryer, water heater, generator inlet</td>
+						<td>10 AWG Cu</td>
+					</tr>
+					<tr>
+						<td>40 Amp</td>
+						<td>240 V</td>
+						<td>9,600 W</td>
+						<td>7,680 W (32 A)</td>
+						<td>8 AWG Cu</td>
 					</tr>
 					<tr>
 						<td>50 Amp</td>
 						<td>240 V</td>
 						<td>12,000 W</td>
 						<td>9,600 W (40 A)</td>
-						<td>Electric range, Level 2 EV charger (40A)</td>
+						<td>6 AWG Cu</td>
 					</tr>
 					<tr>
 						<td>60 Amp</td>
 						<td>240 V</td>
 						<td>14,400 W</td>
 						<td>11,520 W (48 A)</td>
-						<td>Hardwired 48A Level 2 EV charger</td>
+						<td>6 AWG THHN / 4 AWG NM-B</td>
 					</tr>
 				</tbody>
 			</table>
@@ -424,137 +493,440 @@ const faqs: FaqItem[] = [
 	.wt-conv-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 1.1rem;
+		gap: 0.9rem;
 	}
 </style>
 
-<script>
-	function initElectricalConverter() {
-		const root = document.getElementById("conv-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("conv-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const tabs = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#conv-tabs .wt-tab-btn"),
+		var tabs = Array.from(
+			document.querySelectorAll("#conv-tabs .wt-tab-btn")
 		);
-		const panelWa = document.getElementById("conv-panel-wa")!;
-		const panelAh = document.getElementById("conv-panel-ahwh")!;
-		const panelKwh = document.getElementById("conv-panel-kwh")!;
+		var panelWa = document.getElementById("conv-panel-wa");
+		var panelAh = document.getElementById("conv-panel-ahwh");
+		var panelKwh = document.getElementById("conv-panel-kwh");
 
-		// WA elements
-		const waDirEl = document.getElementById("wa-dir") as HTMLSelectElement;
-		const waInputLabel = document.getElementById("wa-input-label")!;
-		const waInputUnit = document.getElementById("wa-input-unit")!;
-		const waInputEl = document.getElementById("wa-input") as HTMLInputElement;
-		const waVoltsEl = document.getElementById("wa-volts") as HTMLInputElement;
-		const waPfEl = document.getElementById("wa-pf") as HTMLInputElement;
-		const waVoltBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#wa-volt-presets .wt-preset-btn",
-			),
+		// Tab 1: Watts <-> Amps
+		var waWattsEl = document.getElementById("wa-watts");
+		var waAmpsEl = document.getElementById("wa-amps");
+		var waVoltsEl = document.getElementById("wa-volts");
+		var waPfEl = document.getElementById("wa-pf");
+		var waVoltBtns = Array.from(
+			document.querySelectorAll("#wa-volt-presets .wt-preset-btn")
 		);
-
-		// Ah/Wh elements
-		const ahDirEl = document.getElementById("ah-dir") as HTMLSelectElement;
-		const ahInputLabel = document.getElementById("ah-input-label")!;
-		const ahInputUnit = document.getElementById("ah-input-unit")!;
-		const ahInputEl = document.getElementById("ah-input") as HTMLInputElement;
-		const ahVoltsEl = document.getElementById("ah-volts") as HTMLInputElement;
-		const ahVoltBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#ah-volt-presets .wt-preset-btn",
-			),
+		var waLoadBtns = Array.from(
+			document.querySelectorAll("#wa-load-presets .wt-preset-btn")
 		);
 
-		// kWh elements
-		const kwhWattsEl = document.getElementById("kwh-watts") as HTMLInputElement;
-		const kwhHoursEl = document.getElementById("kwh-hours") as HTMLInputElement;
-		const kwhRateEl = document.getElementById("kwh-rate") as HTMLInputElement;
+		// Tab 2: Battery Ah <-> Wh
+		var ahAhEl = document.getElementById("ah-ah");
+		var ahWhEl = document.getElementById("ah-wh");
+		var ahVoltsEl = document.getElementById("ah-volts");
+		var ahVoltBtns = Array.from(
+			document.querySelectorAll("#ah-volt-presets .wt-preset-btn")
+		);
 
-		// Output elements
-		const badge = document.getElementById("conv-badge")!;
-		const heroLabel = document.getElementById("conv-hero-label")!;
-		const heroVal = document.getElementById("conv-hero-val")!;
-		const heroSub = document.getElementById("conv-hero-sub")!;
-		const s1Label = document.getElementById("conv-s1-label")!;
-		const s1Val = document.getElementById("conv-s1-val")!;
-		const s1Note = document.getElementById("conv-s1-note")!;
-		const s2Label = document.getElementById("conv-s2-label")!;
-		const s2Val = document.getElementById("conv-s2-val")!;
-		const s2Note = document.getElementById("conv-s2-note")!;
-		const s3Label = document.getElementById("conv-s3-label")!;
-		const s3Val = document.getElementById("conv-s3-val")!;
-		const s3Note = document.getElementById("conv-s3-note")!;
-		const s4Label = document.getElementById("conv-s4-label")!;
-		const s4Val = document.getElementById("conv-s4-val")!;
-		const s4Note = document.getElementById("conv-s4-note")!;
-		const noteBox = document.getElementById("conv-note")!;
+		// Tab 3: Watts -> kWh
+		var kwhWattsEl = document.getElementById("kwh-watts");
+		var kwhHoursEl = document.getElementById("kwh-hours");
+		var kwhRateEl = document.getElementById("kwh-rate");
 
-		let activeTab: "wa" | "ahwh" | "kwh" = "wa";
+		// Outputs
+		var badge = document.getElementById("conv-badge");
+		var heroBox = document.getElementById("conv-hero");
+		var heroLabel = document.getElementById("conv-hero-label");
+		var heroVal = document.getElementById("conv-hero-val");
+		var heroSub = document.getElementById("conv-hero-sub");
+		var vizTitle = document.getElementById("conv-viz-title");
+		var vizSub = document.getElementById("conv-viz-sub");
+		var chartEl = document.getElementById("conv-chart");
 
-		function pickBreaker(amps: number): string {
-			const needed = amps / 0.8;
-			const sizes = [15, 20, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200];
-			const found = sizes.find((s) => s >= needed);
-			return found ? `${found} A` : `${Math.ceil(needed)} A+`;
+		var s1Label = document.getElementById("conv-s1-label");
+		var s1Val = document.getElementById("conv-s1-val");
+		var s1Note = document.getElementById("conv-s1-note");
+		var s2Label = document.getElementById("conv-s2-label");
+		var s2Val = document.getElementById("conv-s2-val");
+		var s2Note = document.getElementById("conv-s2-note");
+		var s3Label = document.getElementById("conv-s3-label");
+		var s3Val = document.getElementById("conv-s3-val");
+		var s3Note = document.getElementById("conv-s3-note");
+		var s4Label = document.getElementById("conv-s4-label");
+		var s4Val = document.getElementById("conv-s4-val");
+		var s4Note = document.getElementById("conv-s4-note");
+		var noteBox = document.getElementById("conv-note");
+
+		var activeTab = "wa";
+		var waDriver = "watts"; // tracks last edited field so voltage change never surprises user
+		var ahDriver = "ah";
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL params if shared
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("tab") === "ahwh" || qs.get("tab") === "kwh") {
+			activeTab = qs.get("tab");
+		}
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) {
+			waWattsEl.value = qs.get("w");
+			kwhWattsEl.value = qs.get("w");
+		}
+		if (qs.get("v") && Number.isFinite(parseFloat(qs.get("v")))) {
+			waVoltsEl.value = qs.get("v");
+		}
+		if (qs.get("ah") && Number.isFinite(parseFloat(qs.get("ah")))) {
+			ahAhEl.value = qs.get("ah");
+		}
+		if (qs.get("bv") && Number.isFinite(parseFloat(qs.get("bv")))) {
+			ahVoltsEl.value = qs.get("bv");
+		}
+		if (qs.get("h") && Number.isFinite(parseFloat(qs.get("h")))) {
+			kwhHoursEl.value = qs.get("h");
+		}
+
+		function pickBreakerNum(amps) {
+			var needed = amps / 0.8;
+			var sizes = [15, 20, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200];
+			var found = sizes.find(function (s) {
+				return s >= needed;
+			});
+			return found || Math.ceil(needed / 10) * 10;
+		}
+
+		function pickWireAwg(breakerAmps, isDc) {
+			if (isDc) {
+				if (breakerAmps <= 20) return "12 to 10 AWG";
+				if (breakerAmps <= 40) return "8 to 6 AWG";
+				if (breakerAmps <= 80) return "4 to 2 AWG";
+				return "1/0 to 2/0 AWG";
+			}
+			if (breakerAmps <= 15) return "14 AWG Cu";
+			if (breakerAmps <= 20) return "12 AWG Cu";
+			if (breakerAmps <= 30) return "10 AWG Cu";
+			if (breakerAmps <= 40) return "8 AWG Cu";
+			if (breakerAmps <= 50) return "6 AWG Cu";
+			if (breakerAmps <= 60) return "6 AWG THHN";
+			return "Consult NEC 310.16";
+		}
+
+		function renderBreakerGauge(amps, volts, contBreaker) {
+			var W = 440;
+			var H = 118;
+			chartEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+			var isDc = volts <= 55;
+			// Pick visual circuit reference ceiling:
+			// For 120V loads <= 16A, show standard 15A bedroom circuit so 1,500W (12.5A) visually shows the 12A 80% caution zone!
+			var refBreaker = contBreaker;
+			if (!isDc && volts <= 130 && amps <= 16) {
+				refBreaker = 15;
+			} else if (!isDc && volts <= 130 && amps <= 22) {
+				refBreaker = 20;
+			}
+
+			var padL = 14;
+			var padR = 14;
+			var trackW = W - padL - padR;
+			var scaleMax = refBreaker * 1.15;
+			var xOf = function (a) {
+				return padL + Math.max(0, Math.min(1, a / scaleMax)) * trackW;
+			};
+
+			var safe80 = refBreaker * 0.8;
+			var x80 = xOf(safe80);
+			var x100 = xOf(refBreaker);
+			var xAmp = xOf(amps);
+
+			var svg = [];
+
+			// Colored zone bands along track (y = 34..54)
+			var y = 34;
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y +
+					'" width="' +
+					(x80 - padL).toFixed(1) +
+					'" height="20" rx="3" fill="var(--successSoft)" stroke="var(--success)" stroke-width="1" />'
+			);
+			svg.push(
+				'<rect x="' +
+					x80.toFixed(1) +
+					'" y="' +
+					y +
+					'" width="' +
+					(x100 - x80).toFixed(1) +
+					'" height="20" fill="var(--warningSoft)" stroke="var(--warning)" stroke-width="1" />'
+			);
+			svg.push(
+				'<rect x="' +
+					x100.toFixed(1) +
+					'" y="' +
+					y +
+					'" width="' +
+					(padL + trackW - x100).toFixed(1) +
+					'" height="20" rx="3" fill="var(--warning)" opacity="0.28" stroke="var(--warning)" stroke-width="1" />'
+			);
+
+			// Current needle marker
+			var needleColor =
+				amps > refBreaker
+					? "var(--warning)"
+					: amps > safe80
+						? "var(--warning)"
+						: "var(--primary)";
+			svg.push(
+				'<line x1="' +
+					xAmp.toFixed(1) +
+					'" y1="22" x2="' +
+					xAmp.toFixed(1) +
+					'" y2="62" stroke="' +
+					needleColor +
+					'" stroke-width="3" />'
+			);
+			svg.push(
+				'<circle cx="' +
+					xAmp.toFixed(1) +
+					'" cy="22" r="4.5" fill="' +
+					needleColor +
+					'" />'
+			);
+
+			var lblAnchor = xAmp > W - 90 ? "end" : xAmp < 90 ? "start" : "middle";
+			svg.push(
+				'<text x="' +
+					xAmp.toFixed(1) +
+					'" y="13" text-anchor="' +
+					lblAnchor +
+					'" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+					amps.toFixed(1) +
+					" A draw</text>"
+			);
+
+			// Zone labels below track
+			svg.push(
+				'<text x="' +
+					((padL + x80) / 2).toFixed(1) +
+					'" y="76" text-anchor="middle" font-size="10" font-weight="600" fill="var(--success)">Safe Continuous (0 to ' +
+					safe80.toFixed(0) +
+					"A)</text>"
+			);
+			svg.push(
+				'<text x="' +
+					x80.toFixed(1) +
+					'" y="98" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">80% (' +
+					safe80.toFixed(0) +
+					"A)</text>"
+			);
+			svg.push(
+				'<text x="' +
+					x100.toFixed(1) +
+					'" y="98" text-anchor="middle" font-size="10" font-weight="600" fill="var(--warning)">' +
+					refBreaker +
+					"A Max</text>"
+			);
+			svg.push(
+				'<text x="' +
+					padL +
+					'" y="98" text-anchor="start" font-size="10" fill="var(--mutedTextColor)">0A</text>'
+			);
+
+			chartEl.innerHTML = svg.join("");
+		}
+
+		function renderBars(bars) {
+			var W = 440;
+			var H = Math.max(100, 12 + bars.length * 28);
+			chartEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+			var labelW = 148;
+			var valW = 86;
+			var trackW = W - labelW - valW - 8;
+			var maxVal = Math.max.apply(
+				null,
+				bars.map(function (b) {
+					return b.val;
+				}).concat([1])
+			);
+
+			var svg = [];
+			bars.forEach(function (b, idx) {
+				var y = 8 + idx * 28;
+				var bw = Math.max(3, (b.val / maxVal) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 13) +
+						'" font-size="11" font-weight="' +
+						(b.bold ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						b.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						trackW +
+						'" height="15" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="15" rx="3" fill="' +
+						b.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 13) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						b.text +
+						"</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
+
+		function syncTabUI() {
+			tabs.forEach(function (t) {
+				var active = t.getAttribute("data-tab") === activeTab;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+			panelWa.hidden = activeTab !== "wa";
+			panelAh.hidden = activeTab !== "ahwh";
+			panelKwh.hidden = activeTab !== "kwh";
 		}
 
 		function calculate() {
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			var aff = window.WattRunAffiliate;
 
 			if (activeTab === "wa") {
-				const dir = waDirEl.value;
-				const val = Math.max(0.01, parseFloat(waInputEl.value) || 0);
-				const volts = Math.max(1, parseFloat(waVoltsEl.value) || 120);
-				const pf = Math.min(1, Math.max(0.3, parseFloat(waPfEl.value) || 1));
+				var volts = Math.max(1, parseFloat(waVoltsEl.value) || 120);
+				var pf = Math.min(1, Math.max(0.3, parseFloat(waPfEl.value) || 1));
+				var watts = Math.max(0.1, parseFloat(waWattsEl.value) || 0);
+				var amps = Math.max(0.01, parseFloat(waAmpsEl.value) || 0);
 
-				let watts = 0;
-				let amps = 0;
-				if (dir === "w2a") {
-					watts = val;
+				if (waDriver === "watts") {
 					amps = watts / (volts * pf);
-					badge.textContent = "Watts to Amps";
-					heroLabel.textContent = "Current Draw (Amps)";
-					heroVal.textContent = `${amps.toFixed(2)} A`;
-					heroSub.textContent = `${watts.toLocaleString("en-US")} W at ${volts} V (PF ${pf.toFixed(2)})`;
+					if (document.activeElement !== waAmpsEl) {
+						waAmpsEl.value = amps < 10 ? amps.toFixed(2) : amps.toFixed(1);
+					}
 				} else {
-					amps = val;
 					watts = amps * volts * pf;
-					badge.textContent = "Amps to Watts";
-					heroLabel.textContent = "Power Output / Load (Watts)";
-					heroVal.textContent = `${Math.round(watts).toLocaleString("en-US")} W`;
-					heroSub.textContent = `${amps.toFixed(2)} A at ${volts} V (PF ${pf.toFixed(2)})`;
+					if (document.activeElement !== waWattsEl) {
+						waWattsEl.value = String(Math.round(watts));
+					}
 				}
 
-				const kw = watts / 1000;
-				const breaker = pickBreaker(amps);
-				const hrCost = kw * 0.17;
+				var isDc = volts <= 55;
+				var kw = watts / 1000;
+				var contBreaker = pickBreakerNum(amps);
+				var wireAwg = pickWireAwg(contBreaker, isDc);
+				var hrCost = kw * 0.18;
 
-				s1Label.textContent = "Power in Kilowatts";
-				s1Val.textContent = `${kw.toFixed(2)} kW`;
-				s1Note.textContent = `${Math.round(watts).toLocaleString("en-US")} W`;
+				badge.textContent = isDc ? volts + "V DC System" : volts + "V AC Circuit";
+				heroLabel.textContent = "Instant Power & Current Match";
+				heroVal.textContent =
+					amps.toFixed(2) + " A · " + Math.round(watts).toLocaleString("en-US") + " W";
+				heroSub.textContent =
+					kw.toFixed(2) + " kW at " + volts + "V (PF " + pf.toFixed(2) + ")";
 
-				s2Label.textContent = "Min. Continuous Breaker";
-				s2Val.textContent = breaker;
-				s2Note.textContent = `NEC 80% rule (${amps.toFixed(1)}A / 0.8)`;
+				vizTitle.textContent = isDc
+					? "DC Fuse & Continuous Load Check"
+					: "NEC 80% Continuous Circuit Breaker Gauge";
+				vizSub.textContent =
+					"Min. continuous rating: " + contBreaker + "A (" + wireAwg + ")";
+				renderBreakerGauge(amps, volts, contBreaker);
+
+				s1Label.textContent = isDc ? "Min. Fuse / Breaker" : "Min. Continuous Breaker";
+				s1Val.textContent = contBreaker + " A";
+				s1Note.textContent = "NEC 80% rule (" + amps.toFixed(1) + "A / 0.8)";
+
+				s2Label.textContent = "Typical Copper Wire";
+				s2Val.textContent = wireAwg;
+				s2Note.textContent = isDc ? "Check length voltage drop" : "Standard indoor branch run";
 
 				s3Label.textContent = "Energy per Hour";
-				s3Val.textContent = `${kw.toFixed(2)} kWh`;
-				s3Note.textContent = `${Math.round(watts).toLocaleString("en-US")} Wh/hr`;
+				s3Val.textContent = kw.toFixed(2) + " kWh";
+				s3Note.textContent = Math.round(watts).toLocaleString("en-US") + " Wh/hr";
 
-				s4Label.textContent = "Est. Cost/Hr ($0.17)";
-				s4Val.textContent = `$${hrCost.toFixed(3)}`;
+				s4Label.textContent = "Est. Cost/Hr ($0.18)";
+				s4Val.textContent = "$" + hrCost.toFixed(3);
 				s4Note.textContent = "At U.S. avg kWh rate";
 
+				heroBox.classList.remove("is-warning", "is-success");
 				noteBox.classList.remove("is-warning", "is-success");
-				if (volts <= 125 && amps > 15) {
+				if (!isDc && volts <= 130 && amps > 15) {
+					heroBox.classList.add("is-warning");
 					noteBox.classList.add("is-warning");
-					noteBox.textContent = `Over 15A load (${amps.toFixed(1)}A at ${volts}V): Exceeds a standard 15A household circuit. Verify you are on a 20A circuit or 240V line.`;
-				} else {
 					noteBox.textContent =
-						"Under the NEC 80% continuous load rule, loads running 3+ hours should stay at or below 12A on a 15A breaker and 16A on a 20A breaker.";
+						"Exceeds 15A standard outlet (" +
+						amps.toFixed(1) +
+						"A at " +
+						volts +
+						"V): Requires a dedicated 20A circuit (12 AWG Cu) or a 240V split-phase line.";
+				} else if (!isDc && volts <= 130 && amps > 12) {
+					noteBox.classList.add("is-warning");
+					noteBox.textContent =
+						"NEC 80% continuous caution (" +
+						amps.toFixed(1) +
+						"A): Safe for short bursts on a 15A circuit, but continuous loads running 3+ hours require a 20A breaker (12 AWG Cu) to prevent overheating.";
+				} else if (isDc) {
+					noteBox.textContent =
+						"Low-voltage DC note (" +
+						volts +
+						"V at " +
+						amps.toFixed(1) +
+						"A): Always size DC battery cables for round-trip wire length to hold voltage drop under 3%, and fuse close to the positive battery post.";
+				} else {
+					noteBox.classList.add("is-success");
+					noteBox.textContent =
+						"Well within safe continuous limits for a " +
+						contBreaker +
+						"A circuit (" +
+						wireAwg +
+						"). Verify local electrical code requirements before modifying panel wiring.";
 				}
+
+				lastExport = {
+					summary:
+						"WattRun Calc - Watts / Amps / Circuit Reference\n" +
+						"Load: " +
+						Math.round(watts) +
+						"W | Current: " +
+						amps.toFixed(2) +
+						"A | System: " +
+						volts +
+						"V (PF " +
+						pf.toFixed(2) +
+						")\n" +
+						"Min. Continuous Breaker: " +
+						contBreaker +
+						"A | Typical Copper Wire: " +
+						wireAwg +
+						"\nHourly Energy: " +
+						kw.toFixed(2) +
+						" kWh ($" +
+						hrCost.toFixed(3) +
+						"/hr at $0.18/kWh)",
+					params: {
+						tab: "wa",
+						w: Math.round(watts),
+						v: volts,
+					},
+				};
 
 				if (aff) {
 					aff.render(
@@ -562,63 +934,126 @@ const faqs: FaqItem[] = [
 						[
 							{
 								id: "clampMeter",
-								reason: `Measure live AC or DC amps non-invasively on ${volts}V wiring to verify real current draw and motor inrush spikes.`,
+								reason:
+									"Measure live AC or DC amps non-invasively on " +
+									volts +
+									"V wiring to verify real draw and motor startup inrush.",
 							},
 							{
 								id: "killAWattMeter",
 								reason:
-									"For standard 120V plug-in devices up to 15A, read live watts, amps, volts, and power factor directly on one screen.",
+									"For standard 120V plug-in devices up to 15A, read live watts, amps, volts, and power factor on one display.",
 							},
 						],
-						"Matched Electrical Meters for Amps, Volts & Watts Testing",
+						"Matched Electrical Meters for Amps, Volts & Watts Testing"
 					);
 				}
 			} else if (activeTab === "ahwh") {
-				const dir = ahDirEl.value;
-				const val = Math.max(0.01, parseFloat(ahInputEl.value) || 0);
-				const volts = Math.max(1, parseFloat(ahVoltsEl.value) || 12.8);
+				var bVolts = Math.max(1, parseFloat(ahVoltsEl.value) || 12.8);
+				var ah = Math.max(0.1, parseFloat(ahAhEl.value) || 0);
+				var wh = Math.max(1, parseFloat(ahWhEl.value) || 0);
 
-				let ah = 0;
-				let wh = 0;
-				if (dir === "ah2wh") {
-					ah = val;
-					wh = ah * volts;
-					badge.textContent = "Ah to Wh";
-					heroLabel.textContent = "Battery Energy Capacity (Wh)";
-					heroVal.textContent = `${Math.round(wh).toLocaleString("en-US")} Wh`;
-					heroSub.textContent = `${ah} Ah at ${volts} V nominal`;
+				if (ahDriver === "ah") {
+					wh = ah * bVolts;
+					if (document.activeElement !== ahWhEl) {
+						ahWhEl.value = String(Math.round(wh));
+					}
 				} else {
-					wh = val;
-					ah = wh / volts;
-					badge.textContent = "Wh to Ah";
-					heroLabel.textContent = "Battery Capacity (Amp-Hours)";
-					heroVal.textContent = `${ah.toFixed(1)} Ah`;
-					heroSub.textContent = `${Math.round(wh).toLocaleString("en-US")} Wh at ${volts} V nominal`;
+					ah = wh / bVolts;
+					if (document.activeElement !== ahAhEl) {
+						ahAhEl.value = ah < 10 ? ah.toFixed(2) : ah.toFixed(1);
+					}
 				}
 
-				const kwh = wh / 1000;
-				const usableAcWh = wh * 0.85;
-				const run100w = usableAcWh / 115; // 100W + 15W AC inverter idle
+				var kwhCap = wh / 1000;
+				var lfpDc = wh * 0.95;
+				var acUsable = wh * 0.85;
+				var agmUsable = wh * 0.5;
+				var run100w = acUsable / 115;
+
+				badge.textContent = bVolts + "V Battery Pack";
+				heroBox.classList.remove("is-warning", "is-success");
+				heroLabel.textContent = "Rated Battery Energy Capacity";
+				heroVal.textContent =
+					Math.round(wh).toLocaleString("en-US") + " Wh · " + ah.toFixed(1) + " Ah";
+				heroSub.textContent = kwhCap.toFixed(2) + " kWh nominal at " + bVolts + "V";
+
+				vizTitle.textContent = "Usable Energy by Chemistry & Output Mode";
+				vizSub.textContent = "Real usable Wh vs nameplate rating";
+				renderBars([
+					{
+						label: "Rated Nameplate",
+						val: wh,
+						text: Math.round(wh).toLocaleString("en-US") + " Wh",
+						color: "var(--borderStrong)",
+						bold: false,
+					},
+					{
+						label: "LiFePO4 DC (95%)",
+						val: lfpDc,
+						text: Math.round(lfpDc).toLocaleString("en-US") + " Wh",
+						color: "var(--success)",
+						bold: true,
+					},
+					{
+						label: "120V AC Output (85%)",
+						val: acUsable,
+						text: Math.round(acUsable).toLocaleString("en-US") + " Wh",
+						color: "var(--primary)",
+						bold: false,
+					},
+					{
+						label: "AGM Lead-Acid (50%)",
+						val: agmUsable,
+						text: Math.round(agmUsable).toLocaleString("en-US") + " Wh",
+						color: "var(--warning)",
+						bold: false,
+					},
+				]);
 
 				s1Label.textContent = "Capacity in kWh";
-				s1Val.textContent = `${kwh.toFixed(2)} kWh`;
-				s1Note.textContent = `${Math.round(wh).toLocaleString("en-US")} Wh rated`;
+				s1Val.textContent = kwhCap.toFixed(2) + " kWh";
+				s1Note.textContent = Math.round(wh).toLocaleString("en-US") + " Wh rated";
 
 				s2Label.textContent = "Usable AC Output (85%)";
-				s2Val.textContent = `${Math.round(usableAcWh).toLocaleString("en-US")} Wh`;
-				s2Note.textContent = "After inverter efficiency";
+				s2Val.textContent = Math.round(acUsable).toLocaleString("en-US") + " Wh";
+				s2Note.textContent = "After inverter loss";
 
 				s3Label.textContent = "Est. 100W AC Runtime";
-				s3Val.textContent = `${run100w.toFixed(1)} hrs`;
+				s3Val.textContent = run100w.toFixed(1) + " hrs";
 				s3Note.textContent = "Incl. 15W inverter idle";
 
 				s4Label.textContent = "50% DoD (Lead-Acid)";
-				s4Val.textContent = `${Math.round(wh * 0.5).toLocaleString("en-US")} Wh`;
+				s4Val.textContent = Math.round(agmUsable).toLocaleString("en-US") + " Wh";
 				s4Note.textContent = "If AGM instead of LiFePO4";
 
 				noteBox.classList.remove("is-warning", "is-success");
 				noteBox.textContent =
-					"Comparing batteries of different voltages? Always compare Watt-Hours (Wh), not Amp-Hours (Ah)—a 24V 100Ah battery holds twice the energy of a 12V 100Ah battery.";
+					"Comparing batteries of different voltages? Always compare Watt-Hours (Wh), not Amp-Hours (Ah)—a 25.6V 100Ah battery holds twice the energy of a 12.8V 100Ah battery.";
+
+				lastExport = {
+					summary:
+						"WattRun Calc - Battery Ah to Wh Conversion\n" +
+						"Battery: " +
+						ah.toFixed(1) +
+						" Ah at " +
+						bVolts +
+						"V = " +
+						Math.round(wh).toLocaleString("en-US") +
+						" Wh (" +
+						kwhCap.toFixed(2) +
+						" kWh)\n" +
+						"Usable AC Output (85%): " +
+						Math.round(acUsable).toLocaleString("en-US") +
+						" Wh | Est. 100W AC Runtime: " +
+						run100w.toFixed(1) +
+						" hrs",
+					params: {
+						tab: "ahwh",
+						ah: ah.toFixed(1),
+						bv: bVolts,
+					},
+				};
 
 				if (aff) {
 					aff.render(
@@ -626,51 +1061,115 @@ const faqs: FaqItem[] = [
 						[
 							{
 								id: "powerStation1000",
-								reason: `Compare DIY ${Math.round(wh).toLocaleString("en-US")}Wh battery banks against an all-in-one 1,024Wh LiFePO4 station with built-in inverter and solar MPPT.`,
+								reason:
+									"Compare DIY " +
+									Math.round(wh).toLocaleString("en-US") +
+									"Wh battery banks against an all-in-one 1,024Wh LiFePO4 station with built-in inverter and solar MPPT.",
 							},
 							{
 								id: "clampMeter",
 								reason:
-									"A True RMS DC clamp meter lets you check exact 12V/24V/48V battery charge and discharge amps safely.",
+									"Verify exact 12V/24V/48V battery charge and discharge amps safely with a True RMS DC clamp meter.",
 							},
 						],
-						"Matched LiFePO4 Power Stations & DC Clamp Meters",
+						"Matched LiFePO4 Power Stations & DC Clamp Meters"
 					);
 				}
 			} else {
-				const watts = Math.max(1, parseFloat(kwhWattsEl.value) || 0);
-				const hours = Math.max(0.01, parseFloat(kwhHoursEl.value) || 0);
-				const rate = Math.max(0.01, parseFloat(kwhRateEl.value) || 0.17);
+				var kWatts = Math.max(1, parseFloat(kwhWattsEl.value) || 0);
+				var kHours = Math.max(0.1, parseFloat(kwhHoursEl.value) || 0);
+				var kRate = Math.max(0.01, parseFloat(kwhRateEl.value) || 0.18);
 
-				const wh = watts * hours;
-				const kwh = wh / 1000;
-				const cost = kwh * rate;
-				const cost30 = cost * 30;
+				var runWh = kWatts * kHours;
+				var runKwh = runWh / 1000;
+				var runCost = runKwh * kRate;
+				var weekCost = runCost * 7;
+				var monthCost = runCost * 30;
+				var stationNeed = Math.ceil(runWh / 0.85);
 
-				badge.textContent = "Watts to kWh";
-				heroLabel.textContent = "Total Energy Used (kWh)";
-				heroVal.textContent = `${kwh.toFixed(2)} kWh`;
-				heroSub.textContent = `${Math.round(watts).toLocaleString("en-US")} W running for ${hours} hours`;
+				badge.textContent = "Watts to kWh & Cost";
+				heroBox.classList.remove("is-warning", "is-success");
+				heroLabel.textContent = "Total Energy Used";
+				heroVal.textContent = runKwh.toFixed(2) + " kWh · $" + runCost.toFixed(2);
+				heroSub.textContent =
+					Math.round(kWatts).toLocaleString("en-US") +
+					"W running for " +
+					kHours +
+					" hours at $" +
+					kRate.toFixed(2) +
+					"/kWh";
 
-				s1Label.textContent = "Estimated Electricity Cost";
-				s1Val.textContent = `$${cost.toFixed(2)}`;
-				s1Note.textContent = `At $${rate.toFixed(2)}/kWh`;
+				vizTitle.textContent = "Projected Electricity Cost if Repeated Daily";
+				vizSub.textContent = "Single session vs weekly vs monthly";
+				renderBars([
+					{
+						label: "Single Session",
+						val: runCost,
+						text: "$" + runCost.toFixed(2),
+						color: "var(--success)",
+						bold: false,
+					},
+					{
+						label: "7 Days (Weekly)",
+						val: weekCost,
+						text: "$" + weekCost.toFixed(2),
+						color: "var(--primaryInk)",
+						bold: false,
+					},
+					{
+						label: "30 Days (Monthly)",
+						val: monthCost,
+						text: "$" + monthCost.toFixed(2),
+						color: "var(--primary)",
+						bold: true,
+					},
+				]);
+
+				s1Label.textContent = "Single Session Cost";
+				s1Val.textContent = "$" + runCost.toFixed(2);
+				s1Note.textContent = "At $" + kRate.toFixed(2) + "/kWh";
 
 				s2Label.textContent = "Energy in Watt-Hours";
-				s2Val.textContent = `${Math.round(wh).toLocaleString("en-US")} Wh`;
-				s2Note.textContent = `${(watts / 1000).toFixed(2)} kW draw`;
+				s2Val.textContent = Math.round(runWh).toLocaleString("en-US") + " Wh";
+				s2Note.textContent = (kWatts / 1000).toFixed(2) + " kW draw";
 
 				s3Label.textContent = "If Repeated 30 Days";
-				s3Val.textContent = `$${cost30.toFixed(2)}`;
-				s3Note.textContent = `${(kwh * 30).toFixed(1)} kWh/month`;
+				s3Val.textContent = "$" + monthCost.toFixed(2);
+				s3Note.textContent = (runKwh * 30).toFixed(1) + " kWh/month";
 
 				s4Label.textContent = "Power Station Size (85%)";
-				s4Val.textContent = `${Math.ceil(wh / 0.85).toLocaleString("en-US")} Wh`;
-				s4Note.textContent = "Battery needed for this run";
+				s4Val.textContent = stationNeed.toLocaleString("en-US") + " Wh";
+				s4Note.textContent = "Battery needed for run";
 
 				noteBox.classList.remove("is-warning", "is-success");
 				noteBox.textContent =
-					"Need state-by-state U.S. utility rates and appliance presets? Open the full Appliance Electricity Cost Calculator below.";
+					"Need state-by-state U.S. utility rates, Time-of-Use tiers, or multi-appliance bill audits? Open the full Appliance Electricity Cost Calculator below.";
+
+				lastExport = {
+					summary:
+						"WattRun Calc - Watts to kWh Conversion\n" +
+						"Load: " +
+						Math.round(kWatts) +
+						"W x " +
+						kHours +
+						" hrs = " +
+						runKwh.toFixed(2) +
+						" kWh (" +
+						Math.round(runWh) +
+						" Wh)\n" +
+						"Cost at $" +
+						kRate.toFixed(2) +
+						"/kWh: $" +
+						runCost.toFixed(2) +
+						" per session | $" +
+						monthCost.toFixed(2) +
+						"/month if daily",
+					params: {
+						tab: "kwh",
+						w: Math.round(kWatts),
+						h: kHours,
+					},
+				};
 
 				if (aff) {
 					aff.render(
@@ -679,96 +1178,110 @@ const faqs: FaqItem[] = [
 							{
 								id: "killAWattMeter",
 								reason:
-									"Log real cumulative kWh over hours or days instead of relying on estimated wattage.",
+									"Log real cumulative kWh over hours or days instead of relying on estimated label wattage.",
 							},
 							{
 								id: "clampMeter",
 								reason:
-									"Check live voltage and amp draw across 120V and 240V circuits.",
+									"Verify live voltage and amp draw safely across 120V and 240V circuits.",
 							},
 						],
-						"Matched Energy & Electrical Measurement Tools",
+						"Matched Energy & Electrical Measurement Tools"
 					);
 				}
 			}
 		}
 
-		tabs.forEach((tab) => {
-			tab.addEventListener("click", () => {
-				tabs.forEach((t) => {
-					t.classList.remove("is-active");
-					t.setAttribute("aria-selected", "false");
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		tabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				var t = tab.getAttribute("data-tab");
+				activeTab = t === "ahwh" || t === "kwh" ? t : "wa";
+				syncTabUI();
+				calculate();
+			});
+		});
+
+		waVoltBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				waVoltBtns.forEach(function (b) {
+					b.classList.remove("is-active");
 				});
-				tab.classList.add("is-active");
-				tab.setAttribute("aria-selected", "true");
-				activeTab = (tab.dataset.tab as "wa" | "ahwh" | "kwh") || "wa";
-				panelWa.hidden = activeTab !== "wa";
-				panelAh.hidden = activeTab !== "ahwh";
-				panelKwh.hidden = activeTab !== "kwh";
+				btn.classList.add("is-active");
+				waVoltsEl.value = btn.getAttribute("data-v") || "120";
+				waPfEl.value = btn.getAttribute("data-pf") || "1.00";
 				calculate();
 			});
 		});
 
-		waDirEl.addEventListener("change", () => {
-			const isW2A = waDirEl.value === "w2a";
-			waInputLabel.textContent = isW2A ? "Power (Watts)" : "Current (Amps)";
-			waInputUnit.textContent = isW2A ? "W" : "A";
-			waInputEl.value = isW2A ? "1500" : "15";
+		waLoadBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				waDriver = "watts";
+				waWattsEl.value = btn.getAttribute("data-w") || "1500";
+				waVoltsEl.value = btn.getAttribute("data-v") || "120";
+				waPfEl.value = "1.00";
+				waVoltBtns.forEach(function (b) {
+					b.classList.toggle(
+						"is-active",
+						b.getAttribute("data-v") === waVoltsEl.value
+					);
+				});
+				calculate();
+			});
+		});
+
+		waWattsEl.addEventListener("input", function () {
+			waDriver = "watts";
 			calculate();
 		});
-
-		waVoltBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				waVoltBtns.forEach((b) => b.classList.remove("is-active"));
-				btn.classList.add("is-active");
-				waVoltsEl.value = btn.dataset.v || "120";
-				waPfEl.value = btn.dataset.pf || "1.00";
-				calculate();
-			});
-		});
-
-		ahDirEl.addEventListener("change", () => {
-			const isAh2Wh = ahDirEl.value === "ah2wh";
-			ahInputLabel.textContent = isAh2Wh
-				? "Battery Capacity (Ah)"
-				: "Battery Energy (Wh)";
-			ahInputUnit.textContent = isAh2Wh ? "Ah" : "Wh";
-			ahInputEl.value = isAh2Wh ? "100" : "1280";
+		waAmpsEl.addEventListener("input", function () {
+			waDriver = "amps";
 			calculate();
 		});
-
-		ahVoltBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				ahVoltBtns.forEach((b) => b.classList.remove("is-active"));
-				btn.classList.add("is-active");
-				ahVoltsEl.value = btn.dataset.v || "12.8";
-				calculate();
-			});
-		});
-
-		[
-			waInputEl,
-			waVoltsEl,
-			waPfEl,
-			ahInputEl,
-			ahVoltsEl,
-			kwhWattsEl,
-			kwhHoursEl,
-			kwhRateEl,
-		].forEach((el) => {
-			el.addEventListener("input", () => {
+		[waVoltsEl, waPfEl].forEach(function (el) {
+			el.addEventListener("input", function () {
 				if (el === waVoltsEl) {
-					waVoltBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				if (el === ahVoltsEl) {
-					ahVoltBtns.forEach((b) => b.classList.remove("is-active"));
+					waVoltBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 				}
 				calculate();
 			});
 		});
 
-		queueMicrotask(calculate);
-	}
+		ahVoltBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				ahVoltBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				ahVoltsEl.value = btn.getAttribute("data-v") || "12.8";
+				calculate();
+			});
+		});
+		ahAhEl.addEventListener("input", function () {
+			ahDriver = "ah";
+			calculate();
+		});
+		ahWhEl.addEventListener("input", function () {
+			ahDriver = "wh";
+			calculate();
+		});
+		ahVoltsEl.addEventListener("input", function () {
+			ahVoltBtns.forEach(function (b) {
+				b.classList.remove("is-active");
+			});
+			calculate();
+		});
 
-	document.addEventListener("astro:page-load", initElectricalConverter);
+		[kwhWattsEl, kwhHoursEl, kwhRateEl].forEach(function (el) {
+			el.addEventListener("input", calculate);
+		});
+
+		syncTabUI();
+		calculate();
+	})();
 </script>

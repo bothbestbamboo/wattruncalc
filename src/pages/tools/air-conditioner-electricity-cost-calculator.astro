@@ -1,50 +1,60 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How many watts does an 8,000 BTU window air conditioner use?",
 		answer:
-			"A typical 8,000 BTU window AC with a CEER/EER rating of 11 to 12 draws about 670 to 730 watts when the compressor is running. Inverter window models drop down to 200 to 400 watts once the room cools.",
+			"A standard 8,000 BTU window AC rated at 11.5 CEER draws roughly 695 watts when the compressor runs. A variable-speed inverter window AC (such as a U-shaped DC inverter unit) drops down to 220 to 420 watts once the room reaches setpoint, cutting monthly electricity use by 20% to 35%.",
 	},
 	{
-		question: "Why do portable air conditioners cost more to run than window units?",
+		question: "How do I convert central AC SEER or SEER2 rating to wattage?",
 		answer:
-			"Single-hose portable ACs pull cooled indoor air out through the exhaust hose, creating negative pressure that draws warm outside air back into the room. Their effective DOE efficiency (CEER) is typically 6 to 8, compared to 11 to 15 for window units.",
+			"Divide the system's cooling capacity in BTU/hr (1 ton equals 12,000 BTU/hr) by its effective Energy Efficiency Ratio (EER, roughly SEER x 0.85). For example, a 3-ton (36,000 BTU) central AC at 14 SEER2 draws roughly 3,000 watts including the outdoor condenser and indoor air handler blower.",
 	},
 	{
-		question: "What compressor duty cycle should I use for central or window AC?",
+		question: "Why do single-hose portable air conditioners cost so much more to run than window units?",
 		answer:
-			"In mild summer weather (78 to 85 F outside), an AC compressor typically runs 50% to 65% of the hours it is turned on. During heatwaves above 95 F, duty cycle rises to 80% to 95%.",
+			"Single-hose portable ACs exhaust cooled indoor air outdoors to reject heat, creating negative room pressure that pulls hot outdoor air back through door and window gaps. Their real DOE combined efficiency (CEER) is commonly 6.5 to 8.5, compared to 11 to 15 for window units.",
 	},
 	{
-		question: "How much electricity does a 3-ton central AC use per hour?",
+		question: "How much electricity do I save by raising my AC thermostat 2 to 4 degrees?",
 		answer:
-			"A 3-ton (36,000 BTU) central air conditioner rated at SEER 14 uses roughly 2,600 to 3,200 watts including the indoor air handler blower, costing about $0.45 to $0.55 per compressor-running hour at $0.17/kWh.",
+			"Per U.S. Department of Energy estimates, setting your thermostat 1 degree Fahrenheit higher reduces cooling electricity consumption by roughly 3% to 3.5%. Raising your summer setpoint from 72 F to 76 F (+4 F) trims about 12% to 14% off monthly cooling bills without sacrificing comfort when paired with a ceiling fan.",
 	},
 ];
 ---
 
-<ToolLayout slug="air-conditioner-electricity-cost-calculator" faqs={faqs}>
+<ToolLayout
+	slug="air-conditioner-electricity-cost-calculator"
+	intro="Calculate daily, monthly, and full summer cooling bills for window ACs, portable units, and central air using BTU size, CEER or SEER2 ratings, compressor duty cycle, and thermostat setback savings."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="ac-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Air Conditioner Specs &amp; Usage</span>
+				<span>1. Air Conditioner Specs &amp; Cooling Schedule</span>
 				<span class="wt-label-hint">Window, Portable &amp; Central AC</span>
 			</div>
 
-			<StateRateSelect selectId="ac-state" rateInputId="ac-rate" />
+			<StateRateSelect
+				selectId="ac-state"
+				rateInputId="ac-rate"
+				showTou={true}
+			/>
 
 			<div class="wt-field">
-				<span class="wt-label">Common U.S. AC Presets</span>
+				<span class="wt-label">Common U.S. Air Conditioner Presets</span>
 				<div class="wt-presets" id="ac-presets">
 					<button
 						type="button"
 						class="wt-preset-btn"
 						data-btu="5000"
-						data-eer="11"
+						data-rtype="eer"
+						data-eff="11"
 						data-watts="455"
 					>
 						5,000 BTU Window
@@ -53,7 +63,8 @@ const faqs: FaqItem[] = [
 						type="button"
 						class="wt-preset-btn is-active"
 						data-btu="8000"
-						data-eer="11.5"
+						data-rtype="eer"
+						data-eff="11.5"
 						data-watts="695"
 					>
 						8,000 BTU Window
@@ -61,17 +72,19 @@ const faqs: FaqItem[] = [
 					<button
 						type="button"
 						class="wt-preset-btn"
-						data-btu="12000"
-						data-eer="11.5"
-						data-watts="1045"
+						data-btu="8000"
+						data-rtype="eer"
+						data-eff="15"
+						data-watts="535"
 					>
-						12,000 BTU Window
+						8,000 BTU Inverter Window
 					</button>
 					<button
 						type="button"
 						class="wt-preset-btn"
 						data-btu="10000"
-						data-eer="8.5"
+						data-rtype="eer"
+						data-eff="8.5"
 						data-watts="1175"
 					>
 						10,000 BTU Portable
@@ -80,31 +93,33 @@ const faqs: FaqItem[] = [
 						type="button"
 						class="wt-preset-btn"
 						data-btu="30000"
-						data-eer="11.5"
-						data-watts="2610"
+						data-rtype="seer"
+						data-eff="14"
+						data-watts="2520"
 					>
-						2.5-Ton Central AC
+						2.5-Ton Central (14 SEER2)
 					</button>
 					<button
 						type="button"
 						class="wt-preset-btn"
 						data-btu="42000"
-						data-eer="11.5"
-						data-watts="3650"
+						data-rtype="seer"
+						data-eff="15"
+						data-watts="3295"
 					>
-						3.5-Ton Central AC
+						3.5-Ton Central (15 SEER2)
 					</button>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="ac-btu">Cooling Capacity (BTU/hr)</label>
+					<label class="wt-label" for="ac-btu">Capacity (BTU/hr)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="ac-btu"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="8000"
 							min="3000"
 							max="72000"
@@ -116,32 +131,36 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="ac-eer">Efficiency (EER / CEER)</label>
+					<label class="wt-label" for="ac-rtype">Rating Scale</label>
+					<select id="ac-rtype" class="wt-select">
+						<option value="eer" selected>CEER / EER (Window)</option>
+						<option value="seer">SEER / SEER2 (Central)</option>
+					</select>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ac-eff" id="ac-eff-label">CEER / EER</label>
 					<input
-						id="ac-eer"
+						id="ac-eff"
 						type="number"
 						class="wt-input"
 						value="11.5"
 						min="5"
-						max="24"
+						max="28"
 						step="0.5"
 						inputmode="decimal"
 					/>
-					<p class="wt-help">
-						Window units: 10 to 15 CEER. For SEER central units, use EER &approx;
-						SEER x 0.85.
-					</p>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="ac-watts">Compressor Watts (Auto or Custom)</label>
+					<label class="wt-label" for="ac-watts">Compressor Watts</label>
 					<div class="wt-input-wrap">
 						<input
 							id="ac-watts"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="695"
 							min="150"
 							max="10000"
@@ -153,19 +172,36 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="ac-hours">Hours Turned On / Day</label>
+					<label class="wt-label" for="ac-hours">Hours On / Day</label>
 					<div class="wt-input-wrap">
 						<input
 							id="ac-hours"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="10"
 							min="1"
 							max="24"
 							step="0.5"
 							inputmode="decimal"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+						<span class="wt-affix wt-affix--right">hrs</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="ac-months">Summer Months</label>
+					<div class="wt-input-wrap">
+						<input
+							id="ac-months"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="4"
+							min="1"
+							max="12"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">mo</span>
 					</div>
 				</div>
 			</div>
@@ -183,68 +219,77 @@ const faqs: FaqItem[] = [
 					step="5"
 					value="70"
 				/>
+				<div class="wt-presets" id="ac-duty-presets">
+					<button type="button" class="wt-preset-btn" data-duty="50">
+						50% Mild (80 F)
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-duty="70">
+						70% Typical Summer (88 F)
+					</button>
+					<button type="button" class="wt-preset-btn" data-duty="90">
+						90% Heatwave (98 F+)
+					</button>
+				</div>
 			</div>
 
-			<div class="wt-field-row">
-				<div class="wt-field">
-					<label class="wt-label" for="ac-days">Cooling Days / Month</label>
-					<div class="wt-input-wrap">
-						<input
-							id="ac-days"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="30"
-							min="1"
-							max="31"
-							step="1"
-							inputmode="numeric"
-						/>
-						<span class="wt-affix wt-affix--right">days</span>
-					</div>
-				</div>
-
-				<div class="wt-field">
-					<label class="wt-label" for="ac-months">Summer Season Months</label>
-					<div class="wt-input-wrap">
-						<input
-							id="ac-months"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="4"
-							min="1"
-							max="12"
-							step="1"
-							inputmode="numeric"
-						/>
-						<span class="wt-affix wt-affix--right">months</span>
-					</div>
+			<div class="wt-field">
+				<label class="wt-label" for="ac-days">Cooling Days per Month</label>
+				<div class="wt-input-wrap">
+					<input
+						id="ac-days"
+						type="number"
+						class="wt-input wt-input--suffix"
+						value="30"
+						min="1"
+						max="31"
+						step="1"
+						inputmode="numeric"
+					/>
+					<span class="wt-affix wt-affix--right">days</span>
 				</div>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Cooling Cost Breakdown</span>
-				<span class="wt-label-hint" id="ac-rate-badge">$0.17/kWh</span>
+				<span>2. Cooling Cost &amp; Thermostat Savings</span>
+				<span class="wt-label-hint" id="ac-rate-badge">$0.18/kWh</span>
 			</div>
 
-			<div class="wt-result-hero">
+			<div class="wt-result-hero" id="ac-hero">
 				<div class="wt-result-label">Estimated Monthly Cooling Cost</div>
-				<div class="wt-result-value" id="ac-out-monthly">$24.81</div>
+				<div class="wt-result-value" id="ac-out-monthly">$26.27</div>
 				<div class="wt-result-sub" id="ac-out-monthly-kwh">
-					146.0 kWh per month at 70% duty cycle
+					146.0 kWh/month · $0.88/day (at 70% compressor duty cycle)
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: Thermostat Setpoint & Efficiency Upgrade Comparison -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Monthly Cost: Thermostat Setpoint &amp; Efficiency Impact</span>
+					<span class="wt-viz-sub" id="ac-viz-sub">+4 F saves $14.71/season</span>
+				</div>
+				<svg
+					id="ac-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 124"
+					role="img"
+					aria-label="Horizontal bar chart comparing monthly AC cooling costs at current setpoint, +2 degrees warmer, +4 degrees warmer, and with a high-efficiency inverter upgrade"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Daily Cooling Cost</span>
-					<span class="wt-stat-val" id="ac-out-daily">$0.83</span>
+					<span class="wt-stat-val" id="ac-out-daily">$0.88</span>
 					<span class="wt-stat-note" id="ac-out-daily-kwh">4.87 kWh/day</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label" id="ac-season-label">4-Month Summer Cost</span>
-					<span class="wt-stat-val" id="ac-out-season">$99.25</span>
+					<span class="wt-stat-val" id="ac-out-season">$105.08</span>
 					<span class="wt-stat-note" id="ac-out-season-kwh">584 kWh total</span>
 				</div>
 				<div class="wt-stat-box">
@@ -253,16 +298,19 @@ const faqs: FaqItem[] = [
 					<span class="wt-stat-note" id="ac-out-peak-w">Peak: 695 W</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Inverter Upgrade Savings</span>
-					<span class="wt-stat-val" id="ac-out-savings">$24.81</span>
-					<span class="wt-stat-note">Est. 25% cut per season</span>
+					<span class="wt-stat-label">Raise Setpoint +4 F</span>
+					<span class="wt-stat-val" id="ac-out-setpoint">$14.71</span>
+					<span class="wt-stat-note">Saved per summer season</span>
 				</div>
 			</div>
 
 			<div class="wt-note-banner" id="ac-note">
-				Raising your thermostat by 2 degrees Fahrenheit typically cuts AC
-				electricity use by 6% to 8% with minimal comfort change.
+				Tip: Raising your AC thermostat by 4 degrees Fahrenheit and running a
+				35W ceiling fan cuts cooling bills by roughly 14% while feeling just as
+				cool.
 			</div>
+
+			<ResultToolbar calcId="ac-calc" printLabel="Print Cooling Estimate" />
 		</div>
 	</div>
 
@@ -275,18 +323,22 @@ const faqs: FaqItem[] = [
 
 	<div slot="formula">
 		<p>
-			Air conditioner wattage is derived by dividing cooling capacity in BTU/hr
-			by the unit's Energy Efficiency Ratio (EER or CEER), then multiplying by
-			the compressor duty cycle:
+			Air conditioner compressor wattage is calculated by dividing cooling
+			capacity (BTU/hr) by effective Energy Efficiency Ratio (EER or CEER). For
+			central air systems rated in SEER or SEER2, the calculator applies the
+			standard conversion (EER = SEER x 0.85) before multiplying by compressor
+			duty cycle:
 		</p>
 		<div class="wt-formula-box">
-			Running Compressor Watts = Cooling Capacity (BTU/hr) / EER<br />
+			Running Compressor Watts = Cooling Capacity (BTU/hr) / Effective EER<br />
 			Daily kWh = (Running Watts x Duty Cycle % x Hours per Day) / 1,000<br />
-			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)<br />
+			Season Cost = Monthly Cost x Summer Cooling Months
 		</div>
 		<p>
-			Planning to run a window AC or central air blower during a summer storm
-			outage? Check peak starting surge loads in our
+			Planning to keep a window AC or central air unit running during a summer
+			grid outage? Check locked-rotor starting surges and soft-start savings in
+			our
 			<a href="/tools/backup-generator-wattage-calculator/">backup generator wattage calculator</a>.
 		</p>
 	</div>
@@ -294,7 +346,7 @@ const faqs: FaqItem[] = [
 	<div slot="reference">
 		<p>
 			Typical U.S. cooling unit power draw and estimated 4-month summer cost
-			(10 hrs/day, 70% compressor duty cycle, $0.17/kWh):
+			(10 hrs/day, 70% compressor duty cycle, $0.18/kWh U.S. average):
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
@@ -310,45 +362,45 @@ const faqs: FaqItem[] = [
 				<tbody>
 					<tr>
 						<td>5,000 BTU Window AC</td>
-						<td>450 W</td>
-						<td>3.15 kWh</td>
-						<td>$16.07</td>
-						<td>$64.26</td>
-					</tr>
-					<tr>
-						<td>8,000 BTU Window AC (Standard)</td>
-						<td>700 W</td>
-						<td>4.90 kWh</td>
-						<td>$24.99</td>
-						<td>$99.96</td>
+						<td>455 W</td>
+						<td>3.19 kWh</td>
+						<td>$17.20</td>
+						<td>$68.80</td>
 					</tr>
 					<tr>
 						<td>8,000 BTU Inverter Window AC</td>
-						<td>520 W avg</td>
-						<td>3.64 kWh</td>
-						<td>$18.56</td>
-						<td>$74.26</td>
+						<td>535 W</td>
+						<td>3.75 kWh</td>
+						<td>$20.22</td>
+						<td>$80.89</td>
+					</tr>
+					<tr>
+						<td>8,000 BTU Standard Window AC</td>
+						<td>695 W</td>
+						<td>4.87 kWh</td>
+						<td>$26.27</td>
+						<td>$105.08</td>
 					</tr>
 					<tr>
 						<td>10,000 BTU Portable AC (Single-Hose)</td>
-						<td>1,150 W</td>
-						<td>8.05 kWh</td>
-						<td>$41.06</td>
-						<td>$164.22</td>
+						<td>1,175 W</td>
+						<td>8.23 kWh</td>
+						<td>$44.42</td>
+						<td>$177.66</td>
 					</tr>
 					<tr>
-						<td>2.5-Ton Central AC (30,000 BTU)</td>
-						<td>2,600 W</td>
-						<td>18.20 kWh</td>
-						<td>$92.82</td>
-						<td>$371.28</td>
+						<td>2.5-Ton Central AC (30,000 BTU, 14 SEER2)</td>
+						<td>2,520 W</td>
+						<td>17.64 kWh</td>
+						<td>$95.26</td>
+						<td>$381.02</td>
 					</tr>
 					<tr>
-						<td>3.5-Ton Central AC (42,000 BTU)</td>
-						<td>3,650 W</td>
-						<td>25.55 kWh</td>
-						<td>$130.31</td>
-						<td>$521.22</td>
+						<td>3.5-Ton Central AC (42,000 BTU, 15 SEER2)</td>
+						<td>3,295 W</td>
+						<td>23.07 kWh</td>
+						<td>$124.55</td>
+						<td>$498.20</td>
 					</tr>
 				</tbody>
 			</table>
@@ -356,98 +408,295 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initAcCalc() {
-		const root = document.getElementById("ac-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("ac-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const rateEl = document.getElementById("ac-rate") as HTMLInputElement;
-		const btuEl = document.getElementById("ac-btu") as HTMLInputElement;
-		const eerEl = document.getElementById("ac-eer") as HTMLInputElement;
-		const wattsEl = document.getElementById("ac-watts") as HTMLInputElement;
-		const hoursEl = document.getElementById("ac-hours") as HTMLInputElement;
-		const dutyEl = document.getElementById("ac-duty") as HTMLInputElement;
-		const daysEl = document.getElementById("ac-days") as HTMLInputElement;
-		const monthsEl = document.getElementById("ac-months") as HTMLInputElement;
-		const presetBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#ac-presets .wt-preset-btn"),
+		var stateEl = document.getElementById("ac-state");
+		var rateEl = document.getElementById("ac-rate");
+		var btuEl = document.getElementById("ac-btu");
+		var rtypeEl = document.getElementById("ac-rtype");
+		var effLabelEl = document.getElementById("ac-eff-label");
+		var effEl = document.getElementById("ac-eff");
+		var wattsEl = document.getElementById("ac-watts");
+		var hoursEl = document.getElementById("ac-hours");
+		var dutyEl = document.getElementById("ac-duty");
+		var daysEl = document.getElementById("ac-days");
+		var monthsEl = document.getElementById("ac-months");
+
+		var presetBtns = Array.from(
+			document.querySelectorAll("#ac-presets .wt-preset-btn")
+		);
+		var dutyBtns = Array.from(
+			document.querySelectorAll("#ac-duty-presets .wt-preset-btn")
 		);
 
-		const dutyLabel = document.getElementById("ac-duty-label")!;
-		const rateBadge = document.getElementById("ac-rate-badge")!;
-		const outMonthly = document.getElementById("ac-out-monthly")!;
-		const outMonthlyKwh = document.getElementById("ac-out-monthly-kwh")!;
-		const outDaily = document.getElementById("ac-out-daily")!;
-		const outDailyKwh = document.getElementById("ac-out-daily-kwh")!;
-		const seasonLabel = document.getElementById("ac-season-label")!;
-		const outSeason = document.getElementById("ac-out-season")!;
-		const outSeasonKwh = document.getElementById("ac-out-season-kwh")!;
-		const outAvgW = document.getElementById("ac-out-avg-w")!;
-		const outPeakW = document.getElementById("ac-out-peak-w")!;
-		const outSavings = document.getElementById("ac-out-savings")!;
-		const noteBox = document.getElementById("ac-note")!;
+		var dutyLabel = document.getElementById("ac-duty-label");
+		var rateBadge = document.getElementById("ac-rate-badge");
+		var heroBox = document.getElementById("ac-hero");
+		var outMonthly = document.getElementById("ac-out-monthly");
+		var outMonthlyKwh = document.getElementById("ac-out-monthly-kwh");
+		var vizSub = document.getElementById("ac-viz-sub");
+		var chartEl = document.getElementById("ac-chart");
+
+		var outDaily = document.getElementById("ac-out-daily");
+		var outDailyKwh = document.getElementById("ac-out-daily-kwh");
+		var seasonLabel = document.getElementById("ac-season-label");
+		var outSeason = document.getElementById("ac-out-season");
+		var outSeasonKwh = document.getElementById("ac-out-season-kwh");
+		var outAvgW = document.getElementById("ac-out-avg-w");
+		var outPeakW = document.getElementById("ac-out-peak-w");
+		var outSetpoint = document.getElementById("ac-out-setpoint");
+		var noteBox = document.getElementById("ac-note");
+
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL share params
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("btu") && Number.isFinite(parseFloat(qs.get("btu")))) btuEl.value = qs.get("btu");
+		if (qs.get("rt") && rtypeEl.querySelector('option[value="' + qs.get("rt") + '"]')) {
+			rtypeEl.value = qs.get("rt");
+		}
+		if (qs.get("eff") && Number.isFinite(parseFloat(qs.get("eff")))) effEl.value = qs.get("eff");
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) wattsEl.value = qs.get("w");
+		if (qs.get("h") && Number.isFinite(parseFloat(qs.get("h")))) hoursEl.value = qs.get("h");
+		if (qs.get("duty") && Number.isFinite(parseFloat(qs.get("duty")))) dutyEl.value = qs.get("duty");
+		if (qs.get("mo") && Number.isFinite(parseFloat(qs.get("mo")))) monthsEl.value = qs.get("mo");
+
+		function syncEffLabel() {
+			effLabelEl.textContent =
+				rtypeEl.value === "seer" ? "SEER / SEER2" : "CEER / EER";
+		}
 
 		function syncWattsFromBtu() {
-			const btu = Math.max(1000, parseFloat(btuEl.value) || 8000);
-			const eer = Math.max(4, parseFloat(eerEl.value) || 11.5);
-			wattsEl.value = String(Math.round(btu / eer));
+			var btu = Math.max(1000, parseFloat(btuEl.value) || 8000);
+			var effVal = Math.max(4, parseFloat(effEl.value) || 11.5);
+			var effectiveEer = rtypeEl.value === "seer" ? effVal * 0.85 : effVal;
+			wattsEl.value = String(Math.round(btu / effectiveEer));
+		}
+
+		function renderChart(monthlyCost, plus2, plus4, upgradeMo, isCentral) {
+			var W = 440;
+			var H = 124;
+			var labelW = 148;
+			var valW = 74;
+			var trackW = W - labelW - valW - 8;
+
+			var rows = [
+				{
+					label: "Current Setup",
+					val: monthlyCost,
+					color: "var(--primary)",
+					bold: true,
+				},
+				{
+					label: "Thermostat +2 F (-7%)",
+					val: plus2,
+					color: "var(--primaryInk)",
+					bold: false,
+				},
+				{
+					label: "Thermostat +4 F (-14%)",
+					val: plus4,
+					color: "var(--success)",
+					bold: false,
+				},
+				{
+					label: isCentral ? "High-SEER Upgrade (-25%)" : "Inverter AC (-25%)",
+					val: upgradeMo,
+					color: "var(--success)",
+					bold: false,
+				},
+			];
+
+			var maxVal = Math.max(monthlyCost, 10);
+			var svg = [];
+
+			rows.forEach(function (r, idx) {
+				var y = 8 + idx * 28;
+				var bw = Math.max(3, (r.val / maxVal) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 14) +
+						'" font-size="11" font-weight="' +
+						(r.bold ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						r.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						trackW +
+						'" height="15" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="15" rx="3" fill="' +
+						r.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 14) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">$' +
+						r.val.toFixed(2) +
+						"/mo</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
 		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const watts = Math.max(100, parseFloat(wattsEl.value) || 695);
-			const hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 10));
-			const duty = Math.min(100, Math.max(35, parseFloat(dutyEl.value) || 70));
-			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
-			const months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 4));
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var watts = Math.max(100, parseFloat(wattsEl.value) || 695);
+			var hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 10));
+			var duty = Math.min(100, Math.max(35, parseFloat(dutyEl.value) || 70));
+			var days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			var months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 4));
+			var isCentral = watts >= 2000 || rtypeEl.value === "seer";
 
-			const avgWatts = watts * (duty / 100);
-			const dailyKwh = (avgWatts * hours) / 1000;
-			const monthlyKwh = dailyKwh * days;
-			const seasonKwh = monthlyKwh * months;
+			var avgWatts = watts * (duty / 100);
+			var dailyKwh = (avgWatts * hours) / 1000;
+			var monthlyKwh = dailyKwh * days;
+			var seasonKwh = monthlyKwh * months;
 
-			const dailyCost = dailyKwh * rate;
-			const monthlyCost = monthlyKwh * rate;
-			const seasonCost = seasonKwh * rate;
-			const inverterSavings = seasonCost * 0.25;
+			var dailyCost = dailyKwh * rate;
+			var monthlyCost = monthlyKwh * rate;
+			var seasonCost = seasonKwh * rate;
 
-			dutyLabel.textContent = `${duty}% compressor active`;
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
-			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
-			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month at ${duty}% duty cycle`;
-			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
-			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
-			seasonLabel.textContent = `${months}-Month Summer Cost`;
-			outSeason.textContent = `$${seasonCost.toFixed(2)}`;
-			outSeasonKwh.textContent = `${Math.round(seasonKwh).toLocaleString("en-US")} kWh total`;
-			outAvgW.textContent = `${Math.round(avgWatts).toLocaleString("en-US")} W`;
-			outPeakW.textContent = `Peak: ${Math.round(watts).toLocaleString("en-US")} W`;
-			outSavings.textContent = `$${inverterSavings.toFixed(2)}`;
+			var plus2Mo = monthlyCost * 0.93;
+			var plus4Mo = monthlyCost * 0.86;
+			var upgradeMo = monthlyCost * 0.75;
+			var plus4SeasonSave = seasonCost * 0.14;
+			var inverterSeasonSave = seasonCost * 0.25;
 
-			noteBox.classList.toggle("is-warning", monthlyCost >= 85);
-			noteBox.textContent =
-				watts >= 2000
-					? `Central AC load (${Math.round(watts)}W): Cooling only an occupied bedroom overnight with an inverter window unit can cut $${(monthlyCost * 0.5).toFixed(0)}+/mo off whole-house summer bills.`
-					: "Tip: Cleaning window AC filters monthly and sealing side foam gaps typically cuts compressor runtime by 5% to 15%.";
+			dutyLabel.textContent = duty + "% compressor active";
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
+			outMonthly.textContent = "$" + monthlyCost.toFixed(2);
+			outMonthlyKwh.textContent =
+				monthlyKwh.toFixed(1) +
+				" kWh/month · $" +
+				dailyCost.toFixed(2) +
+				"/day (at " +
+				duty +
+				"% duty cycle)";
+			vizSub.textContent =
+				"+4 F saves $" + plus4SeasonSave.toFixed(2) + " / " + months + " mos";
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			outDaily.textContent = "$" + dailyCost.toFixed(2);
+			outDailyKwh.textContent = dailyKwh.toFixed(2) + " kWh/day";
+			seasonLabel.textContent = months + "-Month Summer Cost";
+			outSeason.textContent = "$" + seasonCost.toFixed(2);
+			outSeasonKwh.textContent =
+				Math.round(seasonKwh).toLocaleString("en-US") + " kWh total";
+			outAvgW.textContent = Math.round(avgWatts).toLocaleString("en-US") + " W";
+			outPeakW.textContent =
+				"Peak: " + Math.round(watts).toLocaleString("en-US") + " W";
+			outSetpoint.textContent = "$" + plus4SeasonSave.toFixed(2);
+
+			heroBox.classList.toggle("is-warning", monthlyCost >= 90);
+			noteBox.classList.remove("is-warning", "is-success");
+			if (isCentral && monthlyCost >= 90) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Central AC load (" +
+					Math.round(watts).toLocaleString("en-US") +
+					"W): Pre-cooling your home before 4 PM TOU peak rates or zone-cooling just a bedroom overnight with an inverter window unit can save $" +
+					(monthlyCost * 0.4).toFixed(0) +
+					"+/month.";
+			} else if (monthlyCost <= 25) {
+				noteBox.classList.add("is-success");
+				noteBox.textContent =
+					"Efficient room cooling ($" +
+					monthlyCost.toFixed(2) +
+					"/mo): Clean intake filters monthly and seal window side gaps with foam insulation to keep compressor runtime low.";
+			} else {
+				noteBox.textContent =
+					"Tip: Raising your AC thermostat by 4 degrees Fahrenheit and pairing with a 35W ceiling fan saves roughly $" +
+					plus4SeasonSave.toFixed(0) +
+					" over " +
+					months +
+					" summer months.";
+			}
+
+			renderChart(monthlyCost, plus2Mo, plus4Mo, upgradeMo, isCentral);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Air Conditioner Cost Estimate\n" +
+					"Unit: " +
+					btuEl.value +
+					" BTU (" +
+					Math.round(watts) +
+					"W peak) | " +
+					hours +
+					" hrs/day | " +
+					duty +
+					"% duty | Rate: $" +
+					rate.toFixed(2) +
+					"/kWh\n" +
+					"Monthly: $" +
+					monthlyCost.toFixed(2) +
+					" (" +
+					monthlyKwh.toFixed(1) +
+					" kWh) | " +
+					months +
+					"-Month Summer: $" +
+					seasonCost.toFixed(2) +
+					"\nThermostat +4 F Savings: $" +
+					plus4SeasonSave.toFixed(2) +
+					"/season | Inverter/High-SEER Est. Savings: $" +
+					inverterSeasonSave.toFixed(2) +
+					"/season",
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					btu: btuEl.value,
+					rt: rtypeEl.value,
+					eff: effEl.value,
+					w: Math.round(watts),
+					h: hours,
+					duty: duty,
+					mo: months,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
-				if (watts >= 2000) {
+				if (isCentral) {
 					aff.render(
 						"ac-affiliate-slot",
 						[
 							{
 								id: "wholeHomeMonitor",
-								reason: `Track your 240V central AC compressor (${Math.round(watts)}W) directly from the breaker panel to catch failing capacitors or excessive runtime.`,
+								reason:
+									"Track your 240V central AC compressor (" +
+									Math.round(watts) +
+									"W) directly at the breaker panel to catch failing capacitors or excessive runtime.",
 							},
 							{
 								id: "inverterWindowAc",
-								reason: `Zone-cooling a bedroom at night instead of running central AC at $${monthlyCost.toFixed(0)}/mo often pays for itself in one to two summers.`,
+								reason:
+									"Zone-cooling an occupied bedroom overnight instead of running central AC at $" +
+									monthlyCost.toFixed(0) +
+									"/mo often pays for itself in one to two summers.",
 							},
 						],
-						"Matched Gear for Central Air Conditioning Loads",
+						"Matched Gear for Central Air Conditioning Loads"
 					);
 				} else {
 					aff.render(
@@ -455,50 +704,91 @@ const faqs: FaqItem[] = [
 						[
 							{
 								id: "inverterWindowAc",
-								reason: `Switching from a fixed-speed or portable unit to a DC inverter window AC can trim roughly $${inverterSavings.toFixed(0)} over ${months} summer months.`,
+								reason:
+									"Switching from a fixed-speed or portable unit to a DC inverter window AC can trim roughly $" +
+									inverterSeasonSave.toFixed(0) +
+									" over " +
+									months +
+									" summer months.",
 							},
 							{
 								id: "killAWattMeter",
 								reason:
-									"Plug in for 24 hours on a hot day to see your true compressor duty cycle and exact daily kWh.",
+									"Plug in for 24 hours on a hot day to verify your room's true compressor duty cycle and daily kWh.",
 							},
 						],
-						"Matched Gear to Cut Window & Portable AC Bills",
+						"Matched Gear to Cut Window & Portable AC Bills"
 					);
 				}
 			}
 		}
 
-		presetBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		presetBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				btuEl.value = btn.dataset.btu || "8000";
-				eerEl.value = btn.dataset.eer || "11.5";
-				wattsEl.value = btn.dataset.watts || "695";
+				btuEl.value = btn.getAttribute("data-btu") || "8000";
+				rtypeEl.value = btn.getAttribute("data-rtype") || "eer";
+				effEl.value = btn.getAttribute("data-eff") || "11.5";
+				wattsEl.value = btn.getAttribute("data-watts") || "695";
+				syncEffLabel();
 				calculate();
 			});
 		});
 
-		[btuEl, eerEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		dutyBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				dutyBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				dutyEl.value = btn.getAttribute("data-duty") || "70";
+				calculate();
+			});
+		});
+
+		rtypeEl.addEventListener("change", function () {
+			syncEffLabel();
+			presetBtns.forEach(function (b) {
+				b.classList.remove("is-active");
+			});
+			syncWattsFromBtu();
+			calculate();
+		});
+
+		[btuEl, effEl].forEach(function (el) {
+			el.addEventListener("input", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				syncWattsFromBtu();
 				calculate();
 			});
 		});
 
-		[rateEl, wattsEl, hoursEl, dutyEl, daysEl, monthsEl].forEach((el) => {
-			el.addEventListener("input", () => {
+		[rateEl, wattsEl, hoursEl, dutyEl, daysEl, monthsEl].forEach(function (el) {
+			el.addEventListener("input", function () {
 				if (el === wattsEl) {
-					presetBtns.forEach((b) => b.classList.remove("is-active"));
+					presetBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
+				}
+				if (el === dutyEl) {
+					dutyBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 				}
 				calculate();
 			});
 		});
 
-		queueMicrotask(calculate);
-	}
-
-	document.addEventListener("astro:page-load", initAcCalc);
+		syncEffLabel();
+		calculate();
+	})();
 </script>

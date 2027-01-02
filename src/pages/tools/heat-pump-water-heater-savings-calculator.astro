@@ -1,0 +1,876 @@
+---
+import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
+import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+
+const faqs: FaqItem[] = [
+	{
+		question: "How much electricity does a heat pump water heater save per year?",
+		answer:
+			"Replacing a standard electric resistance tank water heater (UEF 0.92) with a hybrid heat pump water heater (UEF 3.30 to 3.75) cuts water-heating kWh by 68% to 75%. For a 3 to 4 person U.S. household using 65 gallons of hot water per day at $0.18/kWh, annual savings are typically $480 to $560 per year.",
+	},
+	{
+		question: "Is a heat pump water heater cheaper to operate than a natural gas water heater?",
+		answer:
+			"It depends on the ratio between local electricity and natural gas rates. In states with low to moderate electricity rates ($0.12 to $0.20/kWh), a hybrid heat pump water heater usually beats natural gas by $80 to $200 per year. In high-rate states like California or Massachusetts, standard flat-rate electricity can cost more than gas unless you schedule heating during off-peak Time-of-Use (TOU) hours or pair it with rooftop solar.",
+	},
+	{
+		question: "How long does a hybrid heat pump water heater take to pay for itself?",
+		answer:
+			"When replacing an existing standard electric tank, the upfront equipment difference is often $900 to $1,600 before incentives. With local utility rebates ($400 to $1,000+) or applicable state efficiency programs, net payback is commonly 1 to 3 years, followed by $3,500 to $5,500+ in net 10-year savings.",
+	},
+	{
+		question: "What room size and electrical circuit does a heat pump water heater require?",
+		answer:
+			"Because the heat pump pulls warmth from surrounding indoor air, manufacturers typically specify at least 450 to 700 cubic feet of unconditioned air space (roughly a 10x10 foot room with a 7-foot ceiling), or a louvered door / duct kit. Most 50 to 80 gallon hybrid models run on a standard 240V 30A circuit, while newer 120V plug-in models exist for gas-to-electric retrofits.",
+	},
+];
+---
+
+<ToolLayout
+	slug="heat-pump-water-heater-savings-calculator"
+	intro="Compare annual utility bills, upfront rebate net cost, and 10-year break-even payback when upgrading from a standard electric or natural gas tank to a hybrid heat pump water heater."
+	faqs={faqs}
+>
+	<div class="wt-calc-card" id="hpwh-calc">
+		<div class="wt-inputs">
+			<div class="wt-panel-title">
+				<span>1. Household &amp; Current Water Heater</span>
+				<span class="wt-label-hint">DOE thermal UEF math</span>
+			</div>
+
+			<StateRateSelect
+				selectId="hpwh-state"
+				rateInputId="hpwh-rate"
+				rateLabel="Electricity Rate ($/kWh)"
+				showTou={true}
+			/>
+
+			<div class="wt-field">
+				<span class="wt-label">Replacing Existing Water Heater Type</span>
+				<div class="wt-tabs" id="hpwh-old-tabs" role="tablist">
+					<button
+						type="button"
+						class="wt-tab-btn is-active"
+						data-old="electric"
+						role="tab"
+						aria-selected="true"
+					>
+						Standard Electric Tank (UEF 0.92)
+					</button>
+					<button
+						type="button"
+						class="wt-tab-btn"
+						data-old="gas"
+						role="tab"
+						aria-selected="false"
+					>
+						Natural Gas Tank (UEF 0.62)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field">
+				<span class="wt-label">Household Hot Water Presets</span>
+				<div class="wt-presets" id="hpwh-gal-presets">
+					<button type="button" class="wt-preset-btn" data-gal="40">
+						1 to 2 People (40 gal/day)
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-gal="65">
+						3 to 4 People (65 gal/day)
+					</button>
+					<button type="button" class="wt-preset-btn" data-gal="90">
+						5+ People (90 gal/day)
+					</button>
+					<button type="button" class="wt-preset-btn" data-gal="115">
+						Heavy Use (115 gal/day)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="hpwh-gal">Daily Hot Water Use</label>
+					<div class="wt-input-wrap">
+						<input
+							id="hpwh-gal"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="65"
+							min="15"
+							max="250"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">gal/day</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="hpwh-uef">Heat Pump Mode (UEF)</label>
+					<select id="hpwh-uef" class="wt-select">
+						<option value="3.75">Heat Pump Only (3.75 UEF)</option>
+						<option value="3.30" selected>
+							Energy Saver Hybrid (3.30 UEF)
+						</option>
+						<option value="2.65">High Demand / Cold Space (2.65 UEF)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="wt-field" id="hpwh-gas-row" hidden>
+				<label class="wt-label" for="hpwh-gas-rate">
+					Local Natural Gas Rate ($/therm)
+				</label>
+				<div class="wt-input-wrap">
+					<span class="wt-affix wt-affix--left">$</span>
+					<input
+						id="hpwh-gas-rate"
+						type="number"
+						class="wt-input wt-input--prefix wt-input--suffix"
+						value="1.45"
+						min="0.40"
+						max="5.00"
+						step="0.05"
+						inputmode="decimal"
+					/>
+					<span class="wt-affix wt-affix--right">/therm</span>
+				</div>
+				<p class="wt-help">
+					U.S. residential gas averages $1.20 to $1.80 per therm (100,000 BTU).
+				</p>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="hpwh-upfront">
+						Extra Upgrade Cost ($)
+					</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="hpwh-upfront"
+							type="number"
+							class="wt-input wt-input--prefix"
+							value="1400"
+							min="0"
+							max="8000"
+							step="50"
+							inputmode="numeric"
+						/>
+					</div>
+					<p class="wt-help">
+						Price difference over a basic replacement tank + install.
+					</p>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="hpwh-rebate">
+						Utility Rebates &amp; Incentives ($)
+					</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="hpwh-rebate"
+							type="number"
+							class="wt-input wt-input--prefix"
+							value="700"
+							min="0"
+							max="5000"
+							step="50"
+							inputmode="numeric"
+						/>
+					</div>
+					<div class="wt-presets" id="hpwh-rebate-presets" style="margin-top:0.2rem;">
+						<button type="button" class="wt-preset-btn" data-rebate="0">$0</button>
+						<button type="button" class="wt-preset-btn is-active" data-rebate="700">$700</button>
+						<button type="button" class="wt-preset-btn" data-rebate="1200">$1,200</button>
+						<button type="button" class="wt-preset-btn" data-rebate="1750">$1,750</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wt-results" aria-live="polite">
+			<div class="wt-panel-title">
+				<span>2. Annual Savings &amp; 10-Year Payback</span>
+				<span class="wt-label-hint" id="hpwh-rate-badge">$0.18/kWh</span>
+			</div>
+
+			<div class="wt-result-hero is-success" id="hpwh-hero">
+				<div class="wt-result-label" id="hpwh-hero-label">
+					Estimated Annual Energy Savings
+				</div>
+				<div class="wt-result-value" id="hpwh-out-savings">$532 / yr</div>
+				<div class="wt-result-sub" id="hpwh-out-payback-sub">
+					Payback in 1.3 years (after $700 incentives) · 10-yr net gain: +$4,619
+				</div>
+			</div>
+
+			<!-- Live Inline SVG: 10-Year Cumulative Break-Even Chart -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">10-Year Cumulative Total Cost (Break-Even)</span>
+					<span class="wt-viz-sub" id="hpwh-chart-sub">Break-even at Year 1.3</span>
+				</div>
+				<svg
+					id="hpwh-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 162"
+					role="img"
+					aria-label="10-year cumulative cost comparison between standard water heater and hybrid heat pump water heater"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
+				<div class="wt-viz-legend">
+					<span class="wt-legend-item">
+						<span
+							class="wt-legend-swatch"
+							style="background:var(--warning);"
+						></span>
+						<span id="hpwh-leg-old">Standard Electric Tank</span>
+					</span>
+					<span class="wt-legend-item">
+						<span
+							class="wt-legend-swatch"
+							style="background:var(--primary);"
+						></span>
+						<span>Hybrid Heat Pump (Incl. Net Upgrade)</span>
+					</span>
+				</div>
+			</div>
+
+			<div class="wt-stat-grid">
+				<div class="wt-stat-box">
+					<span class="wt-stat-label" id="hpwh-old-label">Current Electric Tank</span>
+					<span class="wt-stat-val" id="hpwh-out-old-yr">$737 / yr</span>
+					<span class="wt-stat-note" id="hpwh-out-old-use">4,097 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Hybrid Heat Pump</span>
+					<span class="wt-stat-val" id="hpwh-out-hp-yr">$206 / yr</span>
+					<span class="wt-stat-note" id="hpwh-out-hp-use">1,142 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Simple Payback</span>
+					<span class="wt-stat-val" id="hpwh-out-payback">1.3 yrs</span>
+					<span class="wt-stat-note" id="hpwh-out-net-cost">Net upfront: $700</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">10-Year Net Benefit</span>
+					<span class="wt-stat-val" id="hpwh-out-10yr">+$4,619</span>
+					<span class="wt-stat-note">After upfront difference</span>
+				</div>
+			</div>
+
+			<div class="wt-note-banner is-success" id="hpwh-note">
+				Strong upgrade ROI: Moving from an electric resistance tank to a hybrid
+				heat pump cuts water-heating kWh by 72% while naturally dehumidifying a
+				damp basement or garage.
+			</div>
+
+			<ResultToolbar calcId="hpwh-calc" printLabel="Print ROI Sheet" />
+		</div>
+	</div>
+
+	<AffiliateSlot
+		slotId="hpwh-affiliate-slot"
+		gearIds={["waterHeaterBlanket", "wholeHomeMonitor"]}
+		defaultIds={["waterHeaterBlanket", "wholeHomeMonitor"]}
+		heading="Matched Water Heater Efficiency & 240V Circuit Monitors"
+	/>
+
+	<div slot="formula">
+		<p>
+			Water heating is typically the second-largest electricity load in an
+			all-electric U.S. home. This calculator models annual thermal demand using
+			a 65 degree Fahrenheit temperature rise (55 F incoming cold water heated
+			to a 120 F tank setpoint) and divides by each unit's Uniform Energy Factor
+			(UEF):
+		</p>
+		<div class="wt-formula-box">
+			Annual Thermal Load (BTU) = Gallons/Day x 8.34 lb/gal x 65 F Rise x 365 Days<br />
+			Electric Annual kWh = (Annual BTU / 3,412) / UEF<br />
+			Gas Annual Therms = (Annual BTU / 100,000) / Gas UEF (0.62)<br />
+			Simple Payback (Years) = max(0, Upgrade Cost - Rebates) / Annual Energy Savings
+		</div>
+		<p>
+			Comparing other major 240V household loads? Check your drying costs in our
+			<a href="/tools/clothes-dryer-electricity-cost-calculator/">clothes dryer electricity cost calculator</a>
+			or estimate overnight savings with our
+			<a href="/tools/ev-charging-vs-gas-calculator/">EV home charging vs gas calculator</a>.
+		</p>
+	</div>
+
+	<div slot="reference">
+		<p>
+			Annual operating cost comparison at the $0.18/kWh U.S. electricity average
+			and $1.45/therm natural gas benchmark (UEF 0.92 electric tank vs UEF 0.62
+			gas tank vs UEF 3.30 hybrid heat pump):
+		</p>
+		<div class="wt-table-wrap">
+			<table class="wt-table">
+				<thead>
+					<tr>
+						<th>Household Size</th>
+						<th>Daily Hot Water</th>
+						<th>Standard Electric</th>
+						<th>Natural Gas Tank</th>
+						<th>Hybrid Heat Pump</th>
+						<th>Annual Savings (vs Electric)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>1 to 2 People</td>
+						<td>40 gal/day</td>
+						<td>$454 / yr</td>
+						<td>$185 / yr</td>
+						<td>$127 / yr</td>
+						<td>$327 / yr</td>
+					</tr>
+					<tr>
+						<td>3 to 4 People</td>
+						<td>65 gal/day</td>
+						<td>$737 / yr</td>
+						<td>$301 / yr</td>
+						<td>$206 / yr</td>
+						<td>$532 / yr</td>
+					</tr>
+					<tr>
+						<td>5+ People</td>
+						<td>90 gal/day</td>
+						<td>$1,021 / yr</td>
+						<td>$416 / yr</td>
+						<td>$285 / yr</td>
+						<td>$736 / yr</td>
+					</tr>
+					<tr>
+						<td>Heavy Usage / Teens</td>
+						<td>115 gal/day</td>
+						<td>$1,305 / yr</td>
+						<td>$532 / yr</td>
+						<td>$364 / yr</td>
+						<td>$941 / yr</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div slot="tips">
+		<h2>Practical Buying Checks Before Switching</h2>
+		<ul>
+			<li>
+				<strong>Account for room air volume:</strong> A hybrid unit cools and
+				dehumidifies the surrounding space by 2 to 5 degrees F. Unfinished
+				basements, utility rooms, and warm garages are ideal; tiny sealed
+				closets need louvered doors or exhaust ducting.
+			</li>
+			<li>
+				<strong>Size up one tank tier if you use TOU scheduling:</strong> Moving
+				from a 50-gallon to a 65-gallon hybrid tank lets you pre-heat water
+				during cheap off-peak hours (using a mixing valve) and coast through
+				expensive 4 PM to 9 PM peak periods without triggering resistance coils.
+			</li>
+			<li>
+				<strong>Verify utility instant rebates first:</strong> Many electric
+				utilities offer $500 to $1,200 instant point-of-sale rebates through
+				participating distributors, which lowers upfront cost immediately
+				instead of waiting for tax season.
+			</li>
+		</ul>
+	</div>
+</ToolLayout>
+
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("hpwh-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
+
+		var rateEl = document.getElementById("hpwh-rate");
+		var stateEl = document.getElementById("hpwh-state");
+		var galEl = document.getElementById("hpwh-gal");
+		var uefEl = document.getElementById("hpwh-uef");
+		var gasRow = document.getElementById("hpwh-gas-row");
+		var gasRateEl = document.getElementById("hpwh-gas-rate");
+		var upfrontEl = document.getElementById("hpwh-upfront");
+		var rebateEl = document.getElementById("hpwh-rebate");
+
+		var oldTabs = Array.from(
+			document.querySelectorAll("#hpwh-old-tabs .wt-tab-btn")
+		);
+		var galBtns = Array.from(
+			document.querySelectorAll("#hpwh-gal-presets .wt-preset-btn")
+		);
+		var rebateBtns = Array.from(
+			document.querySelectorAll("#hpwh-rebate-presets .wt-preset-btn")
+		);
+
+		var rateBadge = document.getElementById("hpwh-rate-badge");
+		var heroBox = document.getElementById("hpwh-hero");
+		var heroLabel = document.getElementById("hpwh-hero-label");
+		var outSavings = document.getElementById("hpwh-out-savings");
+		var outPaybackSub = document.getElementById("hpwh-out-payback-sub");
+		var chartEl = document.getElementById("hpwh-chart");
+		var chartSub = document.getElementById("hpwh-chart-sub");
+		var legOld = document.getElementById("hpwh-leg-old");
+
+		var oldLabel = document.getElementById("hpwh-old-label");
+		var outOldYr = document.getElementById("hpwh-out-old-yr");
+		var outOldUse = document.getElementById("hpwh-out-old-use");
+		var outHpYr = document.getElementById("hpwh-out-hp-yr");
+		var outHpUse = document.getElementById("hpwh-out-hp-use");
+		var outPayback = document.getElementById("hpwh-out-payback");
+		var outNetCost = document.getElementById("hpwh-out-net-cost");
+		var out10yr = document.getElementById("hpwh-out-10yr");
+		var noteBox = document.getElementById("hpwh-note");
+
+		var oldType = "electric";
+		var lastExport = { summary: "", params: {} };
+
+		// Apply URL params if shared link opened
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("old") === "gas") {
+			oldType = "gas";
+		}
+		if (qs.get("gal") && Number.isFinite(parseFloat(qs.get("gal")))) {
+			galEl.value = qs.get("gal");
+		}
+		if (qs.get("uef") && uefEl.querySelector('option[value="' + qs.get("uef") + '"]')) {
+			uefEl.value = qs.get("uef");
+		}
+		if (qs.get("gas") && Number.isFinite(parseFloat(qs.get("gas")))) {
+			gasRateEl.value = qs.get("gas");
+		}
+		if (qs.get("upfront") && Number.isFinite(parseFloat(qs.get("upfront")))) {
+			upfrontEl.value = qs.get("upfront");
+		}
+		if (qs.get("rebate") && Number.isFinite(parseFloat(qs.get("rebate")))) {
+			rebateEl.value = qs.get("rebate");
+		}
+
+		function syncOldTabUI() {
+			oldTabs.forEach(function (t) {
+				var active = t.getAttribute("data-old") === oldType;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+			gasRow.hidden = oldType !== "gas";
+		}
+
+		function fmtUsd(n) {
+			var abs = Math.abs(Math.round(n));
+			return "$" + abs.toLocaleString("en-US");
+		}
+
+		function renderChart(oldAnnual, hpAnnual, netUpfront, paybackYrs) {
+			var W = 440;
+			var H = 162;
+			var padL = 44;
+			var padR = 54;
+			var padT = 18;
+			var padB = 24;
+			var plotW = W - padL - padR;
+			var plotH = H - padT - padB;
+
+			var old10 = oldAnnual * 10;
+			var hp10 = netUpfront + hpAnnual * 10;
+			var maxVal = Math.max(old10, hp10, 1000) * 1.1;
+
+			var xOf = function (yr) {
+				return padL + (yr / 10) * plotW;
+			};
+			var yOf = function (val) {
+				return padT + plotH - (val / maxVal) * plotH;
+			};
+
+			var svgParts = [];
+
+			// Horizontal gridlines (0%, 50%, 100%)
+			[0, 0.5, 1].forEach(function (frac) {
+				var val = maxVal * frac;
+				var y = yOf(val);
+				svgParts.push(
+					'<line x1="' +
+						padL +
+						'" y1="' +
+						y.toFixed(1) +
+						'" x2="' +
+						(W - padR) +
+						'" y2="' +
+						y.toFixed(1) +
+						'" stroke="var(--borderLight)" stroke-width="1" />'
+				);
+				var lbl =
+					val >= 1000
+						? "$" + (val / 1000).toFixed(1).replace(/\.0$/, "") + "k"
+						: "$" + Math.round(val);
+				svgParts.push(
+					'<text x="' +
+						(padL - 6) +
+						'" y="' +
+						(y + 3.5).toFixed(1) +
+						'" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">' +
+						lbl +
+						"</text>"
+				);
+			});
+
+			// X-axis labels
+			[0, 2, 4, 6, 8, 10].forEach(function (yr) {
+				var x = xOf(yr);
+				svgParts.push(
+					'<text x="' +
+						x.toFixed(1) +
+						'" y="' +
+						(H - 6) +
+						'" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">Yr ' +
+						yr +
+						"</text>"
+				);
+			});
+
+			// Old tank cumulative line (starts at 0)
+			var oldX0 = xOf(0);
+			var oldY0 = yOf(0);
+			var oldX10 = xOf(10);
+			var oldY10 = yOf(old10);
+
+			svgParts.push(
+				'<line x1="' +
+					oldX0.toFixed(1) +
+					'" y1="' +
+					oldY0.toFixed(1) +
+					'" x2="' +
+					oldX10.toFixed(1) +
+					'" y2="' +
+					oldY10.toFixed(1) +
+					'" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="5 3" />'
+			);
+
+			// Heat pump cumulative line (starts at netUpfront)
+			var hpX0 = xOf(0);
+			var hpY0 = yOf(netUpfront);
+			var hpX10 = xOf(10);
+			var hpY10 = yOf(hp10);
+
+			svgParts.push(
+				'<line x1="' +
+					hpX0.toFixed(1) +
+					'" y1="' +
+					hpY0.toFixed(1) +
+					'" x2="' +
+					hpX10.toFixed(1) +
+					'" y2="' +
+					hpY10.toFixed(1) +
+					'" stroke="var(--primary)" stroke-width="2.5" />'
+			);
+
+			// End dots and labels
+			var labelGap = Math.abs(oldY10 - hpY10) < 14;
+			var oldLblY = labelGap ? (oldY10 < hpY10 ? oldY10 - 5 : oldY10 + 11) : oldY10 + 3.5;
+			var hpLblY = labelGap ? (hpY10 <= oldY10 ? hpY10 - 5 : hpY10 + 11) : hpY10 + 3.5;
+
+			svgParts.push(
+				'<circle cx="' +
+					oldX10.toFixed(1) +
+					'" cy="' +
+					oldY10.toFixed(1) +
+					'" r="3.5" fill="var(--warning)" />'
+			);
+			svgParts.push(
+				'<text x="' +
+					(oldX10 + 6).toFixed(1) +
+					'" y="' +
+					oldLblY.toFixed(1) +
+					'" font-size="10.5" font-weight="600" fill="var(--warning)">' +
+					fmtUsd(old10) +
+					"</text>"
+			);
+
+			svgParts.push(
+				'<circle cx="' +
+					hpX10.toFixed(1) +
+					'" cy="' +
+					hpY10.toFixed(1) +
+					'" r="3.5" fill="var(--primary)" />'
+			);
+			svgParts.push(
+				'<text x="' +
+					(hpX10 + 6).toFixed(1) +
+					'" y="' +
+					hpLblY.toFixed(1) +
+					'" font-size="10.5" font-weight="600" fill="var(--primaryInk)">' +
+					fmtUsd(hp10) +
+					"</text>"
+			);
+
+			// Break-even marker if within 0..10 yrs
+			if (Number.isFinite(paybackYrs) && paybackYrs >= 0 && paybackYrs <= 10) {
+				var bx = xOf(paybackYrs);
+				var bCost = oldAnnual * paybackYrs;
+				var by = yOf(bCost);
+				svgParts.push(
+					'<line x1="' +
+						bx.toFixed(1) +
+						'" y1="' +
+						by.toFixed(1) +
+						'" x2="' +
+						bx.toFixed(1) +
+						'" y2="' +
+						yOf(0).toFixed(1) +
+						'" stroke="var(--success)" stroke-width="1.2" stroke-dasharray="3 2" />'
+				);
+				svgParts.push(
+					'<circle cx="' +
+						bx.toFixed(1) +
+						'" cy="' +
+						by.toFixed(1) +
+						'" r="4.5" fill="var(--surfaceCard)" stroke="var(--success)" stroke-width="2.2" />'
+				);
+				var tagX = bx > W - padR - 75 ? bx - 6 : bx + 6;
+				var anchor = bx > W - padR - 75 ? "end" : "start";
+				svgParts.push(
+					'<text x="' +
+						tagX.toFixed(1) +
+						'" y="' +
+						Math.max(13, by - 8).toFixed(1) +
+						'" text-anchor="' +
+						anchor +
+						'" font-size="10" font-weight="600" fill="var(--success)">Break-even Yr ' +
+						paybackYrs.toFixed(1) +
+						"</text>"
+				);
+			}
+
+			chartEl.innerHTML = svgParts.join("");
+		}
+
+		function calculate() {
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var gal = Math.min(300, Math.max(10, parseFloat(galEl.value) || 65));
+			var hpUef = Math.max(1.5, parseFloat(uefEl.value) || 3.3);
+			var gasRate = Math.max(0.2, parseFloat(gasRateEl.value) || 1.45);
+			var upfront = Math.max(0, parseFloat(upfrontEl.value) || 0);
+			var rebate = Math.max(0, parseFloat(rebateEl.value) || 0);
+
+			// DOE realistic residential thermal load: 8.34 lb/gal * 65 F rise * 365 days
+			var annualBtu = gal * 8.34 * 65 * 365;
+			var hpKwhYr = annualBtu / 3412 / hpUef;
+			var hpAnnualCost = hpKwhYr * rate;
+
+			var oldAnnualCost = 0;
+			var oldUseText = "";
+			if (oldType === "electric") {
+				var oldKwhYr = annualBtu / 3412 / 0.92;
+				oldAnnualCost = oldKwhYr * rate;
+				oldUseText = Math.round(oldKwhYr).toLocaleString("en-US") + " kWh/yr";
+				oldLabel.textContent = "Current Electric Tank";
+				legOld.textContent = "Standard Electric Tank";
+			} else {
+				var oldThermsYr = annualBtu / 100000 / 0.62;
+				oldAnnualCost = oldThermsYr * gasRate;
+				oldUseText = Math.round(oldThermsYr).toLocaleString("en-US") + " therms/yr";
+				oldLabel.textContent = "Current Gas Tank";
+				legOld.textContent = "Natural Gas Tank";
+			}
+
+			var annualSavings = oldAnnualCost - hpAnnualCost;
+			var netUpfront = Math.max(0, upfront - rebate);
+			var paybackYrs =
+				annualSavings > 1 ? netUpfront / annualSavings : Infinity;
+			var net10Yr = annualSavings * 10 - netUpfront;
+
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
+			outOldYr.textContent = fmtUsd(oldAnnualCost) + " / yr";
+			outOldUse.textContent = oldUseText;
+			outHpYr.textContent = fmtUsd(hpAnnualCost) + " / yr";
+			outHpUse.textContent =
+				Math.round(hpKwhYr).toLocaleString("en-US") + " kWh/yr";
+			outNetCost.textContent = "Net upfront: " + fmtUsd(netUpfront);
+
+			heroBox.classList.remove("is-success", "is-warning");
+			noteBox.classList.remove("is-success", "is-warning");
+
+			if (annualSavings > 0) {
+				heroBox.classList.add("is-success");
+				heroLabel.textContent = "Estimated Annual Energy Savings";
+				outSavings.textContent = fmtUsd(annualSavings) + " / yr";
+				if (netUpfront === 0) {
+					outPayback.textContent = "Immediate";
+					chartSub.textContent = "Incentives cover upfront difference";
+					outPaybackSub.textContent =
+						"Immediate payback · 10-yr net gain: +" + fmtUsd(net10Yr);
+				} else {
+					outPayback.textContent =
+						paybackYrs <= 25 ? paybackYrs.toFixed(1) + " yrs" : "25+ yrs";
+					chartSub.textContent =
+						paybackYrs <= 10
+							? "Break-even at Year " + paybackYrs.toFixed(1)
+							: "Break-even beyond 10 years";
+					outPaybackSub.textContent =
+						"Payback in " +
+						paybackYrs.toFixed(1) +
+						" years (after " +
+						fmtUsd(rebate) +
+						" rebates) · 10-yr net: " +
+						(net10Yr >= 0 ? "+" : "-") +
+						fmtUsd(net10Yr);
+				}
+			} else {
+				heroBox.classList.add("is-warning");
+				heroLabel.textContent = "Annual Operating Cost Difference";
+				outSavings.textContent = "-" + fmtUsd(annualSavings) + " / yr";
+				outPayback.textContent = "No Payback";
+				chartSub.textContent = "Gas costs less at current $/kWh";
+				outPaybackSub.textContent =
+					"Try clicking Off-Peak TOU above to test scheduled overnight water heating";
+			}
+
+			out10yr.textContent = (net10Yr >= 0 ? "+" : "-") + fmtUsd(net10Yr);
+
+			if (oldType === "gas" && annualSavings <= 25) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"High electric-to-gas rate ratio ($" +
+					rate.toFixed(2) +
+					"/kWh vs $" +
+					gasRate.toFixed(2) +
+					"/therm): Natural gas is cheaper on flat rates here. Click the Off-Peak TOU button above to see savings if you schedule a hybrid tank overnight or pair it with rooftop solar.";
+			} else if (net10Yr >= 2000) {
+				noteBox.classList.add("is-success");
+				var pctCut =
+					oldAnnualCost > 0
+						? Math.round((annualSavings / oldAnnualCost) * 100)
+						: 0;
+				noteBox.textContent =
+					"High-return upgrade: Cuts water-heating bills by roughly " +
+					pctCut +
+					"% (" +
+					fmtUsd(annualSavings) +
+					"/yr) and delivers +" +
+					fmtUsd(net10Yr) +
+					" net over 10 years while passively dehumidifying your basement or garage.";
+			} else {
+				noteBox.textContent =
+					"Moderate payback: Check your local electric utility portal for $500 to $1,200 instant heat pump water heater rebates before purchasing.";
+			}
+
+			renderChart(oldAnnualCost, hpAnnualCost, netUpfront, paybackYrs);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Heat Pump Water Heater Estimate\n" +
+					"Replacing: " +
+					(oldType === "electric" ? "Standard Electric Tank" : "Natural Gas Tank") +
+					" | Hot Water: " +
+					gal +
+					" gal/day | Electric Rate: $" +
+					rate.toFixed(2) +
+					"/kWh\n" +
+					"Current Annual Cost: " +
+					fmtUsd(oldAnnualCost) +
+					"/yr vs Hybrid Heat Pump: " +
+					fmtUsd(hpAnnualCost) +
+					"/yr\n" +
+					"Annual Savings: " +
+					(annualSavings >= 0 ? "+" : "-") +
+					fmtUsd(annualSavings) +
+					"/yr | Net Upfront: " +
+					fmtUsd(netUpfront) +
+					" | Payback: " +
+					outPayback.textContent +
+					" | 10-Yr Net: " +
+					out10yr.textContent,
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					old: oldType,
+					gal: gal,
+					uef: hpUef.toFixed(2),
+					gas: oldType === "gas" ? gasRate.toFixed(2) : "",
+					upfront: upfront,
+					rebate: rebate,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
+			if (aff) {
+				aff.render(
+					"hpwh-affiliate-slot",
+					[
+						{
+							id: "wholeHomeMonitor",
+							reason:
+								"Verify exact 240V water heater kWh draw before and after upgrading to confirm your real monthly savings.",
+						},
+						{
+							id: "waterHeaterBlanket",
+							reason:
+								"Keeping your existing tank for another year? Adding an insulation jacket and hot pipe wrap cuts standby heat loss immediately.",
+						},
+					],
+					"Matched Water Heater Efficiency & Panel Monitoring Gear"
+				);
+			}
+		}
+
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		oldTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				oldType = tab.getAttribute("data-old") === "gas" ? "gas" : "electric";
+				syncOldTabUI();
+				calculate();
+			});
+		});
+
+		galBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				galBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				galEl.value = btn.getAttribute("data-gal") || "65";
+				calculate();
+			});
+		});
+
+		rebateBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				rebateBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				rebateEl.value = btn.getAttribute("data-rebate") || "700";
+				calculate();
+			});
+		});
+
+		[rateEl, galEl, gasRateEl, upfrontEl, rebateEl].forEach(function (el) {
+			el.addEventListener("input", function () {
+				if (el === galEl) {
+					galBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
+				}
+				if (el === rebateEl) {
+					rebateBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
+				}
+				calculate();
+			});
+		});
+
+		uefEl.addEventListener("change", calculate);
+
+		syncOldTabUI();
+		calculate();
+	})();
+</script>

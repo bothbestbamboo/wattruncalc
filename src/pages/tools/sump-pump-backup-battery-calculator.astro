@@ -1,37 +1,42 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How long does a 100Ah battery run a sump pump during a storm outage?",
 		answer:
-			"It depends heavily on battery chemistry and how often water refills the pit. A 12V 100Ah lead-acid or AGM battery only offers about 600 usable Wh (at 50% safe discharge), which runs a 1/2 HP pump (950W, 20-second cycles every 10 minutes) for roughly 11 to 13 hours. Switching to a 12V 100Ah LiFePO4 battery (~1,216 usable Wh) nearly doubles storm protection to 22 to 26 hours.",
+			"Runtime depends heavily on battery chemistry and how fast groundwater refills the pit. A 12V 100Ah AGM lead-acid battery only provides about 600 usable Wh at a safe 50% depth of discharge (roughly 510Wh after AC inverter loss), running a 1/2 HP AC pump (950W, 20-second cycles every 10 minutes) for about 11.7 hours. Upgrading to a 12V 100Ah LiFePO4 battery (roughly 1,034 usable AC Wh) doubles storm protection to nearly 24 hours.",
 	},
 	{
 		question: "Can a portable power station run a primary 120V AC sump pump?",
 		answer:
-			"Yes, provided the station's AC inverter handles the sump pump's high motor starting surge (typically 1,800W to 2,600W for a 1/2 HP pump) and supports fast UPS/EPS pass-through if left unattended. Keep in mind that leaving the AC inverter idle continuously draws 12W to 20W even between pump cycles.",
+			"Yes, provided the power station's AC inverter clears the pump's high locked-rotor motor starting surge (typically 1,800W to 2,600W for a 1/2 HP pump) and supports automatic EPS/UPS pass-through if left unattended. Keep in mind that leaving the AC inverter awake draws 12W to 20W continuously even between pump cycles.",
 	},
 	{
 		question: "Why do dedicated 12V DC backup sump pumps last so much longer on battery?",
 		answer:
-			"Dedicated 12V DC backup systems skip the 120V AC inverter entirely, eliminating both the 15% conversion loss and the 12W to 20W continuous inverter idle drain while waiting for water to rise. That lets a single deep-cycle battery protect a basement for 24 to 72+ hours.",
+			"Dedicated 12V DC backup systems bypass the 120V AC inverter entirely, eliminating both the 15% AC conversion loss and the 12W to 20W continuous inverter standby drain while waiting for water to rise. That allows a single 100Ah LiFePO4 battery to protect a basement for 48 to 100+ hours during extended outages.",
 	},
 	{
-		question: "How often does a sump pump typically cycle during heavy rain?",
+		question: "How does vertical lift height (discharge head) affect sump pump battery life?",
 		answer:
-			"During light groundwater seepage, a sump pump may cycle once every 20 to 60 minutes. During a heavy thunderstorm or spring snowmelt, high water tables can trigger a 15 to 30 second pump cycle every 2 to 5 minutes, rapidly draining undersized AGM batteries.",
+			"Pumping water higher up out of a deep basement pit (12 to 15 feet of vertical lift plus elbows) lowers gallons-per-minute flow rate, forcing the pump to stay on 15% to 25% longer per cycle to empty the pit. Always verify your check valve seals tightly so discharged pipe water never falls back into the basin.",
 	},
 ];
 ---
 
-<ToolLayout slug="sump-pump-backup-battery-calculator" faqs={faqs}>
+<ToolLayout
+	slug="sump-pump-backup-battery-calculator"
+	intro="Calculate basement sump pump storm protection hours and total pump cycles across AGM, LiFePO4, portable power stations, and dedicated 12V DC backup pumps with motor surge checks."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="sp-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Sump Pump &amp; Storm Cycle Inputs</span>
-				<span class="wt-label-hint">AGM vs LiFePO4 vs Power Station</span>
+				<span>1. Sump Pump, Lift &amp; Storm Cycle</span>
+				<span class="wt-label-hint">AGM vs LiFePO4 vs DC Backup</span>
 			</div>
 
 			<div class="wt-field">
@@ -62,7 +67,7 @@ const faqs: FaqItem[] = [
 						data-surge="2600"
 						data-dc="false"
 					>
-						3/4 HP AC (1250W)
+						3/4 HP AC (1,250W)
 					</button>
 					<button
 						type="button"
@@ -71,7 +76,7 @@ const faqs: FaqItem[] = [
 						data-surge="3200"
 						data-dc="false"
 					>
-						1 HP AC (1500W)
+						1 HP AC (1,500W)
 					</button>
 					<button
 						type="button"
@@ -80,7 +85,7 @@ const faqs: FaqItem[] = [
 						data-surge="300"
 						data-dc="true"
 					>
-						12V DC Backup Pump (220W)
+						12V DC Backup (220W)
 					</button>
 				</div>
 			</div>
@@ -107,7 +112,7 @@ const faqs: FaqItem[] = [
 						<input
 							id="sp-cap"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="100"
 							min="20"
 							max="10000"
@@ -119,14 +124,14 @@ const faqs: FaqItem[] = [
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="sp-watts">Pump Running Watts (W)</label>
+					<label class="wt-label" for="sp-watts">Pump Watts</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sp-watts"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="950"
 							min="100"
 							max="2500"
@@ -138,12 +143,12 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="sp-run-sec">Seconds per Pump Cycle</label>
+					<label class="wt-label" for="sp-run-sec">Sec / Cycle</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sp-run-sec"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="20"
 							min="5"
 							max="180"
@@ -153,19 +158,31 @@ const faqs: FaqItem[] = [
 						<span class="wt-affix wt-affix--right">sec</span>
 					</div>
 				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="sp-lift">Vertical Lift</label>
+					<select id="sp-lift" class="wt-select">
+						<option value="0.85">Shallow (5 to 7 ft)</option>
+						<option value="1.00" selected>Standard (8 to 10 ft)</option>
+						<option value="1.20">Deep Pit (12 to 15 ft)</option>
+					</select>
+				</div>
 			</div>
 
 			<div class="wt-field">
-				<label class="wt-label" for="sp-interval">Storm Severity (Minutes Between Cycles)</label>
-				<div class="wt-presets" id="sp-storm-presets" style="margin-bottom: 0.45rem;">
+				<div class="wt-label-row">
+					<label class="wt-label" for="sp-interval">Storm Severity (Minutes Between Cycles)</label>
+					<span class="wt-label-hint" id="sp-cph-hint">6.0 cycles/hr</span>
+				</div>
+				<div class="wt-presets" id="sp-storm-presets" style="margin-bottom:0.35rem;">
 					<button type="button" class="wt-preset-btn" data-int="3">
-						Heavy Downpour (Every 3 min)
+						Heavy Downpour (3 min)
 					</button>
 					<button type="button" class="wt-preset-btn is-active" data-int="10">
-						Moderate Rain (Every 10 min)
+						Moderate Rain (10 min)
 					</button>
 					<button type="button" class="wt-preset-btn" data-int="30">
-						Light Seepage (Every 30 min)
+						Light Seepage (30 min)
 					</button>
 				</div>
 				<div class="wt-input-wrap">
@@ -187,15 +204,32 @@ const faqs: FaqItem[] = [
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
 				<span>2. Basement Outage Protection</span>
-				<span class="wt-label-hint" id="sp-mode-badge">AC Inverter (85%)</span>
+				<span class="wt-label-hint" id="sp-mode-badge">120V AC Inverter (85%)</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label">Estimated Storm Protection Time</div>
-				<div class="wt-result-value" id="sp-out-hours">23.6 hours</div>
+			<div class="wt-result-hero" id="sp-hero">
+				<div class="wt-result-label">Estimated Storm Protection Window</div>
+				<div class="wt-result-value" id="sp-out-hours">23.7 hours</div>
 				<div class="wt-result-sub" id="sp-out-cycles">
-					About 141 pump cycles before battery depletion
+					About 142 pump cycles before battery depletion
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: Backup Architecture Storm Protection Comparison -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Storm Protection by Backup Architecture (Same Rain Rate)</span>
+					<span class="wt-viz-sub" id="sp-viz-sub">24h storm target line</span>
+				</div>
+				<svg
+					id="sp-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 148"
+					role="img"
+					aria-label="Horizontal bar chart comparing storm protection hours across 100Ah AGM, 100Ah LiFePO4, 2,048Wh power station, and a dedicated 12V DC backup sump pump"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
@@ -207,15 +241,15 @@ const faqs: FaqItem[] = [
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Energy per Pump Cycle</span>
 					<span class="wt-stat-val" id="sp-out-wh-cycle">5.28 Wh</span>
-					<span class="wt-stat-note" id="sp-out-cph">6.0 cycles/hour</span>
+					<span class="wt-stat-note" id="sp-out-eff-sec">20s effective run</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Continuous Pump-Only Time</span>
+					<span class="wt-stat-label">Continuous Pump-Only</span>
 					<span class="wt-stat-val" id="sp-out-cont">65 mins</span>
 					<span class="wt-stat-note">If running non-stop</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Min. Inverter Surge Needed</span>
+					<span class="wt-stat-label">Min. Inverter Surge</span>
 					<span class="wt-stat-val" id="sp-out-surge">2,000 W+</span>
 					<span class="wt-stat-note">To clear motor startup</span>
 				</div>
@@ -227,15 +261,17 @@ const faqs: FaqItem[] = [
 					<strong id="sp-out-avg-w">31.7W pump + 12W standby</strong>
 				</li>
 				<li>
-					<span>12V 100Ah AGM Comparison (50% Safe DoD)</span>
-					<strong id="sp-out-agm-cmp">11.7 hours</strong>
+					<span>LiFePO4 Advantage vs Same-Size AGM</span>
+					<strong id="sp-out-agm-cmp">2.0x runtime (+12.0 hrs)</strong>
 				</li>
 			</ul>
 
 			<div class="wt-note-banner" id="sp-note">
-				Verify your backup inverter's surge rating exceeds your pump's locked-rotor
-				startup amps before storm season.
+				Verify your backup inverter's surge rating exceeds your pump's
+				locked-rotor startup amps before storm season.
 			</div>
+
+			<ResultToolbar calcId="sp-calc" printLabel="Print Storm Plan" />
 		</div>
 	</div>
 
@@ -253,19 +289,20 @@ const faqs: FaqItem[] = [
 
 	<div slot="formula">
 		<p>
-			Sump pumps run in short, high-current bursts separated by idle wait
-			periods. Both the active pumping energy and the inverter's standby draw
-			between cycles determine how many storm hours your battery survives:
+			Sump pumps run in brief, high-current bursts separated by idle wait
+			periods. Both active pumping energy and the backup inverter's constant
+			standby draw between cycles determine how long your basement stays dry:
 		</p>
 		<div class="wt-formula-box">
-			Wh per Pump Cycle = Pump Watts x (Run Seconds / 3,600)<br />
+			Effective Run Seconds = Base Cycle Seconds x Lift Height Factor (0.85 to 1.20)<br />
+			Wh per Pump Cycle = Pump Watts x (Effective Run Seconds / 3,600)<br />
 			Average Pump Load (W) = Wh per Cycle x (60 / Interval Minutes)<br />
-			Usable Output Wh = Rated Wh x Safe Depth of Discharge x Inverter Efficiency<br />
-			Storm Protection Hours = Usable Output Wh / (Average Pump Load + Standby W)
+			Usable Output (Wh) = Rated Wh x Safe Depth of Discharge x Conversion Efficiency<br />
+			Storm Protection Hours = Usable Output (Wh) / (Average Pump Load + Standby W)
 		</div>
 		<p>
 			Want a fuel generator to recharge your sump pump battery during a
-			multi-day storm while also powering your furnace and fridge? Size the full
+			multi-day storm while also running your furnace and fridge? Size your full
 			panel in our
 			<a href="/tools/backup-generator-wattage-calculator/">backup generator wattage calculator</a>.
 		</p>
@@ -273,16 +310,16 @@ const faqs: FaqItem[] = [
 
 	<div slot="reference">
 		<p>
-			Storm outage protection hours for a typical 1/2 HP AC sump pump (950W,
-			20-second cycle, 85% inverter efficiency + 12W standby) across battery
-			setups:
+			Storm outage protection hours for a standard 1/2 HP AC sump pump (950W,
+			20-second cycle, 8 to 10 ft lift, 85% AC inverter + 12W standby) across
+			popular backup setups:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
 						<th>Battery Backup Setup</th>
-						<th>Usable AC Output</th>
+						<th>Usable Output</th>
 						<th>Heavy Rain (3 min)</th>
 						<th>Moderate (10 min)</th>
 						<th>Light Seepage (30 min)</th>
@@ -291,31 +328,31 @@ const faqs: FaqItem[] = [
 				<tbody>
 					<tr>
 						<td>12V 100Ah AGM Lead-Acid (50% DoD)</td>
-						<td>510 Wh</td>
+						<td>510 Wh AC</td>
 						<td>4.3 hrs (86 cycles)</td>
 						<td>11.7 hrs (70 cycles)</td>
 						<td>22.6 hrs (45 cycles)</td>
 					</tr>
 					<tr>
 						<td>12V 100Ah LiFePO4 (95% DoD)</td>
-						<td>1,034 Wh</td>
+						<td>1,034 Wh AC</td>
 						<td>8.8 hrs (175 cycles)</td>
-						<td>23.6 hrs (141 cycles)</td>
+						<td>23.7 hrs (142 cycles)</td>
 						<td>45.8 hrs (91 cycles)</td>
 					</tr>
 					<tr>
 						<td>2,048 Wh LiFePO4 Power Station</td>
-						<td>1,741 Wh</td>
-						<td>14.8 hrs (296 cycles)</td>
-						<td>39.8 hrs (239 cycles)</td>
-						<td>77.1 hrs (154 cycles)</td>
+						<td>1,741 Wh AC</td>
+						<td>14.4 hrs (288 cycles)</td>
+						<td>37.3 hrs (224 cycles)</td>
+						<td>68.1 hrs (136 cycles)</td>
 					</tr>
 					<tr>
 						<td>Dedicated 12V DC Backup Pump + 100Ah LiFePO4</td>
-						<td>1,216 Wh (no inverter)</td>
-						<td>48+ hrs (900+ cycles)</td>
-						<td>140+ hrs</td>
-						<td>300+ hrs</td>
+						<td>1,167 Wh DC</td>
+						<td>33+ hrs (660+ cycles)</td>
+						<td>99+ hrs</td>
+						<td>230+ hrs</td>
 					</tr>
 				</tbody>
 			</table>
@@ -323,80 +360,212 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initSumpPumpCalc() {
-		const root = document.getElementById("sp-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("sp-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const battTypeEl = document.getElementById(
-			"sp-batt-type",
-		) as HTMLSelectElement;
-		const capEl = document.getElementById("sp-cap") as HTMLInputElement;
-		const capLabel = document.getElementById("sp-cap-label")!;
-		const capUnit = document.getElementById("sp-cap-unit")!;
-		const wattsEl = document.getElementById("sp-watts") as HTMLInputElement;
-		const runSecEl = document.getElementById("sp-run-sec") as HTMLInputElement;
-		const intervalEl = document.getElementById(
-			"sp-interval",
-		) as HTMLInputElement;
+		var battTypeEl = document.getElementById("sp-batt-type");
+		var capEl = document.getElementById("sp-cap");
+		var capLabel = document.getElementById("sp-cap-label");
+		var capUnit = document.getElementById("sp-cap-unit");
+		var wattsEl = document.getElementById("sp-watts");
+		var runSecEl = document.getElementById("sp-run-sec");
+		var liftEl = document.getElementById("sp-lift");
+		var intervalEl = document.getElementById("sp-interval");
+		var cphHint = document.getElementById("sp-cph-hint");
 
-		const pumpBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#sp-pump-presets .wt-preset-btn",
-			),
+		var pumpBtns = Array.from(
+			document.querySelectorAll("#sp-pump-presets .wt-preset-btn")
 		);
-		const stormBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#sp-storm-presets .wt-preset-btn",
-			),
+		var stormBtns = Array.from(
+			document.querySelectorAll("#sp-storm-presets .wt-preset-btn")
 		);
 
-		const modeBadge = document.getElementById("sp-mode-badge")!;
-		const outHours = document.getElementById("sp-out-hours")!;
-		const outCycles = document.getElementById("sp-out-cycles")!;
-		const outUsable = document.getElementById("sp-out-usable")!;
-		const outRated = document.getElementById("sp-out-rated")!;
-		const outWhCycle = document.getElementById("sp-out-wh-cycle")!;
-		const outCph = document.getElementById("sp-out-cph")!;
-		const outCont = document.getElementById("sp-out-cont")!;
-		const outSurge = document.getElementById("sp-out-surge")!;
-		const outAvgW = document.getElementById("sp-out-avg-w")!;
-		const outAgmCmp = document.getElementById("sp-out-agm-cmp")!;
-		const noteBox = document.getElementById("sp-note")!;
+		var modeBadge = document.getElementById("sp-mode-badge");
+		var heroBox = document.getElementById("sp-hero");
+		var outHours = document.getElementById("sp-out-hours");
+		var outCycles = document.getElementById("sp-out-cycles");
+		var vizSub = document.getElementById("sp-viz-sub");
+		var chartEl = document.getElementById("sp-chart");
 
-		let isDcPump = false;
-		let surgeWatts = 2000;
+		var outUsable = document.getElementById("sp-out-usable");
+		var outRated = document.getElementById("sp-out-rated");
+		var outWhCycle = document.getElementById("sp-out-wh-cycle");
+		var outEffSec = document.getElementById("sp-out-eff-sec");
+		var outCont = document.getElementById("sp-out-cont");
+		var outSurge = document.getElementById("sp-out-surge");
+		var outAvgW = document.getElementById("sp-out-avg-w");
+		var outAgmCmp = document.getElementById("sp-out-agm-cmp");
+		var noteBox = document.getElementById("sp-note");
 
-		function syncBattUnitUI() {
-			const t = battTypeEl.value;
+		var isDcPump = false;
+		var surgeWatts = 2000;
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL share params
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("bt") && battTypeEl.querySelector('option[value="' + qs.get("bt") + '"]')) {
+			battTypeEl.value = qs.get("bt");
+		}
+		if (qs.get("cap") && Number.isFinite(parseFloat(qs.get("cap")))) capEl.value = qs.get("cap");
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) wattsEl.value = qs.get("w");
+		if (qs.get("sec") && Number.isFinite(parseFloat(qs.get("sec")))) runSecEl.value = qs.get("sec");
+		if (qs.get("int") && Number.isFinite(parseFloat(qs.get("int")))) intervalEl.value = qs.get("int");
+		if (qs.get("lift") && liftEl.querySelector('option[value="' + qs.get("lift") + '"]')) {
+			liftEl.value = qs.get("lift");
+		}
+		if (qs.get("dc") === "1") {
+			isDcPump = true;
+			surgeWatts = 300;
+		}
+
+		function syncBattUnitUI(autoDefault) {
+			var t = battTypeEl.value;
 			if (t === "station") {
 				capLabel.textContent = "Power Station Capacity (Wh)";
 				capUnit.textContent = "Wh";
-				if ((parseFloat(capEl.value) || 0) < 300) {
+				if (autoDefault && (parseFloat(capEl.value) || 0) < 300) {
 					capEl.value = "2048";
 				}
 			} else {
 				capLabel.textContent = "Battery Capacity (Ah at 12V)";
 				capUnit.textContent = "Ah";
-				if ((parseFloat(capEl.value) || 0) > 600) {
+				if (autoDefault && (parseFloat(capEl.value) || 0) > 600) {
 					capEl.value = "100";
 				}
 			}
 		}
 
+		function fmtHrsShort(h) {
+			if (h >= 120) return Math.round(h) + "h";
+			return h.toFixed(1) + "h";
+		}
+
+		function renderChart(currentHrs, agmHrs, lfpHrs, stationHrs, dcPumpHrs, battType, dcSelected) {
+			var W = 440;
+			var H = 148;
+			var labelW = 148;
+			var valW = 54;
+			var trackW = W - labelW - valW - 8;
+
+			var rows = [
+				{
+					label: "100Ah AGM (50% DoD)",
+					val: agmHrs,
+					active: !dcSelected && battType === "agm",
+					color: "var(--warning)",
+				},
+				{
+					label: "100Ah LiFePO4 (95%)",
+					val: lfpHrs,
+					active: !dcSelected && battType === "lifepo4",
+					color: "var(--primary)",
+				},
+				{
+					label: "2,048Wh Power Station",
+					val: stationHrs,
+					active: !dcSelected && battType === "station",
+					color: "var(--primaryInk)",
+				},
+				{
+					label: "12V DC Pump + LiFePO4",
+					val: dcPumpHrs,
+					active: dcSelected,
+					color: "var(--success)",
+				},
+			];
+
+			// Cap visual bar ceiling so 24h reference line stays legible
+			var rawMax = Math.max(28, currentHrs, agmHrs, lfpHrs, stationHrs, Math.min(dcPumpHrs, 96));
+			var scaleMax = Math.min(100, Math.ceil(rawMax / 12) * 12);
+
+			var pxOf = function (hrs) {
+				return Math.max(3, Math.min(trackW, (hrs / scaleMax) * trackW));
+			};
+
+			var svg = [];
+
+			// 24h Storm Benchmark Vertical Line
+			var x24 = labelW + (Math.min(24, scaleMax) / scaleMax) * trackW;
+			svg.push(
+				'<line x1="' +
+					x24.toFixed(1) +
+					'" y1="6" x2="' +
+					x24.toFixed(1) +
+					'" y2="124" stroke="var(--headerColor)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65" />'
+			);
+			svg.push(
+				'<text x="' +
+					x24.toFixed(1) +
+					'" y="140" text-anchor="middle" font-size="10" font-weight="600" fill="var(--headerColor)">24h Storm Goal</text>'
+			);
+
+			rows.forEach(function (r, idx) {
+				var y = 10 + idx * 28;
+				var bw = pxOf(r.val);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 13) +
+						'" font-size="11" font-weight="' +
+						(r.active ? "600" : "500") +
+						'" fill="' +
+						(r.active ? "var(--headerColor)" : "var(--bodyTextColor)") +
+						'">' +
+						r.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						trackW +
+						'" height="15" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="15" rx="3" fill="' +
+						r.color +
+						'" opacity="' +
+						(r.active ? "1" : "0.68") +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 13) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						fmtHrsShort(r.val) +
+						"</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
+
 		function calculate() {
-			const battType = battTypeEl.value;
-			const cap = Math.max(10, parseFloat(capEl.value) || 100);
-			const watts = Math.max(80, parseFloat(wattsEl.value) || 950);
-			const runSec = Math.max(5, parseFloat(runSecEl.value) || 20);
-			const intervalMin = Math.max(1, parseFloat(intervalEl.value) || 10);
+			var battType = battTypeEl.value;
+			var cap = Math.max(10, parseFloat(capEl.value) || 100);
+			var watts = Math.max(80, parseFloat(wattsEl.value) || 950);
+			var baseSec = Math.max(5, parseFloat(runSecEl.value) || 20);
+			var liftFactor = parseFloat(liftEl.value) || 1.0;
+			var intervalMin = Math.max(1, parseFloat(intervalEl.value) || 10);
 
-			const invEff = isDcPump ? 0.96 : 0.85;
-			const standbyW = isDcPump ? 1.5 : 12;
+			var effSec = baseSec * liftFactor;
+			var invEff = isDcPump ? 0.96 : 0.85;
+			var standbyW = isDcPump ? 1.5 : 12;
 
-			let ratedWh = 0;
-			let usableWh = 0;
+			var ratedWh = 0;
+			var usableWh = 0;
 			if (battType === "agm") {
 				ratedWh = cap * 12;
 				usableWh = ratedWh * 0.5 * invEff;
@@ -408,52 +577,128 @@ const faqs: FaqItem[] = [
 				usableWh = ratedWh * invEff;
 			}
 
-			const whPerCycle = watts * (runSec / 3600);
-			const cyclesPerHr = 60 / intervalMin;
-			const avgPumpW = whPerCycle * cyclesPerHr;
-			const totalAvgW = avgPumpW + standbyW;
+			var whPerCycle = watts * (effSec / 3600);
+			var cyclesPerHr = 60 / intervalMin;
+			var avgPumpW = whPerCycle * cyclesPerHr;
+			var totalAvgW = avgPumpW + standbyW;
 
-			const protectionHrs = usableWh / totalAvgW;
-			const totalCycles = Math.floor(protectionHrs * cyclesPerHr);
-			const contMins = (usableWh / watts) * 60;
+			var protectionHrs = usableWh / totalAvgW;
+			var totalCycles = Math.floor(protectionHrs * cyclesPerHr);
+			var contMins = (usableWh / watts) * 60;
 
-			// Benchmark against standard 12V 100Ah AGM (50% DoD)
-			const agmUsable = 100 * 12 * 0.5 * invEff;
-			const agmHrs = agmUsable / totalAvgW;
+			// Benchmarks across 4 architectures at current storm interval
+			var acPumpAvgW = (isDcPump ? 950 * (effSec / 3600) : whPerCycle) * cyclesPerHr;
+			var agmHrs = (100 * 12 * 0.5 * 0.85) / (acPumpAvgW + 12);
+			var lfpHrs = (100 * 12.8 * 0.95 * 0.85) / (acPumpAvgW + 12);
+			var stationHrs = (2048 * 0.85) / (acPumpAvgW + 15);
+			// Dedicated 12V DC backup pump (220W, runs ~1.4x longer per pit empty due to lower GPM, 1.5W standby)
+			var dcSec = isDcPump ? effSec : effSec * 1.4;
+			var dcAvgW = 220 * (dcSec / 3600) * cyclesPerHr + 1.5;
+			var dcPumpHrs = (100 * 12.8 * 0.95 * 0.96) / dcAvgW;
 
+			cphHint.textContent = cyclesPerHr.toFixed(1) + " cycles/hr";
 			modeBadge.textContent = isDcPump
 				? "12V DC Direct (No AC Inverter)"
 				: "120V AC Inverter (85%)";
 			outHours.textContent =
 				protectionHrs >= 72
-					? `${protectionHrs.toFixed(0)} hrs (${(protectionHrs / 24).toFixed(1)} days)`
-					: `${protectionHrs.toFixed(1)} hours`;
-			outCycles.textContent = `About ${totalCycles.toLocaleString("en-US")} pump cycles before battery depletion`;
-			outUsable.textContent = `${Math.round(usableWh).toLocaleString("en-US")} Wh`;
-			outRated.textContent = `From ${Math.round(ratedWh).toLocaleString("en-US")} Wh rated`;
-			outWhCycle.textContent = `${whPerCycle.toFixed(2)} Wh`;
-			outCph.textContent = `${cyclesPerHr.toFixed(1)} cycles/hour`;
-			outCont.textContent = `${Math.round(contMins)} mins`;
+					? Math.round(protectionHrs) + " hrs (" + (protectionHrs / 24).toFixed(1) + " days)"
+					: protectionHrs.toFixed(1) + " hours";
+			outCycles.textContent =
+				"About " + totalCycles.toLocaleString("en-US") + " pump cycles before battery depletion";
+			vizSub.textContent =
+				protectionHrs >= 24
+					? "Meets 24h storm target"
+					: "Short of 24h target by " + (24 - protectionHrs).toFixed(1) + " hrs";
+
+			outUsable.textContent = Math.round(usableWh).toLocaleString("en-US") + " Wh";
+			outRated.textContent = "From " + Math.round(ratedWh).toLocaleString("en-US") + " Wh rated";
+			outWhCycle.textContent = whPerCycle.toFixed(2) + " Wh";
+			outEffSec.textContent = Math.round(effSec) + "s effective run/cycle";
+			outCont.textContent = Math.round(contMins) + " mins";
 			outSurge.textContent = isDcPump
 				? "12V DC (No AC surge)"
-				: `${Math.round(surgeWatts).toLocaleString("en-US")} W+`;
-			outAvgW.textContent = `${avgPumpW.toFixed(1)}W pump + ${standbyW}W standby`;
-			outAgmCmp.textContent = `${agmHrs.toFixed(1)} hours`;
+				: Math.round(surgeWatts).toLocaleString("en-US") + " W+";
+			outAvgW.textContent = avgPumpW.toFixed(1) + "W pump + " + standbyW + "W standby";
 
+			var lfpGain = Math.max(0, lfpHrs - agmHrs);
+			outAgmCmp.textContent =
+				"2.0x runtime (+" + lfpGain.toFixed(1) + " hrs)";
+
+			heroBox.classList.remove("is-warning", "is-success");
 			noteBox.classList.remove("is-warning", "is-success");
-			if (protectionHrs < 8) {
+			if (protectionHrs < 10) {
+				heroBox.classList.add("is-warning");
 				noteBox.classList.add("is-warning");
-				noteBox.textContent = `Short storm window (${protectionHrs.toFixed(1)} hrs): Heavy rain cycling drains this battery fast. Consider upgrading to a 100Ah+ LiFePO4 battery, a dedicated 12V DC backup pump, or a 2,048Wh station.`;
+				noteBox.textContent =
+					"Short storm window (" +
+					protectionHrs.toFixed(1) +
+					" hrs): Heavy rain cycling drains this battery quickly. Upgrading to a 100Ah+ LiFePO4 battery, a 2,048Wh power station, or a dedicated 12V DC backup sump pump dramatically extends flood protection.";
 			} else if (protectionHrs >= 24) {
+				heroBox.classList.add("is-success");
 				noteBox.classList.add("is-success");
-				noteBox.textContent = `Overnight + full-day buffer: ${protectionHrs.toFixed(1)} hours (${totalCycles} cycles) covers most major grid outages safely.`;
+				noteBox.textContent =
+					"Strong 24-hour+ flood protection: " +
+					protectionHrs.toFixed(1) +
+					" hours (" +
+					totalCycles +
+					" cycles) covers most major grid outages safely.";
 			} else {
 				noteBox.textContent =
-					"Tip: Keep a check valve in good condition above your sump pump so discharged water never flows back into the pit and doubles cycling frequency.";
+					"Tip: Inspect your sump discharge check valve before storm season—a leaking valve lets water fall back into the pit and doubles pump cycles.";
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderChart(
+				protectionHrs,
+				agmHrs,
+				lfpHrs,
+				stationHrs,
+				dcPumpHrs,
+				battType,
+				isDcPump
+			);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Sump Pump Battery Backup Plan\n" +
+					"Pump: " +
+					Math.round(watts) +
+					"W (" +
+					(isDcPump ? "12V DC" : "120V AC") +
+					") | Cycle: " +
+					Math.round(effSec) +
+					"s every " +
+					intervalMin +
+					" mins (" +
+					cyclesPerHr.toFixed(1) +
+					" cycles/hr)\n" +
+					"Battery: " +
+					battTypeEl.selectedOptions[0].textContent +
+					" (" +
+					cap +
+					" " +
+					capUnit.textContent +
+					", " +
+					Math.round(usableWh) +
+					" Wh usable)\n" +
+					"Estimated Protection: " +
+					outHours.textContent +
+					" (" +
+					totalCycles +
+					" cycles) | Min. Surge: " +
+					outSurge.textContent,
+				params: {
+					bt: battType,
+					cap: cap,
+					w: Math.round(watts),
+					sec: baseSec,
+					int: intervalMin,
+					lift: liftEl.value,
+					dc: isDcPump ? "1" : "",
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
 				if (battType === "station") {
 					aff.render(
@@ -461,15 +706,20 @@ const faqs: FaqItem[] = [
 						[
 							{
 								id: "powerStation2000",
-								reason: `A 2,048Wh LiFePO4 station with 2,400W AC output handles ${Math.round(surgeWatts)}W pump startup surge cleanly and runs roughly ${((2048 * 0.85) / totalAvgW).toFixed(1)} storm hours.`,
+								reason:
+									"A 2,048Wh LiFePO4 station with 2,400W AC output clears " +
+									Math.round(surgeWatts) +
+									"W pump startup surge cleanly and delivers roughly " +
+									stationHrs.toFixed(1) +
+									" storm hours.",
 							},
 							{
 								id: "sumpPumpBackupKit",
 								reason:
-									"For fully unattended automatic flood protection when you are away from home, pair a dedicated 12V DC backup sump system.",
+									"For unattended automatic flood protection when you are away from home, pair a dedicated 12V DC backup sump pump.",
 							},
 						],
-						"Matched High-Surge Power Stations & Automatic Backup Pumps",
+						"Matched High-Surge Power Stations & Automatic Backup Pumps"
 					);
 				} else {
 					aff.render(
@@ -477,61 +727,79 @@ const faqs: FaqItem[] = [
 						[
 							{
 								id: "lifepo4Battery100Ah",
-								reason: `A 12V 100Ah LiFePO4 battery delivers nearly double the usable cycles of an AGM lead-acid battery (${((1280 * 0.95 * invEff) / totalAvgW).toFixed(1)} hrs vs ${agmHrs.toFixed(1)} hrs).`,
+								reason:
+									"A 12V 100Ah LiFePO4 battery doubles usable storm hours over an AGM lead-acid battery (" +
+									lfpHrs.toFixed(1) +
+									" hrs vs " +
+									agmHrs.toFixed(1) +
+									" hrs).",
 							},
 							{
 								id: "sumpPumpBackupKit",
 								reason:
-									"Dedicated automatic battery backup sump pump kit eliminates AC inverter losses and triggers automatically if your primary pump or power fails.",
+									"Dedicated 12V DC automatic backup sump pump eliminates AC inverter standby loss and kicks in automatically during outages.",
 							},
 						],
-						"Matched Deep-Cycle LiFePO4 Batteries & Backup Sump Systems",
+						"Matched Deep-Cycle LiFePO4 Batteries & Backup Sump Systems"
 					);
 				}
 			}
 		}
 
-		pumpBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				pumpBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		pumpBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				pumpBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				wattsEl.value = btn.dataset.watts || "950";
-				surgeWatts = parseFloat(btn.dataset.surge || "2000");
-				isDcPump = btn.dataset.dc === "true";
+				wattsEl.value = btn.getAttribute("data-watts") || "950";
+				surgeWatts = parseFloat(btn.getAttribute("data-surge") || "2000");
+				isDcPump = btn.getAttribute("data-dc") === "true";
 				calculate();
 			});
 		});
 
-		stormBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				stormBtns.forEach((b) => b.classList.remove("is-active"));
+		stormBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				stormBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				intervalEl.value = btn.dataset.int || "10";
+				intervalEl.value = btn.getAttribute("data-int") || "10";
 				calculate();
 			});
 		});
 
-		battTypeEl.addEventListener("change", () => {
-			syncBattUnitUI();
+		battTypeEl.addEventListener("change", function () {
+			syncBattUnitUI(true);
 			calculate();
 		});
 
-		[capEl, wattsEl, runSecEl, intervalEl].forEach((el) => {
-			el.addEventListener("input", () => {
+		liftEl.addEventListener("change", calculate);
+
+		[capEl, wattsEl, runSecEl, intervalEl].forEach(function (el) {
+			el.addEventListener("input", function () {
 				if (el === wattsEl) {
-					pumpBtns.forEach((b) => b.classList.remove("is-active"));
+					pumpBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 					isDcPump = false;
 					surgeWatts = Math.round((parseFloat(wattsEl.value) || 950) * 2.1);
 				}
 				if (el === intervalEl) {
-					stormBtns.forEach((b) => b.classList.remove("is-active"));
+					stormBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 				}
 				calculate();
 			});
 		});
 
-		queueMicrotask(calculate);
-	}
-
-	document.addEventListener("astro:page-load", initSumpPumpCalc);
+		syncBattUnitUI(false);
+		calculate();
+	})();
 </script>

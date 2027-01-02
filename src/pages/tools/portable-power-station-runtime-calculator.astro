@@ -1,96 +1,82 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
+import { POWER_STATION_PRESETS, BACKUP_DEVICE_PRESETS } from "@data/presets";
 
 const faqs: FaqItem[] = [
 	{
-		question: "Why does a 1000Wh power station not run a 100W device for 10 hours?",
+		question: "Why does a 1,024Wh power station not run a 100W device for 10 hours?",
 		answer:
-			"Converting DC battery power into 120V AC wall power loses roughly 12% to 15% as heat inside the inverter, and the inverter circuit itself consumes 10W to 25W just to stay turned on. A 1,024Wh station typically delivers about 850 to 870 usable Wh at the AC outlet, running a 100W AC load for roughly 7.3 to 7.8 hours.",
+			"Converting DC battery cells into 120V AC wall power loses roughly 12% to 15% as heat inside the inverter, and the inverter circuit itself consumes 10W to 25W continuously just to stay active. A 1,024Wh LiFePO4 station typically delivers about 870 usable Wh at the AC outlet, running a 100W AC load for roughly 7.5 hours.",
 	},
 	{
 		question: "How much longer does a portable power station last on DC or USB-C vs AC?",
 		answer:
-			"Bypassing the 120V AC inverter eliminates inverter idle draw and lifts conversion efficiency from roughly 85% to 90% to 94%. For low-wattage gear like CPAP machines, 12V car fridges, routers, and laptops, switching from AC outlets to DC or USB-C PD often extends runtime by 25% to 45%.",
+			"Bypassing the 120V AC inverter eliminates 10W to 25W of continuous standby draw and raises conversion efficiency from 85% to roughly 92%. For low-wattage gear like CPAP machines, 12V camping fridges, Wi-Fi routers, and laptops, switching from AC outlets to 12V DC or USB-C PD often extends runtime by 25% to 50%.",
 	},
 	{
-		question: "What size portable power station do I need for a home power outage?",
+		question: "How much solar panel wattage do I need to keep a power station running continuously?",
 		answer:
-			"For phones, Wi-Fi, laptops, and lights, a 300Wh to 500Wh unit covers 12 to 24 hours. To keep a full-size kitchen refrigerator cold through a 12 to 18 hour outage, look for at least a 1,024Wh LiFePO4 unit with a 1,500W+ AC inverter. Multi-day outages or sump pumps generally require 2,048Wh or expandable 3,600Wh systems.",
+			"Portable solar panels typically produce 70% to 80% of their rated wattage under clear skies due to heat and panel angle. A 200W panel yields roughly 150W in peak sun, or about 750Wh across 5 peak sun hours. If your daily battery drain stays below that harvest, the station can run indefinitely during sunny weather.",
 	},
 	{
-		question: "Does a LiFePO4 power station give more usable capacity than older lithium-ion units?",
+		question: "What happens if my appliances exceed the power station's inverter wattage?",
 		answer:
-			"Usable watt-hours per charge are similar (both reserve a small BMS buffer to protect cells), but LiFePO4 batteries retain 80%+ capacity for 3,000 to 4,000 charge cycles compared to 500 to 800 cycles for older NCM lithium-ion stations, and they handle high surge loads more safely.",
+			"Even if a battery holds plenty of watt-hours, plugging in a load that exceeds the continuous AC inverter rating (or a fridge/sump motor whose startup surge exceeds the peak rating) triggers immediate overload shutdown. Always check both total Wh capacity and continuous/surge W limits.",
 	},
 ];
 ---
 
-<ToolLayout slug="portable-power-station-runtime-calculator" faqs={faqs}>
+<ToolLayout
+	slug="portable-power-station-runtime-calculator"
+	intro="Calculate real-world battery backup runtime with 85% AC inverter math, idle self-consumption, multi-device outage loads, solar recharge curves, and inverter overload checks."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="pps-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Battery Capacity &amp; Device Load</span>
-				<span class="wt-label-hint">Includes 85% AC inverter loss</span>
+				<span>1. Power Station &amp; Load Builder</span>
+				<span class="wt-label-hint">All presets are editable</span>
 			</div>
 
 			<div class="wt-field">
-				<span class="wt-label">Output Port Type</span>
-				<div class="wt-tabs" id="pps-mode-tabs" role="tablist">
-					<button
-						type="button"
-						class="wt-tab-btn is-active"
-						data-mode="ac"
-						role="tab"
-						aria-selected="true"
-					>
-						120V AC Wall Outlet (85%)
-					</button>
-					<button
-						type="button"
-						class="wt-tab-btn"
-						data-mode="dc"
-						role="tab"
-						aria-selected="false"
-					>
-						12V DC / USB-C PD (92%)
-					</button>
-				</div>
+				<label class="wt-label" for="pps-model">
+					Popular U.S. Power Station Presets (Or Custom)
+				</label>
+				<select id="pps-model" class="wt-select">
+					{
+						POWER_STATION_PRESETS.map((st) => (
+							<option
+								value={st.id}
+								data-wh={st.wh}
+								data-cont={st.acContinuousW}
+								data-surge={st.acSurgeW}
+								data-idle={st.acIdleW}
+								data-eff={st.acEff}
+								data-solar={st.maxSolarW}
+								selected={st.id === "delta-2"}
+							>
+								{st.name} · {st.acContinuousW.toLocaleString("en-US")}W AC
+							</option>
+						))
+					}
+					<option value="custom">Custom Battery / DIY Bank</option>
+				</select>
 			</div>
 
-			<div class="wt-field">
-				<span class="wt-label">Common Power Station Sizes</span>
-				<div class="wt-presets" id="pps-wh-presets">
-					<button type="button" class="wt-preset-btn" data-wh="256">
-						256 Wh
-					</button>
-					<button type="button" class="wt-preset-btn" data-wh="512">
-						512 Wh
-					</button>
-					<button type="button" class="wt-preset-btn is-active" data-wh="1024">
-						1,024 Wh
-					</button>
-					<button type="button" class="wt-preset-btn" data-wh="2048">
-						2,048 Wh
-					</button>
-					<button type="button" class="wt-preset-btn" data-wh="3600">
-						3,600 Wh
-					</button>
-				</div>
-			</div>
-
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="pps-wh">Battery Capacity (Wh)</label>
+					<label class="wt-label" for="pps-wh">Capacity (Wh)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pps-wh"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="1024"
 							min="50"
 							max="30000"
-							step="10"
+							step="16"
 							inputmode="numeric"
 						/>
 						<span class="wt-affix wt-affix--right">Wh</span>
@@ -98,16 +84,33 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="pps-watts">Total Device Load (W)</label>
+					<label class="wt-label" for="pps-cont-w">Inverter Max (W)</label>
 					<div class="wt-input-wrap">
 						<input
-							id="pps-watts"
+							id="pps-cont-w"
 							type="number"
-							class="wt-input wt-input--suffix"
-							value="150"
-							min="1"
-							max="10000"
-							step="5"
+							class="wt-input wt-input--suffix-sm"
+							value="1800"
+							min="100"
+							max="12000"
+							step="100"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pps-surge-w">Surge Limit (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pps-surge-w"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="2700"
+							min="150"
+							max="20000"
+							step="100"
 							inputmode="numeric"
 						/>
 						<span class="wt-affix wt-affix--right">W</span>
@@ -116,34 +119,210 @@ const faqs: FaqItem[] = [
 			</div>
 
 			<div class="wt-field">
-				<span class="wt-label">Quick Device Load Presets</span>
-				<div class="wt-presets" id="pps-load-presets">
-					<button type="button" class="wt-preset-btn" data-watts="45">
-						12V Cooler / Wi-Fi (45W)
+				<div class="wt-tabs" id="pps-builder-tabs" role="tablist">
+					<button
+						type="button"
+						class="wt-tab-btn is-active"
+						data-view="single"
+						role="tab"
+						aria-selected="true"
+					>
+						Quick Single Load
 					</button>
-					<button type="button" class="wt-preset-btn" data-watts="65">
-						Laptop + Router (65W)
+					<button
+						type="button"
+						class="wt-tab-btn"
+						data-view="multi"
+						role="tab"
+						aria-selected="false"
+					>
+						Multi-Device Outage List
 					</button>
-					<button type="button" class="wt-preset-btn is-active" data-watts="150">
-						Fridge Avg Cycle (150W)
-					</button>
-					<button type="button" class="wt-preset-btn" data-watts="400">
-						TV + Console / PC (400W)
-					</button>
-					<button type="button" class="wt-preset-btn" data-watts="800">
-						Window AC / Heater Low (800W)
-					</button>
+				</div>
+			</div>
+
+			<!-- PANEL A: Quick Single Load -->
+			<div id="pps-single-panel" class="wt-pps-panel">
+				<div class="wt-field">
+					<div class="wt-tabs" id="pps-mode-tabs" role="tablist">
+						<button
+							type="button"
+							class="wt-tab-btn is-active"
+							data-mode="ac"
+							role="tab"
+							aria-selected="true"
+						>
+							120V AC Wall Outlet (85%)
+						</button>
+						<button
+							type="button"
+							class="wt-tab-btn"
+							data-mode="dc"
+							role="tab"
+							aria-selected="false"
+						>
+							12V DC / USB-C PD (92%)
+						</button>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<div class="wt-label-row">
+						<label class="wt-label" for="pps-watts">Device Load (Average Watts)</label>
+						<span class="wt-label-hint">Click a preset or type watts</span>
+					</div>
+					<div class="wt-input-wrap">
+						<input
+							id="pps-watts"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="120"
+							min="1"
+							max="10000"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+					<div class="wt-presets" id="pps-load-presets" style="margin-top:0.25rem;">
+						<button type="button" class="wt-preset-btn" data-watts="20">
+							Wi-Fi (20W)
+						</button>
+						<button type="button" class="wt-preset-btn" data-watts="60">
+							Laptop + Router (60W)
+						</button>
+						<button type="button" class="wt-preset-btn is-active" data-watts="120">
+							Fridge Avg (120W)
+						</button>
+						<button type="button" class="wt-preset-btn" data-watts="350">
+							TV / PC (350W)
+						</button>
+						<button type="button" class="wt-preset-btn" data-watts="800">
+							Window AC (800W)
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- PANEL B: Multi-Device Outage List -->
+			<div id="pps-multi-panel" class="wt-pps-panel" hidden>
+				<div class="wt-load-list wt-load-scroll" id="pps-device-list" style="max-height:13.5rem;">
+					{
+						BACKUP_DEVICE_PRESETS.map((dev) => {
+							const avgW = Math.round((dev.watts * dev.dutyPct) / 100);
+							return (
+								<label
+									class:list={["wt-load-row", { "is-checked": dev.defaultActive }]}
+									for={`pps-dev-${dev.id}`}
+								>
+									<input
+										id={`pps-dev-${dev.id}`}
+										type="checkbox"
+										checked={dev.defaultActive}
+										data-name={dev.name}
+										data-watts={dev.watts}
+										data-avg={avgW}
+										data-surge={dev.surgeWatts}
+										data-port={dev.defaultPort}
+									/>
+									<span>
+										<span class="wt-load-name">{dev.name}</span>
+										<span class="wt-load-meta">
+											{dev.defaultPort.toUpperCase()} port ·{" "}
+											{dev.dutyPct < 100
+												? `${dev.watts}W run (${dev.dutyPct}% cycle)`
+												: "Continuous draw"}
+										</span>
+									</span>
+									<span class="wt-load-watts">{avgW}W avg</span>
+								</label>
+							);
+						})
+					}
+				</div>
+
+				<div class="wt-field-row" style="align-items:end;">
+					<div class="wt-field">
+						<label class="wt-label" for="pps-extra-w">Extra Custom Load (W)</label>
+						<div class="wt-input-wrap">
+							<input
+								id="pps-extra-w"
+								type="number"
+								class="wt-input wt-input--suffix-sm"
+								value="0"
+								min="0"
+								max="5000"
+								step="10"
+								inputmode="numeric"
+							/>
+							<span class="wt-affix wt-affix--right">W</span>
+						</div>
+					</div>
+					<div class="wt-field">
+						<label class="wt-label" for="pps-extra-port">Custom Port Type</label>
+						<select id="pps-extra-port" class="wt-select">
+							<option value="ac" selected>120V AC Outlet</option>
+							<option value="dc">12V DC / USB-C</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Solar Recharge & Advanced Settings -->
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<div class="wt-label-row">
+						<label class="wt-label" for="pps-solar-w">Solar Panel Recharge</label>
+						<span class="wt-label-hint" id="pps-solar-cap-hint">Max 500W input</span>
+					</div>
+					<div class="wt-input-wrap">
+						<input
+							id="pps-solar-w"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="0"
+							min="0"
+							max="4000"
+							step="50"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
+					</div>
+					<div class="wt-presets" id="pps-solar-presets" style="margin-top:0.2rem;">
+						<button type="button" class="wt-preset-btn is-active" data-sw="0">None</button>
+						<button type="button" class="wt-preset-btn" data-sw="100">100W</button>
+						<button type="button" class="wt-preset-btn" data-sw="200">200W</button>
+						<button type="button" class="wt-preset-btn" data-sw="400">400W</button>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pps-sun-hrs">Peak Sun Hours / Day</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pps-sun-hrs"
+							type="number"
+							class="wt-input wt-input--suffix"
+							value="4.5"
+							min="1"
+							max="9"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs/day</span>
+					</div>
+					<p class="wt-help">Assumes 78% real-world solar panel output.</p>
 				</div>
 			</div>
 
 			<div class="wt-field-row">
 				<div class="wt-field">
-					<label class="wt-label" for="pps-eff">Conversion Efficiency (%)</label>
+					<label class="wt-label" for="pps-eff">Conversion Efficiency</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pps-eff"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="85"
 							min="65"
 							max="98"
@@ -152,18 +331,15 @@ const faqs: FaqItem[] = [
 						/>
 						<span class="wt-affix wt-affix--right">%</span>
 					</div>
-					<p class="wt-help">
-						Typical AC inverter: 85% (includes BMS reserve). Regulated DC/USB: 92%.
-					</p>
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="pps-idle">Inverter Idle Draw (W)</label>
+					<label class="wt-label" for="pps-idle">Inverter Idle Draw</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pps-idle"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="15"
 							min="0"
 							max="100"
@@ -172,58 +348,96 @@ const faqs: FaqItem[] = [
 						/>
 						<span class="wt-affix wt-affix--right">W</span>
 					</div>
-					<p class="wt-help">
-						AC inverter standby overhead is typically 10W to 25W; DC mode is 2W to 5W.
-					</p>
 				</div>
 			</div>
+
+			<label class="wt-toggle-row" for="pps-reserve">
+				<input id="pps-reserve" type="checkbox" />
+				<span>
+					<span class="wt-toggle-title">Keep 10% emergency battery reserve</span>
+					<span class="wt-toggle-desc">
+						Stops runtime count at 10% state of charge for cell longevity and phone emergencies.
+					</span>
+				</span>
+			</label>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Realistic Battery Runtime</span>
+				<span>2. Realistic Runtime &amp; Discharge Curve</span>
 				<span class="wt-label-hint" id="pps-mode-badge">AC Inverter (85%)</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label">Estimated Real-World Runtime</div>
-				<div class="wt-result-value" id="pps-out-runtime">5 hrs 17 mins</div>
+			<div class="wt-result-hero" id="pps-hero">
+				<div class="wt-result-label" id="pps-hero-label">Estimated Real-World Runtime</div>
+				<div class="wt-result-value" id="pps-out-runtime">6 hrs 27 mins</div>
 				<div class="wt-result-sub" id="pps-out-hours-dec">
-					5.28 hours continuous at 150W load (+ 15W inverter overhead)
+					6.45 hours continuous at 120W avg load + 15W inverter idle
+				</div>
+			</div>
+
+			<!-- Live Inline SVG: Battery Discharge & Solar Recharge Curve -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Battery State of Charge Over Time</span>
+					<span class="wt-viz-sub" id="pps-chart-sub">AC vs DC comparison</span>
+				</div>
+				<svg
+					id="pps-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 156"
+					role="img"
+					aria-label="Battery discharge curve showing remaining charge percentage over hours"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
+				<div class="wt-viz-legend" id="pps-chart-legend">
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--primary);"></span>
+						<span id="pps-leg-main">Current Setup</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--success);"></span>
+						<span id="pps-leg-alt">DC Direct (No Inverter)</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--warning);"></span>
+						<span>10% Reserve Floor</span>
+					</span>
 				</div>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Usable Battery Energy</span>
+					<span class="wt-stat-label">Usable Battery Output</span>
 					<span class="wt-stat-val" id="pps-out-usable">870 Wh</span>
 					<span class="wt-stat-note" id="pps-out-loss">154 Wh conversion loss</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Total Battery Drain</span>
-					<span class="wt-stat-val" id="pps-out-drain">165 W</span>
-					<span class="wt-stat-note">Device + inverter idle</span>
+					<span class="wt-stat-label">Effective Drain &amp; Peak</span>
+					<span class="wt-stat-val" id="pps-out-drain">135 W</span>
+					<span class="wt-stat-note" id="pps-out-peak">Inverter check: Pass</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Needed for 12 Hours</span>
-					<span class="wt-stat-val" id="pps-out-12h">2,329 Wh</span>
-					<span class="wt-stat-note">Rated station capacity</span>
+					<span class="wt-stat-val" id="pps-out-12h">1,906 Wh</span>
+					<span class="wt-stat-note">Rated station Wh</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Needed for 24 Hours</span>
-					<span class="wt-stat-val" id="pps-out-24h">4,659 Wh</span>
-					<span class="wt-stat-note">Rated station capacity</span>
+					<span class="wt-stat-val" id="pps-out-24h">3,812 Wh</span>
+					<span class="wt-stat-note">Rated station Wh</span>
 				</div>
 			</div>
 
 			<ul class="wt-breakdown">
 				<li>
 					<span>Naive Spec-Sheet Math (Wh / Watts)</span>
-					<strong id="pps-out-naive">6.83 hrs (overstates runtime)</strong>
+					<strong id="pps-out-naive">8.53 hrs (overstates by 32%)</strong>
 				</li>
 				<li>
-					<span>Est. Solar Recharge (200W Panel, Good Sun)</span>
-					<strong id="pps-out-solar">6.8 hrs</strong>
+					<span id="pps-solar-label">Solar Recharge Estimate (200W Ref)</span>
+					<strong id="pps-out-solar">6.6 peak sun hrs</strong>
 				</li>
 			</ul>
 
@@ -231,6 +445,8 @@ const faqs: FaqItem[] = [
 				Always leave the AC inverter switch turned OFF when only charging
 				phones or running 12V DC devices to avoid 15W continuous standby drain.
 			</div>
+
+			<ResultToolbar calcId="pps-calc" printLabel="Print Backup Plan" />
 		</div>
 	</div>
 
@@ -249,15 +465,75 @@ const faqs: FaqItem[] = [
 	<div slot="formula">
 		<p>
 			Dividing rated Watt-hours directly by appliance watts always overestimates
-			real-world backup time. This calculator accounts for both conversion
-			efficiency (typically 85% on 120V AC outlets) and the inverter's constant
-			idle self-consumption:
+			real-world backup time. This calculator models conversion efficiency
+			(typically 85% on 120V AC outlets), continuous inverter idle draw,
+			optional reserve buffer, and real-world solar panel recharge:
 		</p>
 		<div class="wt-formula-box">
-			Usable Watt-Hours = Rated Capacity (Wh) x (Efficiency % / 100)<br />
-			Effective Drain (W) = Device Load (W) + Inverter Idle Draw (W)<br />
-			Realistic Runtime (Hours) = Usable Watt-Hours / Effective Drain (W)
+			Usable Output (Wh) = Rated Wh x (1 - Reserve %) x (Efficiency % / 100)<br />
+			Effective Battery Drain (W) = Total Average Load (W) + Inverter Idle Draw (W)<br />
+			No-Solar Runtime (Hours) = Usable Output (Wh) / Effective Battery Drain (W)<br />
+			Daily Solar Harvest (Wh) = min(Panel Watts, Max Solar Input) x 0.78 x Peak Sun Hours
 		</div>
+
+		<!-- Static Explanatory SVG: Where 1,024 Wh Actually Goes -->
+		<figure class="wt-diagram-box">
+			<svg
+				class="wt-svg-chart"
+				viewBox="0 0 680 128"
+				role="img"
+				aria-label="Diagram showing how 1,024 Wh of battery capacity splits into 154 Wh AC conversion heat, 110 Wh inverter standby draw, and 760 Wh delivered to a 100W AC device"
+			>
+				<text x="0" y="16" font-size="12" font-weight="600" fill="var(--headerColor)">
+					Where 1,024 Wh Actually Goes (Example: 100W Device on 120V AC Outlet)
+				</text>
+				<!-- Stacked Horizontal Flow Bar -->
+				<rect x="0" y="30" width="504" height="34" rx="4" fill="var(--primary)" />
+				<rect x="506" y="30" width="72" height="34" rx="2" fill="var(--warning)" />
+				<rect x="580" y="30" width="100" height="34" rx="4" fill="var(--borderStrong)" />
+
+				<text x="252" y="51" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">
+					760 Wh Delivered to Device (74%)
+				</text>
+				<text x="542" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">
+					110 Wh
+				</text>
+				<text x="630" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="var(--headerColor)">
+					154 Wh
+				</text>
+
+				<!-- Callout Labels Below -->
+				<line x1="252" y1="68" x2="252" y2="84" stroke="var(--primary)" stroke-width="1.2" />
+				<text x="252" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="var(--headerColor)">
+					Useful Appliance Work (7.6 hrs at 100W)
+				</text>
+				<text x="252" y="114" text-anchor="middle" font-size="10.5" fill="var(--mutedTextColor)">
+					Using 12V DC / USB-C avoids the yellow &amp; gray AC losses
+				</text>
+
+				<line x1="542" y1="68" x2="542" y2="84" stroke="var(--warning)" stroke-width="1.2" />
+				<text x="542" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--warning)">
+					Inverter Idle
+				</text>
+				<text x="542" y="114" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">
+					15W x 7.6h
+				</text>
+
+				<line x1="630" y1="68" x2="630" y2="84" stroke="var(--mutedTextColor)" stroke-width="1.2" />
+				<text x="630" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--bodyTextColor)">
+					AC Heat Loss
+				</text>
+				<text x="630" y="114" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">
+					15% step-up
+				</text>
+			</svg>
+			<figcaption>
+				Switching a low-wattage load from 120V AC to regulated 12V DC or USB-C
+				reclaims both the 15% AC conversion heat loss and the 10W to 25W
+				continuous inverter idle draw.
+			</figcaption>
+		</figure>
+
 		<p>
 			For specialized cycling appliances or medical devices, use our dedicated
 			<a href="/tools/refrigerator-backup-power-calculator/">refrigerator backup power calculator</a>,
@@ -268,8 +544,8 @@ const faqs: FaqItem[] = [
 
 	<div slot="reference">
 		<p>
-			Realistic 120V AC runtime examples (85% efficiency + 15W inverter idle
-			draw) across popular LiFePO4 portable power station tiers:
+			Realistic 120V AC runtime benchmarks (85% efficiency, 15W inverter idle
+			draw, 0% reserve) across popular LiFePO4 portable power station tiers:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
@@ -298,11 +574,11 @@ const faqs: FaqItem[] = [
 						<td>34.0 hrs</td>
 					</tr>
 					<tr>
-						<td>Full-Size Fridge Avg (150W)</td>
-						<td>2.6 hrs</td>
-						<td>5.3 hrs</td>
-						<td>10.6 hrs</td>
-						<td>18.5 hrs</td>
+						<td>Full-Size Fridge Avg (120W)</td>
+						<td>3.2 hrs</td>
+						<td>6.4 hrs</td>
+						<td>12.9 hrs</td>
+						<td>22.7 hrs</td>
 					</tr>
 					<tr>
 						<td>Gaming PC / TV Setup (350W)</td>
@@ -313,7 +589,7 @@ const faqs: FaqItem[] = [
 					</tr>
 					<tr>
 						<td>Microwave / Coffee Maker (1,000W)</td>
-						<td>Not rated</td>
+						<td>Exceeds inverter</td>
 						<td>51 mins</td>
 						<td>1 hr 43 mins</td>
 						<td>3 hrs 1 min</td>
@@ -324,130 +600,615 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initPowerStationCalc() {
-		const root = document.getElementById("pps-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<style lang="less">
+	.wt-pps-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+</style>
 
-		const whEl = document.getElementById("pps-wh") as HTMLInputElement;
-		const wattsEl = document.getElementById("pps-watts") as HTMLInputElement;
-		const effEl = document.getElementById("pps-eff") as HTMLInputElement;
-		const idleEl = document.getElementById("pps-idle") as HTMLInputElement;
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("pps-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const modeTabs = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#pps-mode-tabs .wt-tab-btn"),
+		var modelEl = document.getElementById("pps-model");
+		var whEl = document.getElementById("pps-wh");
+		var contWEl = document.getElementById("pps-cont-w");
+		var surgeWEl = document.getElementById("pps-surge-w");
+		var wattsEl = document.getElementById("pps-watts");
+		var effEl = document.getElementById("pps-eff");
+		var idleEl = document.getElementById("pps-idle");
+		var solarWEl = document.getElementById("pps-solar-w");
+		var sunHrsEl = document.getElementById("pps-sun-hrs");
+		var reserveEl = document.getElementById("pps-reserve");
+		var extraWEl = document.getElementById("pps-extra-w");
+		var extraPortEl = document.getElementById("pps-extra-port");
+		var solarCapHint = document.getElementById("pps-solar-cap-hint");
+
+		var builderTabs = Array.from(
+			document.querySelectorAll("#pps-builder-tabs .wt-tab-btn")
 		);
-		const whBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#pps-wh-presets .wt-preset-btn",
-			),
+		var singlePanel = document.getElementById("pps-single-panel");
+		var multiPanel = document.getElementById("pps-multi-panel");
+		var modeTabs = Array.from(
+			document.querySelectorAll("#pps-mode-tabs .wt-tab-btn")
 		);
-		const loadBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#pps-load-presets .wt-preset-btn",
-			),
+		var loadBtns = Array.from(
+			document.querySelectorAll("#pps-load-presets .wt-preset-btn")
+		);
+		var solarBtns = Array.from(
+			document.querySelectorAll("#pps-solar-presets .wt-preset-btn")
+		);
+		var devChecks = Array.from(
+			document.querySelectorAll('#pps-device-list input[type="checkbox"]')
 		);
 
-		const modeBadge = document.getElementById("pps-mode-badge")!;
-		const outRuntime = document.getElementById("pps-out-runtime")!;
-		const outHoursDec = document.getElementById("pps-out-hours-dec")!;
-		const outUsable = document.getElementById("pps-out-usable")!;
-		const outLoss = document.getElementById("pps-out-loss")!;
-		const outDrain = document.getElementById("pps-out-drain")!;
-		const out12h = document.getElementById("pps-out-12h")!;
-		const out24h = document.getElementById("pps-out-24h")!;
-		const outNaive = document.getElementById("pps-out-naive")!;
-		const outSolar = document.getElementById("pps-out-solar")!;
-		const noteBox = document.getElementById("pps-note")!;
+		var modeBadge = document.getElementById("pps-mode-badge");
+		var heroBox = document.getElementById("pps-hero");
+		var heroLabel = document.getElementById("pps-hero-label");
+		var outRuntime = document.getElementById("pps-out-runtime");
+		var outHoursDec = document.getElementById("pps-out-hours-dec");
+		var chartEl = document.getElementById("pps-chart");
+		var chartSub = document.getElementById("pps-chart-sub");
+		var legMain = document.getElementById("pps-leg-main");
+		var legAlt = document.getElementById("pps-leg-alt");
+		var outUsable = document.getElementById("pps-out-usable");
+		var outLoss = document.getElementById("pps-out-loss");
+		var outDrain = document.getElementById("pps-out-drain");
+		var outPeak = document.getElementById("pps-out-peak");
+		var out12h = document.getElementById("pps-out-12h");
+		var out24h = document.getElementById("pps-out-24h");
+		var outNaive = document.getElementById("pps-out-naive");
+		var solarLabel = document.getElementById("pps-solar-label");
+		var outSolar = document.getElementById("pps-out-solar");
+		var noteBox = document.getElementById("pps-note");
 
-		let currentMode: "ac" | "dc" = "ac";
+		var viewMode = "single";
+		var singlePort = "ac";
+		var maxSolarInput = 500;
+		var lastExport = { summary: "", params: {} };
 
-		function formatDuration(hours: number): string {
+		// Restore URL share params if present
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("view") === "multi") viewMode = "multi";
+		if (qs.get("mode") === "dc") singlePort = "dc";
+		if (qs.get("wh") && Number.isFinite(parseFloat(qs.get("wh")))) {
+			whEl.value = qs.get("wh");
+			modelEl.value = "custom";
+		}
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) {
+			wattsEl.value = qs.get("w");
+		}
+		if (qs.get("solar") && Number.isFinite(parseFloat(qs.get("solar")))) {
+			solarWEl.value = qs.get("solar");
+		}
+		if (qs.get("res") === "1") {
+			reserveEl.checked = true;
+		}
+
+		function formatDuration(hours) {
 			if (!Number.isFinite(hours) || hours <= 0) return "0 mins";
-			const totalMins = Math.round(hours * 60);
-			if (totalMins < 60) return `${totalMins} mins`;
-			const h = Math.floor(totalMins / 60);
-			const m = totalMins % 60;
-			if (h >= 72) {
-				const days = (hours / 24).toFixed(1);
-				return `${h} hrs (${days} days)`;
+			if (hours >= 168) {
+				return (hours / 24).toFixed(1) + " days";
 			}
-			return m === 0 ? `${h} hrs` : `${h} hrs ${m} mins`;
+			var totalMins = Math.round(hours * 60);
+			if (totalMins < 60) return totalMins + " mins";
+			var h = Math.floor(totalMins / 60);
+			var m = totalMins % 60;
+			if (h >= 72) {
+				return h + " hrs (" + (hours / 24).toFixed(1) + " days)";
+			}
+			return m === 0 ? h + " hrs" : h + " hrs " + m + " mins";
+		}
+
+		function simulateWithSolar(wh, eff, drainW, solarW, sunHrs, reserveFrac) {
+			var floorWh = wh * reserveFrac;
+			var effRatio = eff / 100;
+			var netSolarW = Math.min(solarW, maxSolarInput) * 0.78;
+			var battDrainPerHr = drainW / effRatio;
+			var maxHours = 72;
+			var points = [{ h: 0, pct: 100 }];
+			var socWh = wh;
+			var depletedAt = null;
+			var sunStart = 8;
+			var sunEnd = sunStart + sunHrs;
+
+			for (var step = 1; step <= maxHours * 2; step++) {
+				var hr = step * 0.5;
+				var hrOfDay = hr % 24;
+				var inSun = solarW > 0 && hrOfDay > sunStart && hrOfDay <= sunEnd;
+				var gain = inSun ? netSolarW * 0.5 : 0;
+				socWh = Math.min(wh, socWh - battDrainPerHr * 0.5 + gain);
+				if (socWh <= floorWh && depletedAt === null) {
+					depletedAt = hr;
+					points.push({ h: hr, pct: Math.max(0, (floorWh / wh) * 100) });
+					break;
+				}
+				points.push({ h: hr, pct: Math.max(0, (socWh / wh) * 100) });
+			}
+
+			var dailyGain = netSolarW * sunHrs;
+			var dailyDrain = battDrainPerHr * 24;
+			var selfSustaining = solarW > 0 && dailyGain >= dailyDrain && depletedAt === null;
+
+			return {
+				points: points,
+				depletedAt: depletedAt,
+				selfSustaining: selfSustaining,
+				dailyGain: dailyGain,
+				dailyDrain: dailyDrain,
+			};
+		}
+
+		function renderChart(mainHrs, altHrs, solarSim, hasSolar, reserveFrac, usesAc) {
+			var W = 440;
+			var H = 156;
+			var padL = 36;
+			var padR = 16;
+			var padT = 14;
+			var padB = 24;
+			var plotW = W - padL - padR;
+			var plotH = H - padT - padB;
+
+			var maxHr = Math.max(mainHrs, altHrs, 4);
+			if (hasSolar) {
+				maxHr = Math.max(
+					maxHr,
+					solarSim.depletedAt ? solarSim.depletedAt * 1.15 : 48
+				);
+			}
+			// Round X-axis ceiling to nice step
+			var niceMax =
+				maxHr <= 6
+					? 6
+					: maxHr <= 12
+						? 12
+						: maxHr <= 24
+							? 24
+							: maxHr <= 48
+								? 48
+								: maxHr <= 72
+									? 72
+									: Math.ceil(maxHr / 24) * 24;
+
+			var xOf = function (h) {
+				return padL + (Math.min(h, niceMax) / niceMax) * plotW;
+			};
+			var yOf = function (pct) {
+				return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
+			};
+
+			var svg = [];
+
+			// Y gridlines
+			[0, 50, 100].forEach(function (pct) {
+				var y = yOf(pct);
+				svg.push(
+					'<line x1="' +
+						padL +
+						'" y1="' +
+						y.toFixed(1) +
+						'" x2="' +
+						(W - padR) +
+						'" y2="' +
+						y.toFixed(1) +
+						'" stroke="var(--borderLight)" stroke-width="1" />'
+				);
+				svg.push(
+					'<text x="' +
+						(padL - 5) +
+						'" y="' +
+						(y + 3.5).toFixed(1) +
+						'" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">' +
+						pct +
+						"%</text>"
+				);
+			});
+
+			// 10% Reserve Floor reference line
+			var y10 = yOf(10);
+			svg.push(
+				'<line x1="' +
+					padL +
+					'" y1="' +
+					y10.toFixed(1) +
+					'" x2="' +
+					(W - padR) +
+					'" y2="' +
+					y10.toFixed(1) +
+					'" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="4 3" />'
+			);
+
+			// X ticks
+			var ticks = 4;
+			for (var i = 0; i <= ticks; i++) {
+				var th = (niceMax / ticks) * i;
+				var tx = xOf(th);
+				svg.push(
+					'<text x="' +
+						tx.toFixed(1) +
+						'" y="' +
+						(H - 6) +
+						'" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">' +
+						(th === 0 ? "0h" : Math.round(th) + "h") +
+						"</text>"
+				);
+			}
+
+			var endPct = reserveFrac * 100;
+
+			// Alternate curve: either Solar-Assisted curve (if solar > 0) or DC/AC comparison curve
+			if (hasSolar && solarSim.points.length > 1) {
+				var pts = solarSim.points
+					.filter(function (p) {
+						return p.h <= niceMax;
+					})
+					.map(function (p) {
+						return xOf(p.h).toFixed(1) + "," + yOf(p.pct).toFixed(1);
+					})
+					.join(" ");
+				svg.push(
+					'<polyline fill="none" stroke="var(--success)" stroke-width="2.4" points="' +
+						pts +
+						'" />'
+				);
+				legMain.textContent = "Battery Only (No Solar)";
+				legAlt.textContent = "With Solar Recharge";
+				chartSub.textContent = solarSim.selfSustaining
+					? "Solar exceeds 24h drain"
+					: "Daylight recharge curve";
+			} else {
+				var altEndX = xOf(altHrs);
+				var altEndY =
+					altHrs <= niceMax
+						? yOf(endPct)
+						: yOf(100 - (niceMax / altHrs) * (100 - endPct));
+				svg.push(
+					'<line x1="' +
+						xOf(0).toFixed(1) +
+						'" y1="' +
+						yOf(100).toFixed(1) +
+						'" x2="' +
+						altEndX.toFixed(1) +
+						'" y2="' +
+						altEndY.toFixed(1) +
+						'" stroke="var(--success)" stroke-width="1.8" stroke-dasharray="5 3" />'
+				);
+				legMain.textContent = usesAc ? "120V AC Output" : "12V DC / USB Output";
+				legAlt.textContent = usesAc ? "If Switched to DC (92%)" : "If Plugged Into AC (85%)";
+				chartSub.textContent = "AC vs DC discharge rate";
+			}
+
+			// Main battery-only discharge line
+			var mainEndX = xOf(mainHrs);
+			var mainEndY =
+				mainHrs <= niceMax
+					? yOf(endPct)
+					: yOf(100 - (niceMax / mainHrs) * (100 - endPct));
+			svg.push(
+				'<line x1="' +
+					xOf(0).toFixed(1) +
+					'" y1="' +
+					yOf(100).toFixed(1) +
+					'" x2="' +
+					mainEndX.toFixed(1) +
+					'" y2="' +
+					mainEndY.toFixed(1) +
+					'" stroke="var(--primary)" stroke-width="2.6" />'
+			);
+			svg.push(
+				'<circle cx="' +
+					mainEndX.toFixed(1) +
+					'" cy="' +
+					mainEndY.toFixed(1) +
+					'" r="3.8" fill="var(--primary)" />'
+			);
+
+			chartEl.innerHTML = svg.join("");
+		}
+
+		function syncViewUI() {
+			builderTabs.forEach(function (t) {
+				var active = t.getAttribute("data-view") === viewMode;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+			singlePanel.hidden = viewMode !== "single";
+			multiPanel.hidden = viewMode !== "multi";
+
+			modeTabs.forEach(function (t) {
+				var active = t.getAttribute("data-mode") === singlePort;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
 		}
 
 		function calculate() {
-			const wh = Math.max(10, parseFloat(whEl.value) || 1024);
-			const watts = Math.max(1, parseFloat(wattsEl.value) || 150);
-			const eff = Math.min(98, Math.max(50, parseFloat(effEl.value) || 85));
-			const idle = Math.max(0, parseFloat(idleEl.value) || 0);
+			var wh = Math.max(20, parseFloat(whEl.value) || 1024);
+			var contLimit = Math.max(50, parseFloat(contWEl.value) || 1800);
+			var surgeLimit = Math.max(contLimit, parseFloat(surgeWEl.value) || 2700);
+			var solarW = Math.max(0, parseFloat(solarWEl.value) || 0);
+			var sunHrs = Math.min(10, Math.max(1, parseFloat(sunHrsEl.value) || 4.5));
+			var reserveFrac = reserveEl.checked ? 0.1 : 0;
 
-			const usableWh = wh * (eff / 100);
-			const lossWh = wh - usableWh;
-			const totalDrain = watts + idle;
-			const runtimeHrs = usableWh / totalDrain;
-			const naiveHrs = wh / watts;
+			var avgLoadW = 0;
+			var peakRunW = 0;
+			var peakSurgeW = 0;
+			var usesAc = singlePort === "ac";
+			var deviceSummary = "";
 
-			const needed12h = Math.ceil((totalDrain * 12) / (eff / 100));
-			const needed24h = Math.ceil((totalDrain * 24) / (eff / 100));
-			// 200W solar panel averaging 75% real-world output (150W)
-			const solarHrs = wh / 150;
-
-			modeBadge.textContent =
-				currentMode === "ac" ? `AC Inverter (${eff}%)` : `DC / USB (${eff}%)`;
-			outRuntime.textContent = formatDuration(runtimeHrs);
-			outHoursDec.textContent = `${runtimeHrs.toFixed(2)} hours continuous at ${Math.round(watts)}W load (+ ${Math.round(idle)}W overhead)`;
-			outUsable.textContent = `${Math.round(usableWh).toLocaleString("en-US")} Wh`;
-			outLoss.textContent = `${Math.round(lossWh).toLocaleString("en-US")} Wh conversion loss`;
-			outDrain.textContent = `${Math.round(totalDrain).toLocaleString("en-US")} W`;
-			out12h.textContent = `${needed12h.toLocaleString("en-US")} Wh`;
-			out24h.textContent = `${needed24h.toLocaleString("en-US")} Wh`;
-			outNaive.textContent = `${naiveHrs.toFixed(2)} hrs (ignores losses)`;
-			outSolar.textContent = `${solarHrs.toFixed(1)} peak sun hrs`;
-
-			noteBox.classList.remove("is-warning", "is-success");
-			if (watts > 1800 && wh < 2000) {
-				noteBox.classList.add("is-warning");
-				noteBox.textContent = `Inverter capacity check: A ${Math.round(watts)}W load exceeds the AC output rating of most 1,000Wh stations. Step up to a 2,000W to 2,400W+ inverter tier.`;
-			} else if (currentMode === "ac" && watts <= 60 && idle >= 10) {
-				noteBox.classList.add("is-warning");
-				const dcHrs = (wh * 0.92) / (watts + 3);
-				noteBox.textContent = `Low-wattage AC penalty: Inverter idle draw (${idle}W) is wasting a large share of your battery. Switching to 12V DC or USB-C could stretch runtime to ${formatDuration(dcHrs)}.`;
-			} else if (runtimeHrs >= 12) {
-				noteBox.classList.add("is-success");
-				noteBox.textContent = `Solid outage buffer: This setup delivers ${formatDuration(runtimeHrs)} on a single charge before needing AC or solar recharge.`;
+			if (viewMode === "single") {
+				avgLoadW = Math.max(1, parseFloat(wattsEl.value) || 120);
+				peakRunW = avgLoadW;
+				peakSurgeW = avgLoadW;
+				usesAc = singlePort === "ac";
+				deviceSummary = Math.round(avgLoadW) + "W single load";
 			} else {
-				noteBox.textContent =
-					"Tip: Keep AC outlets switched OFF when only charging phones or running 12V DC gear to prevent standby inverter drain.";
+				var acUsed = false;
+				var maxSurgeAdd = 0;
+				var names = [];
+				devChecks.forEach(function (cb) {
+					var row = cb.closest(".wt-load-row");
+					if (row) row.classList.toggle("is-checked", cb.checked);
+					if (!cb.checked) return;
+					var runW = parseFloat(cb.getAttribute("data-watts") || "0");
+					var avgW = parseFloat(cb.getAttribute("data-avg") || "0");
+					var srgW = parseFloat(cb.getAttribute("data-surge") || "0");
+					var port = cb.getAttribute("data-port") || "ac";
+					avgLoadW += avgW;
+					peakRunW += runW;
+					if (srgW - runW > maxSurgeAdd) maxSurgeAdd = srgW - runW;
+					if (port === "ac") acUsed = true;
+					names.push(cb.getAttribute("data-name") || "Device");
+				});
+				var exW = Math.max(0, parseFloat(extraWEl.value) || 0);
+				if (exW > 0) {
+					avgLoadW += exW;
+					peakRunW += exW;
+					if (extraPortEl.value === "ac") acUsed = true;
+					names.push("Custom (" + Math.round(exW) + "W)");
+				}
+				peakSurgeW = peakRunW + maxSurgeAdd;
+				usesAc = acUsed;
+				if (avgLoadW <= 0) {
+					avgLoadW = 1;
+				}
+				deviceSummary =
+					names.length > 0
+						? names.length + " devices (" + Math.round(avgLoadW) + "W avg)"
+						: "No devices selected";
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			var eff = Math.min(98, Math.max(50, parseFloat(effEl.value) || (usesAc ? 85 : 92)));
+			var idle = Math.max(0, parseFloat(idleEl.value) || 0);
+			if (viewMode === "multi") {
+				// Auto-switch effective overhead in multi mode when all loads are pure DC
+				if (!usesAc && eff === 85 && idle >= 10) {
+					eff = 92;
+					idle = 3;
+				}
+			}
+
+			var usableWh = wh * (1 - reserveFrac) * (eff / 100);
+			var lossWh = wh * (1 - reserveFrac) - usableWh;
+			var totalDrainW = avgLoadW + idle;
+			var runtimeHrs = usableWh / totalDrainW;
+			var naiveHrs = wh / avgLoadW;
+			var overstatePct =
+				runtimeHrs > 0 ? Math.max(0, Math.round(((naiveHrs - runtimeHrs) / runtimeHrs) * 100)) : 0;
+
+			// Alternate mode comparison (DC if currently AC, AC if currently DC)
+			var altEff = usesAc ? 92 : 85;
+			var altIdle = usesAc ? 3 : 15;
+			var altHrs = (wh * (1 - reserveFrac) * (altEff / 100)) / (avgLoadW + altIdle);
+
+			var needed12h = Math.ceil((totalDrainW * 12) / ((1 - reserveFrac) * (eff / 100)));
+			var needed24h = Math.ceil((totalDrainW * 24) / ((1 - reserveFrac) * (eff / 100)));
+
+			var solarSim = simulateWithSolar(wh, eff, totalDrainW, solarW, sunHrs, reserveFrac);
+			var hasSolar = solarW > 0;
+
+			var contOverload = usesAc && peakRunW > contLimit;
+			var surgeOverload = usesAc && peakSurgeW > surgeLimit;
+			var hasOverload = contOverload || surgeOverload;
+
+			modeBadge.textContent = usesAc
+				? "AC Inverter (" + eff + "%)"
+				: "DC / USB Direct (" + eff + "%)";
+
+			heroBox.classList.remove("is-warning", "is-success");
+			if (hasOverload) {
+				heroBox.classList.add("is-warning");
+				heroLabel.textContent = "Inverter Overload Warning";
+				outRuntime.textContent = "Exceeds " + contLimit.toLocaleString("en-US") + "W Limit";
+				outHoursDec.textContent =
+					"Peak load " +
+					Math.round(peakRunW).toLocaleString("en-US") +
+					"W (surge " +
+					Math.round(peakSurgeW).toLocaleString("en-US") +
+					"W) trips this station's AC inverter";
+			} else if (hasSolar && solarSim.selfSustaining) {
+				heroBox.classList.add("is-success");
+				heroLabel.textContent = "Solar-Sustained Runtime";
+				outRuntime.textContent = "Multi-Day (Self-Sustaining)";
+				outHoursDec.textContent =
+					formatDuration(runtimeHrs) +
+					" battery-only · +" +
+					Math.round(solarSim.dailyGain).toLocaleString("en-US") +
+					" Wh/day solar exceeds " +
+					Math.round(solarSim.dailyDrain).toLocaleString("en-US") +
+					" Wh/day drain";
+			} else if (hasSolar && solarSim.depletedAt) {
+				heroBox.classList.add("is-success");
+				heroLabel.textContent = "Solar-Extended Runtime";
+				outRuntime.textContent = formatDuration(solarSim.depletedAt);
+				outHoursDec.textContent =
+					"Up from " +
+					formatDuration(runtimeHrs) +
+					" without solar (+" +
+					Math.round(solarSim.dailyGain).toLocaleString("en-US") +
+					" Wh/day solar refill)";
+			} else {
+				heroLabel.textContent = reserveEl.checked
+					? "Estimated Runtime (To 10% Reserve)"
+					: "Estimated Real-World Runtime";
+				outRuntime.textContent = formatDuration(runtimeHrs);
+				outHoursDec.textContent =
+					runtimeHrs.toFixed(2) +
+					" hrs at " +
+					Math.round(avgLoadW) +
+					"W avg load + " +
+					Math.round(idle) +
+					"W overhead";
+			}
+
+			outUsable.textContent = Math.round(usableWh).toLocaleString("en-US") + " Wh";
+			outLoss.textContent =
+				Math.round(lossWh).toLocaleString("en-US") +
+				" Wh loss" +
+				(reserveEl.checked ? " · 10% kept" : "");
+			outDrain.textContent = Math.round(totalDrainW).toLocaleString("en-US") + " W";
+			outPeak.textContent = hasOverload
+				? "OVERLOAD (Peak " + Math.round(Math.max(peakRunW, peakSurgeW)) + "W)"
+				: "Inverter check: Pass (" + Math.round(peakRunW) + "W / " + contLimit + "W)";
+			out12h.textContent = needed12h.toLocaleString("en-US") + " Wh";
+			out24h.textContent = needed24h.toLocaleString("en-US") + " Wh";
+			outNaive.textContent =
+				naiveHrs.toFixed(1) + " hrs (overstates by " + overstatePct + "%)";
+
+			if (hasSolar) {
+				var effSolarW = Math.min(solarW, maxSolarInput) * 0.78;
+				var fullRechargeHrs = effSolarW > 0 ? wh / effSolarW : 0;
+				solarLabel.textContent =
+					"Solar Harvest (" + Math.round(solarW) + "W x " + sunHrs + "h)";
+				outSolar.textContent =
+					Math.round(solarSim.dailyGain).toLocaleString("en-US") +
+					" Wh/day (" +
+					fullRechargeHrs.toFixed(1) +
+					"h full charge)";
+			} else {
+				solarLabel.textContent = "Est. Solar Recharge (200W Panel Ref)";
+				outSolar.textContent = (wh / 156).toFixed(1) + " peak sun hrs";
+			}
+
+			noteBox.classList.remove("is-warning", "is-success");
+			if (hasOverload) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Inverter overload: Your selected load (" +
+					Math.round(peakRunW) +
+					"W continuous / " +
+					Math.round(peakSurgeW) +
+					"W surge) exceeds this unit's " +
+					contLimit +
+					"W / " +
+					surgeLimit +
+					"W AC inverter. Step up to a larger power station tier or uncheck heavy heating/motor loads.";
+			} else if (hasSolar && solarW > maxSolarInput) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Solar controller cap applied: " +
+					solarW +
+					"W of panels exceeds this station's " +
+					maxSolarInput +
+					"W MPPT input limit, so harvest is capped at " +
+					maxSolarInput +
+					"W.";
+			} else if (usesAc && avgLoadW <= 60 && idle >= 10) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Low-wattage AC penalty: Inverter standby (" +
+					idle +
+					"W) consumes a large share of your battery. Switching this load to 12V DC or USB-C stretches runtime to " +
+					formatDuration(altHrs) +
+					".";
+			} else if (runtimeHrs >= 12 || (hasSolar && solarSim.selfSustaining)) {
+				noteBox.classList.add("is-success");
+				noteBox.textContent =
+					"Solid outage coverage: Well within this station's inverter limits with " +
+					(hasSolar && solarSim.selfSustaining
+						? "enough daily solar input to offset 24-hour drain."
+						: formatDuration(runtimeHrs) + " of battery-only runtime.");
+			} else {
+				noteBox.textContent =
+					"Tip: Keep AC outlets switched OFF when only charging phones or running 12V DC devices to eliminate 10W to 25W of standby inverter drain.";
+			}
+
+			renderChart(runtimeHrs, altHrs, solarSim, hasSolar, reserveFrac, usesAc);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Portable Power Station Runtime Plan\n" +
+					"Battery: " +
+					Math.round(wh) +
+					"Wh (" +
+					contLimit +
+					"W AC / " +
+					surgeLimit +
+					"W Surge)\n" +
+					"Load: " +
+					deviceSummary +
+					" | Output: " +
+					modeBadge.textContent +
+					"\n" +
+					"Estimated Runtime: " +
+					outRuntime.textContent +
+					" | Usable Output: " +
+					outUsable.textContent +
+					"\n" +
+					"12h Capacity Needed: " +
+					out12h.textContent +
+					" | 24h Capacity Needed: " +
+					out24h.textContent,
+				params: {
+					view: viewMode,
+					mode: singlePort,
+					wh: Math.round(wh),
+					w: viewMode === "single" ? Math.round(avgLoadW) : "",
+					solar: solarW > 0 ? Math.round(solarW) : "",
+					res: reserveEl.checked ? "1" : "",
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
-				const targetWh = Math.max(wh, needed12h * 0.75);
-				if (watts >= 2000 || targetWh >= 2800) {
+				var targetWh = Math.max(wh, needed12h * 0.75);
+				if (peakRunW >= 2000 || targetWh >= 2800) {
 					aff.render(
 						"pps-affiliate-slot",
 						[
 							{
 								id: "powerStation3600",
-								reason: `For a ${Math.round(watts)}W load needing ${needed12h.toLocaleString("en-US")} Wh for 12 hours, a 3,600Wh+ home backup unit provides high inverter output and expansion ports.`,
+								reason:
+									"For a " +
+									Math.round(peakRunW) +
+									"W peak load needing " +
+									needed12h.toLocaleString("en-US") +
+									"Wh for 12 hours, a 3,600Wh+ home backup unit provides high inverter output.",
 							},
 							{
 								id: "powerStation2000",
 								reason:
-									"Compact 2,048Wh alternative if you want easier portability alongside solar panel recharging.",
+									"Portable 2,048Wh alternative if you want easier mobility alongside solar panel recharging.",
 							},
 						],
-						"Matched Heavy-Duty Power Stations (2,000Wh to 3,600Wh+)",
+						"Matched Heavy-Duty Power Stations (2,000Wh to 3,600Wh+)"
 					);
-				} else if (watts >= 1000 || targetWh >= 1350) {
+				} else if (peakRunW >= 1000 || targetWh >= 1350) {
 					aff.render(
 						"pps-affiliate-slot",
 						[
 							{
 								id: "powerStation2000",
-								reason: `A 2,048Wh LiFePO4 station handles ${Math.round(watts)}W comfortably and delivers roughly ${formatDuration((2048 * (eff / 100)) / totalDrain)} of real runtime.`,
+								reason:
+									"A 2,048Wh LiFePO4 station handles " +
+									Math.round(peakRunW) +
+									"W comfortably and delivers roughly " +
+									formatDuration((2048 * (eff / 100)) / totalDrainW) +
+									" of real runtime.",
 							},
 							{
 								id: "powerStation1000",
@@ -455,89 +1216,128 @@ const faqs: FaqItem[] = [
 									"Lighter 1,024Wh option for shorter outages or when paired with 200W to 400W portable solar panels.",
 							},
 						],
-						"Matched Mid-to-Large LiFePO4 Power Stations (1,024Wh to 2,048Wh)",
-					);
-				} else if (targetWh >= 550 || watts >= 120) {
-					aff.render(
-						"pps-affiliate-slot",
-						[
-							{
-								id: "powerStation1000",
-								reason: `At ${Math.round(watts)}W, a 1,024Wh LiFePO4 station provides ${formatDuration((1024 * (eff / 100)) / totalDrain)} of runtime with room for surge loads.`,
-							},
-							{
-								id: "powerStation2000",
-								reason: `Double your backup window to ${formatDuration((2048 * (eff / 100)) / totalDrain)} without needing to recharge overnight.`,
-							},
-						],
-						"Matched 1,000Wh+ Power Stations for Home & Camping Loads",
+						"Matched Mid-to-Large LiFePO4 Power Stations (1,024Wh to 2,048Wh)"
 					);
 				} else {
 					aff.render(
 						"pps-affiliate-slot",
 						[
 							{
-								id: "powerStation300",
-								reason: `For your light ${Math.round(watts)}W draw, a compact 256Wh to 512Wh LiFePO4 unit covers overnight essentials without heavy bulk.`,
+								id: "powerStation1000",
+								reason:
+									"At " +
+									Math.round(avgLoadW) +
+									"W avg, a 1,024Wh LiFePO4 station provides " +
+									formatDuration((1024 * (eff / 100)) / totalDrainW) +
+									" of runtime with strong surge headroom.",
 							},
 							{
-								id: "powerStation1000",
-								reason: `Step up to 1,024Wh for multi-day ${Math.round(watts)}W runtime (${formatDuration((1024 * (eff / 100)) / totalDrain)}) plus future fridge backup.`,
+								id: "powerStation300",
+								reason:
+									"Compact 256Wh to 512Wh LiFePO4 option for light DC devices, Wi-Fi, laptops, and weekend camping.",
 							},
 						],
-						"Matched Compact & Midsize LiFePO4 Power Stations",
+						"Matched LiFePO4 Power Stations for Your Load"
 					);
 				}
 			}
 		}
 
-		modeTabs.forEach((tab) => {
-			tab.addEventListener("click", () => {
-				modeTabs.forEach((t) => {
-					t.classList.remove("is-active");
-					t.setAttribute("aria-selected", "false");
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		modelEl.addEventListener("change", function () {
+			var opt = modelEl.selectedOptions[0];
+			if (!opt || modelEl.value === "custom") {
+				maxSolarInput = 4000;
+				solarCapHint.textContent = "Custom input";
+				calculate();
+				return;
+			}
+			whEl.value = opt.getAttribute("data-wh") || "1024";
+			contWEl.value = opt.getAttribute("data-cont") || "1800";
+			surgeWEl.value = opt.getAttribute("data-surge") || "2700";
+			maxSolarInput = parseFloat(opt.getAttribute("data-solar") || "500");
+			solarCapHint.textContent = "Max " + maxSolarInput + "W input";
+			if (singlePort === "ac" || viewMode === "multi") {
+				effEl.value = opt.getAttribute("data-eff") || "85";
+				idleEl.value = opt.getAttribute("data-idle") || "15";
+			}
+			calculate();
+		});
+
+		builderTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				viewMode = tab.getAttribute("data-view") === "multi" ? "multi" : "single";
+				syncViewUI();
+				calculate();
+			});
+		});
+
+		modeTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				singlePort = tab.getAttribute("data-mode") === "dc" ? "dc" : "ac";
+				effEl.value = singlePort === "dc" ? "92" : "85";
+				idleEl.value = singlePort === "dc" ? "3" : "15";
+				syncViewUI();
+				calculate();
+			});
+		});
+
+		loadBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				loadBtns.forEach(function (b) {
+					b.classList.remove("is-active");
 				});
-				tab.classList.add("is-active");
-				tab.setAttribute("aria-selected", "true");
-				currentMode = tab.dataset.mode === "dc" ? "dc" : "ac";
-				effEl.value = currentMode === "dc" ? "92" : "85";
-				idleEl.value = currentMode === "dc" ? "3" : "15";
-				calculate();
-			});
-		});
-
-		whBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				whBtns.forEach((b) => b.classList.remove("is-active"));
 				btn.classList.add("is-active");
-				whEl.value = btn.dataset.wh || "1024";
+				wattsEl.value = btn.getAttribute("data-watts") || "120";
 				calculate();
 			});
 		});
 
-		loadBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				loadBtns.forEach((b) => b.classList.remove("is-active"));
+		solarBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				solarBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				wattsEl.value = btn.dataset.watts || "150";
+				solarWEl.value = btn.getAttribute("data-sw") || "0";
 				calculate();
 			});
 		});
 
-		[whEl, wattsEl, effEl, idleEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				if (el === whEl) {
-					whBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				if (el === wattsEl) {
-					loadBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				calculate();
-			});
+		devChecks.forEach(function (cb) {
+			cb.addEventListener("change", calculate);
 		});
 
-		queueMicrotask(calculate);
-	}
+		[whEl, contWEl, surgeWEl, wattsEl, effEl, idleEl, solarWEl, sunHrsEl, extraWEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
+					if (el === whEl || el === contWEl || el === surgeWEl) {
+						modelEl.value = "custom";
+						maxSolarInput = 4000;
+						solarCapHint.textContent = "Custom input";
+					}
+					if (el === wattsEl) {
+						loadBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					if (el === solarWEl) {
+						solarBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					calculate();
+				});
+			}
+		);
 
-	document.addEventListener("astro:page-load", initPowerStationCalc);
+		extraPortEl.addEventListener("change", calculate);
+		reserveEl.addEventListener("change", calculate);
+
+		syncViewUI();
+		calculate();
+	})();
 </script>

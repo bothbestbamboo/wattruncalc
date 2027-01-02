@@ -1,44 +1,53 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
-		question: "How much does a 1500W space heater cost to run overnight (8 hours)?",
+		question: "How much does a 1,500W space heater cost to run overnight (8 hours)?",
 		answer:
-			"At the U.S. average rate of $0.17/kWh, a 1,500W heater running non-stop for 8 hours uses 12 kWh and costs $2.04 per night. With a built-in thermostat cycling on 65% of the time in a closed bedroom, the real overnight cost drops to roughly $1.33.",
+			"At the $0.18/kWh U.S. national average, a 1,500W heater running continuously for 8 hours uses 12 kWh and costs $2.16 per night ($64.80/month). With a built-in thermostat cycling on 65% of the time in a closed bedroom, real overnight cost drops to roughly $1.40 per night ($42.12/month).",
+	},
+	{
+		question: "Does using a space heater and turning down the central thermostat actually save money?",
+		answer:
+			"It only saves money when the central heating savings from lowering your whole-home thermostat outweigh the electricity cost of the space heater. Because natural gas furnaces and heat pumps produce heat much more cheaply per BTU than electric resistance coils, running one 1,500W heater in a single room while dropping the whole-home thermostat 6 to 8 degrees F often breaks even or saves $10 to $25/month, whereas running 2 or 3 space heaters almost always costs more than central heat.",
 	},
 	{
 		question: "Are oil-filled radiator heaters cheaper to run than ceramic fan heaters?",
 		answer:
-			"Both convert 100% of electricity into heat, so 1,500W costs the same per hour on either unit. However, oil-filled radiators hold heat longer after the thermostat clicks off and often allow lower 600W or 900W eco steps, which can trim real monthly kWh in closed rooms.",
+			"Every electric resistance space heater converts 100% of consumed electricity into heat, so 1,500W costs the same per hour on ceramic, infrared, or oil-filled units. However, oil-filled radiators retain gentle warmth after the thermostat clicks off and typically include 600W or 900W eco steps that prevent continuous high-wattage draw in closed bedrooms.",
 	},
 	{
-		question: "Is it cheaper to run a space heater or central gas heating?",
+		question: "Why should a 1,500W space heater never be plugged into an extension cord or power strip?",
 		answer:
-			"Heating a whole home with electric space heaters is usually much more expensive than a natural gas furnace or heat pump. A space heater only saves money when you turn the whole-house thermostat down 5 to 8 degrees and heat just one occupied room.",
-	},
-	{
-		question: "Why should a 1500W space heater never be plugged into an extension cord or power strip?",
-		answer:
-			"A 1,500W heater draws 12.5 amps continuously, which is right at the 80% continuous load limit of a standard 15-amp U.S. household circuit. Extension cords, power strips, and light-duty smart plugs can overheat and cause fire hazards.",
+			"A 1,500W heater pulls 12.5 amps continuously on 120V, exceeding the 12-amp (80%) NEC continuous safety limit on a standard 15-amp household circuit. Plugging into an extension cord, power strip, or shared circuit with another heater or hair dryer can overheat connections and trip breakers.",
 	},
 ];
 ---
 
-<ToolLayout slug="space-heater-electricity-cost-calculator" faqs={faqs}>
+<ToolLayout
+	slug="space-heater-electricity-cost-calculator"
+	intro="Calculate overnight, monthly, and winter space heater costs with thermostat cycling, check 15A U.S. breaker safety limits, and test whether zone heating beats your central thermostat."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="sh-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Space Heater Settings</span>
-				<span class="wt-label-hint">Includes thermostat cycling</span>
+				<span>1. Heater Settings &amp; Thermostat Cycling</span>
+				<span class="wt-label-hint">Includes 15A safety check</span>
 			</div>
 
-			<StateRateSelect selectId="sh-state" rateInputId="sh-rate" />
+			<StateRateSelect
+				selectId="sh-state"
+				rateInputId="sh-rate"
+				showTou={true}
+			/>
 
 			<div class="wt-field">
-				<span class="wt-label">Heater Heat Setting</span>
+				<span class="wt-label">Heater Heat Setting Presets</span>
 				<div class="wt-presets" id="sh-watt-presets">
 					<button type="button" class="wt-preset-btn" data-watts="750">
 						Low (750W)
@@ -47,22 +56,22 @@ const faqs: FaqItem[] = [
 						Eco Oil Radiator (900W)
 					</button>
 					<button type="button" class="wt-preset-btn" data-watts="1000">
-						Medium (1000W)
+						Medium (1,000W)
 					</button>
 					<button type="button" class="wt-preset-btn is-active" data-watts="1500">
-						High (1500W)
+						High (1,500W)
 					</button>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="sh-watts">Heater Wattage (W)</label>
+					<label class="wt-label" for="sh-watts">Heater Watts</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sh-watts"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="1500"
 							min="200"
 							max="3000"
@@ -74,19 +83,33 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="sh-hours">Hours per Day / Night</label>
+					<label class="wt-label" for="sh-qty">Heaters</label>
+					<input
+						id="sh-qty"
+						type="number"
+						class="wt-input"
+						value="1"
+						min="1"
+						max="5"
+						step="1"
+						inputmode="numeric"
+					/>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="sh-hours">Hours / Day</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sh-hours"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="8"
 							min="0.5"
 							max="24"
 							step="0.5"
 							inputmode="decimal"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+						<span class="wt-affix wt-affix--right">hrs</span>
 					</div>
 				</div>
 			</div>
@@ -122,7 +145,7 @@ const faqs: FaqItem[] = [
 
 			<div class="wt-field-row">
 				<div class="wt-field">
-					<label class="wt-label" for="sh-days">Days per Month</label>
+					<label class="wt-label" for="sh-days">Days / Month</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sh-days"
@@ -139,7 +162,7 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="sh-months">Winter Season Length</label>
+					<label class="wt-label" for="sh-months">Winter Season</label>
 					<div class="wt-input-wrap">
 						<input
 							id="sh-months"
@@ -155,60 +178,109 @@ const faqs: FaqItem[] = [
 					</div>
 				</div>
 			</div>
+
+			<!-- Zone Heating vs Whole-Home Setback Check -->
+			<div class="wt-setback-box">
+				<div class="wt-label-row" style="margin-bottom:0.45rem;">
+					<span class="wt-label">Zone Heating Check: Turn Down Central Heat?</span>
+					<span class="wt-label-hint">DOE setback rule</span>
+				</div>
+				<div class="wt-field-row">
+					<div class="wt-field">
+						<label class="wt-label" for="sh-central-bill">
+							Monthly Whole-Home Heat Bill
+						</label>
+						<div class="wt-input-wrap">
+							<span class="wt-affix wt-affix--left">$</span>
+							<input
+								id="sh-central-bill"
+								type="number"
+								class="wt-input wt-input--prefix wt-input--suffix-sm"
+								value="240"
+								min="0"
+								max="1500"
+								step="10"
+								inputmode="numeric"
+							/>
+							<span class="wt-affix wt-affix--right">/mo</span>
+						</div>
+					</div>
+
+					<div class="wt-field">
+						<label class="wt-label" for="sh-setback-deg">
+							Central Thermostat Lowered By
+						</label>
+						<select id="sh-setback-deg" class="wt-select">
+							<option value="0">0 F (No setback, extra heat only)</option>
+							<option value="4">4 degrees F lower</option>
+							<option value="7" selected>7 degrees F lower (e.g. 70 to 63 F)</option>
+							<option value="10">10 degrees F lower</option>
+						</select>
+					</div>
+				</div>
+			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Space Heater Cost Estimate</span>
-				<span class="wt-label-hint" id="sh-rate-badge">$0.17/kWh</span>
+				<span>2. Cost Breakdown &amp; Safety Gauge</span>
+				<span class="wt-label-hint" id="sh-rate-badge">$0.18/kWh</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label">Estimated Monthly Cost</div>
-				<div class="wt-result-value" id="sh-out-monthly">$39.78</div>
+			<div class="wt-result-hero" id="sh-hero">
+				<div class="wt-result-label">Estimated Monthly Space Heater Cost</div>
+				<div class="wt-result-value" id="sh-out-monthly">$42.12</div>
 				<div class="wt-result-sub" id="sh-out-monthly-kwh">
-					234.0 kWh/month (at 65% thermostat duty cycle)
+					234.0 kWh/month · $1.40 per night (at 65% duty cycle)
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: Setting & Setback Cost Comparison + 15A Breaker Gauge -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Monthly Cost vs Central Heat Setback &amp; 15A Safety</span>
+					<span class="wt-viz-sub" id="sh-viz-verdict">Net zone impact</span>
+				</div>
+				<svg
+					id="sh-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 166"
+					role="img"
+					aria-label="Bar chart comparing space heater monthly cost across heat settings and central thermostat setback, plus a 15-amp circuit safety gauge"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Cost per Night / Day</span>
-					<span class="wt-stat-val" id="sh-out-daily">$1.33</span>
+					<span class="wt-stat-val" id="sh-out-daily">$1.40</span>
 					<span class="wt-stat-note" id="sh-out-daily-kwh">7.80 kWh/day</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Average Cost per Hour</span>
-					<span class="wt-stat-val" id="sh-out-hourly">$0.166</span>
-					<span class="wt-stat-note" id="sh-out-eff-watts">975 W avg draw</span>
-				</div>
-				<div class="wt-stat-box">
 					<span class="wt-stat-label" id="sh-season-label">4-Month Winter Cost</span>
-					<span class="wt-stat-val" id="sh-out-season">$159.12</span>
+					<span class="wt-stat-val" id="sh-out-season">$168.48</span>
 					<span class="wt-stat-note" id="sh-out-season-kwh">936 kWh total</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">If Run 100% Non-Stop</span>
-					<span class="wt-stat-val" id="sh-out-max">$61.20</span>
-					<span class="wt-stat-note">Per month (no cycling)</span>
+					<span class="wt-stat-label">Central Setback Savings</span>
+					<span class="wt-stat-val" id="sh-out-setback-save">$20.16/mo</span>
+					<span class="wt-stat-note" id="sh-out-net-zone">Net: +$21.96/mo extra</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Stepping Down to 750W</span>
+					<span class="wt-stat-val" id="sh-out-stepdown">$21.06/mo</span>
+					<span class="wt-stat-note">Saved per month</span>
 				</div>
 			</div>
 
-			<ul class="wt-breakdown">
-				<li>
-					<span>Peak 120V Circuit Draw</span>
-					<strong id="sh-out-amps">12.5 A (15A circuit limit)</strong>
-				</li>
-				<li>
-					<span>Stepping Down to 750W Saves</span>
-					<strong id="sh-out-stepdown">$19.89/mo</strong>
-				</li>
-			</ul>
-
 			<div class="wt-note-banner is-warning" id="sh-safety-note">
-				Electrical safety: A 1,500W heater draws 12.5 amps on 120V. Always plug
-				directly into a wall outlet, never into power strips or extension cords.
+				Electrical safety: A 1,500W heater draws 12.5 amps on 120V. Plug directly
+				into a wall outlet, never into power strips or extension cords.
 			</div>
+
+			<ResultToolbar calcId="sh-calc" printLabel="Print Heating Plan" />
 		</div>
 	</div>
 
@@ -221,40 +293,87 @@ const faqs: FaqItem[] = [
 
 	<div slot="formula">
 		<p>
-			Electric resistance space heaters convert virtually 100% of consumed
-			electricity into heat, whether ceramic, infrared, or oil-filled. What
-			changes your real utility bill is wattage step selection and how often the
-			thermostat cycles off:
+			Electric resistance space heaters convert virtually 100% of electricity
+			into room heat, whether ceramic, infrared, or oil-filled. Your actual bill
+			depends on wattage step, thermostat active duty cycle, and whether you
+			turn down whole-home heating:
 		</p>
 		<div class="wt-formula-box">
-			Effective Avg Watts = Heater Watts x (Duty Cycle % / 100)<br />
+			Effective Avg Watts = Heater Watts x Quantity x (Duty Cycle % / 100)<br />
 			Daily kWh = (Effective Avg Watts x Hours per Day) / 1,000<br />
-			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)<br />
+			Est. Central Setback Savings = Monthly Heat Bill x min(0.28, Setback F x 0.012 x (Hours / 8))
 		</div>
+
+		<!-- Static Explanatory SVG: Thermostat 65% Duty Cycle Waveform -->
+		<figure class="wt-diagram-box">
+			<svg
+				class="wt-svg-chart"
+				viewBox="0 0 680 124"
+				role="img"
+				aria-label="Waveform diagram showing how a 1,500W space heater thermostat cycles on for 65% of an hour and off for 35%, averaging 975W"
+			>
+				<text x="0" y="16" font-size="12" font-weight="600" fill="var(--headerColor)">
+					Why a 1,500W Heater Rarely Draws 1.5 kWh Every Hour (65% Thermostat Cycling Example)
+				</text>
+
+				<!-- Baseline -->
+				<line x1="48" y1="86" x2="660" y2="86" stroke="var(--borderStrong)" stroke-width="1" />
+				<text x="42" y="38" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">1,500W</text>
+				<text x="42" y="61" text-anchor="end" font-size="10" font-weight="600" fill="var(--primaryInk)">975W</text>
+				<text x="42" y="89" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">0W</text>
+
+				<!-- ON blocks (total 65% width of 612px = 398px across 3 cycles) -->
+				<rect x="48" y="34" width="150" height="52" fill="var(--primarySoft)" stroke="var(--primary)" stroke-width="1.5" />
+				<rect x="256" y="34" width="124" height="52" fill="var(--primarySoft)" stroke="var(--primary)" stroke-width="1.5" />
+				<rect x="466" y="34" width="124" height="52" fill="var(--primarySoft)" stroke="var(--primary)" stroke-width="1.5" />
+
+				<!-- Average power line -->
+				<line x1="48" y1="57" x2="660" y2="57" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 3" />
+
+				<text x="123" y="49" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primaryInk)">ON (1,500W)</text>
+				<text x="227" y="76" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">OFF</text>
+				<text x="318" y="49" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primaryInk)">ON (1,500W)</text>
+				<text x="423" y="76" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">OFF</text>
+				<text x="528" y="49" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primaryInk)">ON (1,500W)</text>
+				<text x="625" y="76" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">OFF</text>
+
+				<!-- Time labels -->
+				<text x="48" y="104" font-size="10" fill="var(--mutedTextColor)">0 min</text>
+				<text x="354" y="104" text-anchor="middle" font-size="10" fill="var(--mutedTextColor)">30 min (Average = 975W dashed line)</text>
+				<text x="660" y="104" text-anchor="end" font-size="10" fill="var(--mutedTextColor)">60 min</text>
+			</svg>
+			<figcaption>
+				Once a closed bedroom reaches your target temperature, the thermostat
+				clicks the heating element off until room temperature drops 1 to 2
+				degrees F. Closing the bedroom door keeps duty cycle near 50% to 65%.
+			</figcaption>
+		</figure>
+
 		<p>
-			To test whether your room holds heat well, compare your winter bill here
-			with our
-			<a href="/tools/heat-pump-water-heater-savings-calculator/">heat pump savings tool</a>
-			or check general devices in the
-			<a href="/tools/appliance-electricity-cost-calculator/">appliance electricity cost calculator</a>.
+			Comparing winter heating bills against other major electric appliances?
+			Audit multiple rooms in our
+			<a href="/tools/appliance-electricity-cost-calculator/">appliance electricity cost calculator</a>
+			or evaluate water-heating savings in the
+			<a href="/tools/heat-pump-water-heater-savings-calculator/">heat pump water heater calculator</a>.
 		</p>
 	</div>
 
 	<div slot="reference">
 		<p>
-			Comparison of 8 hours per night (30 nights/month) across common U.S.
-			state electricity rates, assuming a realistic 65% thermostat duty cycle:
+			Monthly electricity cost for running 1 space heater 8 hours per night (30
+			nights/month) at a realistic 65% thermostat duty cycle across U.S. states:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
 						<th>Heater Setting</th>
-						<th>Effective Avg Load (65%)</th>
+						<th>Effective Avg Draw (65%)</th>
 						<th>Texas ($0.15/kWh)</th>
-						<th>U.S. Avg ($0.17/kWh)</th>
-						<th>New York ($0.24/kWh)</th>
-						<th>California ($0.32/kWh)</th>
+						<th>U.S. Avg ($0.18/kWh)</th>
+						<th>New York ($0.25/kWh)</th>
+						<th>California ($0.33/kWh)</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -262,33 +381,33 @@ const faqs: FaqItem[] = [
 						<td>Low (750 W)</td>
 						<td>488 W</td>
 						<td>$17.55 / mo</td>
-						<td>$19.89 / mo</td>
-						<td>$28.08 / mo</td>
-						<td>$37.44 / mo</td>
+						<td>$21.06 / mo</td>
+						<td>$29.25 / mo</td>
+						<td>$38.61 / mo</td>
 					</tr>
 					<tr>
-						<td>Eco Radiator (900 W)</td>
+						<td>Eco Oil Radiator (900 W)</td>
 						<td>585 W</td>
 						<td>$21.06 / mo</td>
-						<td>$23.87 / mo</td>
-						<td>$33.70 / mo</td>
-						<td>$44.93 / mo</td>
+						<td>$25.27 / mo</td>
+						<td>$35.10 / mo</td>
+						<td>$46.33 / mo</td>
 					</tr>
 					<tr>
 						<td>Medium (1,000 W)</td>
 						<td>650 W</td>
 						<td>$23.40 / mo</td>
-						<td>$26.52 / mo</td>
-						<td>$37.44 / mo</td>
-						<td>$49.92 / mo</td>
+						<td>$28.08 / mo</td>
+						<td>$39.00 / mo</td>
+						<td>$51.48 / mo</td>
 					</tr>
 					<tr>
 						<td>High (1,500 W)</td>
 						<td>975 W</td>
 						<td>$35.10 / mo</td>
-						<td>$39.78 / mo</td>
-						<td>$56.16 / mo</td>
-						<td>$74.88 / mo</td>
+						<td>$42.12 / mo</td>
+						<td>$58.50 / mo</td>
+						<td>$77.22 / mo</td>
 					</tr>
 				</tbody>
 			</table>
@@ -296,153 +415,506 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initSpaceHeaterCalc() {
-		const root = document.getElementById("sh-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<style lang="less">
+	.wt-setback-box {
+		padding: 0.7rem 0.85rem;
+		background-color: var(--surfaceLight);
+		border: 1px solid var(--borderLight);
+		border-radius: var(--radius-md);
 
-		const rateEl = document.getElementById("sh-rate") as HTMLInputElement;
-		const wattsEl = document.getElementById("sh-watts") as HTMLInputElement;
-		const hoursEl = document.getElementById("sh-hours") as HTMLInputElement;
-		const dutyEl = document.getElementById("sh-duty") as HTMLInputElement;
-		const daysEl = document.getElementById("sh-days") as HTMLInputElement;
-		const monthsEl = document.getElementById("sh-months") as HTMLInputElement;
+		.wt-input,
+		.wt-select {
+			background-color: var(--surfaceCard);
+		}
+	}
 
-		const wattBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#sh-watt-presets .wt-preset-btn",
-			),
+	:global(body.dark-mode) .wt-setback-box {
+		.wt-input,
+		.wt-select {
+			background-color: var(--dark);
+		}
+	}
+</style>
+
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("sh-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
+
+		var stateEl = document.getElementById("sh-state");
+		var rateEl = document.getElementById("sh-rate");
+		var wattsEl = document.getElementById("sh-watts");
+		var qtyEl = document.getElementById("sh-qty");
+		var hoursEl = document.getElementById("sh-hours");
+		var dutyEl = document.getElementById("sh-duty");
+		var daysEl = document.getElementById("sh-days");
+		var monthsEl = document.getElementById("sh-months");
+		var centralBillEl = document.getElementById("sh-central-bill");
+		var setbackDegEl = document.getElementById("sh-setback-deg");
+
+		var wattBtns = Array.from(
+			document.querySelectorAll("#sh-watt-presets .wt-preset-btn")
 		);
-		const dutyBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#sh-duty-presets .wt-preset-btn",
-			),
+		var dutyBtns = Array.from(
+			document.querySelectorAll("#sh-duty-presets .wt-preset-btn")
 		);
 
-		const dutyLabel = document.getElementById("sh-duty-label")!;
-		const rateBadge = document.getElementById("sh-rate-badge")!;
-		const outMonthly = document.getElementById("sh-out-monthly")!;
-		const outMonthlyKwh = document.getElementById("sh-out-monthly-kwh")!;
-		const outDaily = document.getElementById("sh-out-daily")!;
-		const outDailyKwh = document.getElementById("sh-out-daily-kwh")!;
-		const outHourly = document.getElementById("sh-out-hourly")!;
-		const outEffWatts = document.getElementById("sh-out-eff-watts")!;
-		const seasonLabel = document.getElementById("sh-season-label")!;
-		const outSeason = document.getElementById("sh-out-season")!;
-		const outSeasonKwh = document.getElementById("sh-out-season-kwh")!;
-		const outMax = document.getElementById("sh-out-max")!;
-		const outAmps = document.getElementById("sh-out-amps")!;
-		const outStepdown = document.getElementById("sh-out-stepdown")!;
-		const safetyNote = document.getElementById("sh-safety-note")!;
+		var dutyLabel = document.getElementById("sh-duty-label");
+		var rateBadge = document.getElementById("sh-rate-badge");
+		var heroBox = document.getElementById("sh-hero");
+		var outMonthly = document.getElementById("sh-out-monthly");
+		var outMonthlyKwh = document.getElementById("sh-out-monthly-kwh");
+		var vizVerdict = document.getElementById("sh-viz-verdict");
+		var chartEl = document.getElementById("sh-chart");
+
+		var outDaily = document.getElementById("sh-out-daily");
+		var outDailyKwh = document.getElementById("sh-out-daily-kwh");
+		var seasonLabel = document.getElementById("sh-season-label");
+		var outSeason = document.getElementById("sh-out-season");
+		var outSeasonKwh = document.getElementById("sh-out-season-kwh");
+		var outSetbackSave = document.getElementById("sh-out-setback-save");
+		var outNetZone = document.getElementById("sh-out-net-zone");
+		var outStepdown = document.getElementById("sh-out-stepdown");
+		var safetyNote = document.getElementById("sh-safety-note");
+
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL params if opened via share link
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) wattsEl.value = qs.get("w");
+		if (qs.get("q") && Number.isFinite(parseFloat(qs.get("q")))) qtyEl.value = qs.get("q");
+		if (qs.get("h") && Number.isFinite(parseFloat(qs.get("h")))) hoursEl.value = qs.get("h");
+		if (qs.get("duty") && Number.isFinite(parseFloat(qs.get("duty")))) dutyEl.value = qs.get("duty");
+		if (qs.get("bill") && Number.isFinite(parseFloat(qs.get("bill")))) centralBillEl.value = qs.get("bill");
+		if (qs.get("sb") && setbackDegEl.querySelector('option[value="' + qs.get("sb") + '"]')) {
+			setbackDegEl.value = qs.get("sb");
+		}
+
+		function renderChart(monthlyCost, lowCost, maxCost, setbackSave, singleAmps, totalAmps, qty) {
+			var W = 440;
+			var H = 166;
+			var labelW = 132;
+			var valW = 74;
+			var trackW = W - labelW - valW - 8;
+
+			var rows = [
+				{
+					label: "750W Low Step",
+					val: lowCost,
+					text: "$" + lowCost.toFixed(2) + "/mo",
+					color: "var(--success)",
+				},
+				{
+					label: "Your Current Setup",
+					val: monthlyCost,
+					text: "$" + monthlyCost.toFixed(2) + "/mo",
+					color: "var(--primary)",
+				},
+				{
+					label: "100% Continuous",
+					val: maxCost,
+					text: "$" + maxCost.toFixed(2) + "/mo",
+					color: "var(--borderStrong)",
+				},
+				{
+					label: "Central Heat Saved",
+					val: setbackSave,
+					text: "$" + setbackSave.toFixed(2) + "/mo",
+					color: setbackSave >= monthlyCost ? "var(--success)" : "var(--warning)",
+				},
+			];
+
+			var maxBar = Math.max.apply(
+				null,
+				rows.map(function (r) {
+					return r.val;
+				}).concat([10])
+			);
+
+			var svg = [];
+			rows.forEach(function (r, idx) {
+				var y = 6 + idx * 26;
+				var bw = Math.max(3, (r.val / maxBar) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 13) +
+						'" font-size="11" font-weight="' +
+						(idx === 1 ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						r.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						trackW +
+						'" height="15" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="15" rx="3" fill="' +
+						r.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 13) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						r.text +
+						"</text>"
+				);
+			});
+
+			// Divider + 15A Circuit Safety Bar at bottom
+			var gy = 122;
+			svg.push(
+				'<line x1="0" y1="' +
+					(gy - 8) +
+					'" x2="' +
+					W +
+					'" y2="' +
+					(gy - 8) +
+					'" stroke="var(--borderLight)" stroke-width="1" />'
+			);
+			svg.push(
+				'<text x="0" y="' +
+					(gy + 12) +
+					'" font-size="11" font-weight="600" fill="var(--headerColor)">120V Circuit Load</text>'
+			);
+
+			var maxAmps = 20;
+			var ampDisplay = qty > 1 ? totalAmps : singleAmps;
+			var fillRatio = Math.min(1, ampDisplay / maxAmps);
+			var barColor =
+				ampDisplay > 15
+					? "var(--warning)"
+					: ampDisplay > 12
+						? "var(--warning)"
+						: "var(--success)";
+
+			svg.push(
+				'<rect x="' +
+					labelW +
+					'" y="' +
+					(gy + 1) +
+					'" width="' +
+					trackW +
+					'" height="15" rx="3" fill="var(--surfaceLight)" />'
+			);
+			svg.push(
+				'<rect x="' +
+					labelW +
+					'" y="' +
+					(gy + 1) +
+					'" width="' +
+					(fillRatio * trackW).toFixed(1) +
+					'" height="15" rx="3" fill="' +
+					barColor +
+					'" />'
+			);
+
+			// 12A (NEC 80%) and 15A (Breaker max) markers
+			var x12 = labelW + (12 / maxAmps) * trackW;
+			var x15 = labelW + (15 / maxAmps) * trackW;
+			svg.push(
+				'<line x1="' +
+					x12.toFixed(1) +
+					'" y1="' +
+					(gy - 1) +
+					'" x2="' +
+					x12.toFixed(1) +
+					'" y2="' +
+					(gy + 18) +
+					'" stroke="var(--headerColor)" stroke-width="1.5" stroke-dasharray="2 2" />'
+			);
+			svg.push(
+				'<line x1="' +
+					x15.toFixed(1) +
+					'" y1="' +
+					(gy - 1) +
+					'" x2="' +
+					x15.toFixed(1) +
+					'" y2="' +
+					(gy + 18) +
+					'" stroke="var(--warning)" stroke-width="1.8" />'
+			);
+
+			svg.push(
+				'<text x="' +
+					(W - 2) +
+					'" y="' +
+					(gy + 12) +
+					'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+					ampDisplay.toFixed(1) +
+					" A</text>"
+			);
+
+			// Scale annotations under gauge
+			svg.push(
+				'<text x="' +
+					x12.toFixed(1) +
+					'" y="' +
+					(gy + 32) +
+					'" text-anchor="middle" font-size="9.5" fill="var(--mutedTextColor)">12A NEC 80%</text>'
+			);
+			svg.push(
+				'<text x="' +
+					x15.toFixed(1) +
+					'" y="' +
+					(gy + 32) +
+					'" text-anchor="start" font-size="9.5" font-weight="600" fill="var(--warning)"> 15A Max</text>'
+			);
+			svg.push(
+				'<text x="' +
+					(labelW + trackW) +
+					'" y="' +
+					(gy + 32) +
+					'" text-anchor="end" font-size="9.5" fill="var(--mutedTextColor)">20A</text>'
+			);
+
+			chartEl.innerHTML = svg.join("");
+		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const watts = Math.max(100, parseFloat(wattsEl.value) || 1500);
-			const hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 8));
-			const duty = Math.min(100, Math.max(30, parseFloat(dutyEl.value) || 65));
-			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
-			const months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 4));
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var watts = Math.max(100, parseFloat(wattsEl.value) || 1500);
+			var qty = Math.min(5, Math.max(1, parseInt(qtyEl.value, 10) || 1));
+			var hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 8));
+			var duty = Math.min(100, Math.max(30, parseFloat(dutyEl.value) || 65));
+			var days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			var months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 4));
+			var centralBill = Math.max(0, parseFloat(centralBillEl.value) || 0);
+			var setbackDeg = Math.max(0, parseFloat(setbackDegEl.value) || 0);
 
-			const effWatts = watts * (duty / 100);
-			const dailyKwh = (effWatts * hours) / 1000;
-			const monthlyKwh = dailyKwh * days;
-			const seasonKwh = monthlyKwh * months;
+			var totalPeakW = watts * qty;
+			var effWatts = totalPeakW * (duty / 100);
+			var dailyKwh = (effWatts * hours) / 1000;
+			var monthlyKwh = dailyKwh * days;
+			var seasonKwh = monthlyKwh * months;
 
-			const hourlyCost = (effWatts / 1000) * rate;
-			const dailyCost = dailyKwh * rate;
-			const monthlyCost = monthlyKwh * rate;
-			const seasonCost = seasonKwh * rate;
-			const maxMonthlyCost = ((watts * hours) / 1000) * days * rate;
+			var dailyCost = dailyKwh * rate;
+			var monthlyCost = monthlyKwh * rate;
+			var seasonCost = seasonKwh * rate;
+			var maxMonthlyCost = ((totalPeakW * hours) / 1000) * days * rate;
 
-			const lowMonthlyCost =
-				((Math.min(750, watts) * (duty / 100) * hours) / 1000) * days * rate;
-			const stepSavings = Math.max(0, monthlyCost - lowMonthlyCost);
-			const peakAmps = watts / 120;
+			var lowWatts = Math.min(750, watts) * qty;
+			var lowMonthlyCost =
+				((lowWatts * (duty / 100) * hours) / 1000) * days * rate;
+			var stepSavings = Math.max(0, monthlyCost - lowMonthlyCost);
 
-			dutyLabel.textContent = `${duty}% active heating`;
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
-			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
-			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh/month (at ${duty}% thermostat duty cycle)`;
-			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
-			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
-			outHourly.textContent = `$${hourlyCost.toFixed(3)}`;
-			outEffWatts.textContent = `${Math.round(effWatts)} W avg draw`;
-			seasonLabel.textContent = `${months}-Month Winter Cost`;
-			outSeason.textContent = `$${seasonCost.toFixed(2)}`;
-			outSeasonKwh.textContent = `${Math.round(seasonKwh).toLocaleString("en-US")} kWh total`;
-			outMax.textContent = `$${maxMonthlyCost.toFixed(2)}`;
+			// DOE setback rule: ~1.2% central heat savings per degree F lowered for 8h/day (capped at 28%)
+			var setbackFrac = Math.min(0.28, setbackDeg * 0.012 * (hours / 8));
+			var setbackSave = centralBill * setbackFrac;
+			var netZoneDiff = monthlyCost - setbackSave;
 
-			outAmps.textContent =
-				peakAmps >= 12
-					? `${peakAmps.toFixed(1)} A (near 15A breaker max)`
-					: `${peakAmps.toFixed(1)} A at 120V`;
+			var singleAmps = watts / 120;
+			var totalAmps = totalPeakW / 120;
+
+			dutyLabel.textContent = duty + "% active heating";
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
+			outMonthly.textContent = "$" + monthlyCost.toFixed(2);
+			outMonthlyKwh.textContent =
+				monthlyKwh.toFixed(1) +
+				" kWh/month · $" +
+				dailyCost.toFixed(2) +
+				" per night (" +
+				duty +
+				"% duty cycle)";
+			outDaily.textContent = "$" + dailyCost.toFixed(2);
+			outDailyKwh.textContent = dailyKwh.toFixed(2) + " kWh/day";
+			seasonLabel.textContent = months + "-Month Winter Cost";
+			outSeason.textContent = "$" + seasonCost.toFixed(2);
+			outSeasonKwh.textContent =
+				Math.round(seasonKwh).toLocaleString("en-US") + " kWh total";
+
+			outSetbackSave.textContent = "$" + setbackSave.toFixed(2) + "/mo";
+			if (setbackDeg === 0 || centralBill === 0) {
+				outNetZone.textContent = "No central setback set";
+				vizVerdict.textContent = "Add central bill to compare";
+			} else if (netZoneDiff <= 0) {
+				outNetZone.textContent =
+					"Saves $" + Math.abs(netZoneDiff).toFixed(2) + "/mo net";
+				vizVerdict.textContent =
+					"Zone heating saves $" + Math.abs(netZoneDiff).toFixed(0) + "/mo";
+			} else {
+				outNetZone.textContent =
+					"Costs +$" + netZoneDiff.toFixed(2) + "/mo extra";
+				vizVerdict.textContent =
+					"Costs +$" + netZoneDiff.toFixed(0) + "/mo vs central";
+			}
+
 			outStepdown.textContent =
 				stepSavings > 0.01
-					? `$${stepSavings.toFixed(2)}/mo`
-					: "Already at or below 750W";
+					? "$" + stepSavings.toFixed(2) + "/mo"
+					: "Already at 750W or less";
 
-			safetyNote.classList.toggle("is-warning", peakAmps >= 12);
-			safetyNote.textContent =
-				peakAmps >= 12
-					? `Circuit warning: ${Math.round(watts)}W pulls ${peakAmps.toFixed(1)}A at 120V. Plug directly into a wall receptacle and avoid sharing the circuit with hair dryers or microwaves.`
-					: `At ${Math.round(watts)}W (${peakAmps.toFixed(1)}A), circuit load is moderate. Still plug space heaters directly into wall outlets rather than extension cords.`;
+			heroBox.classList.remove("is-warning", "is-success");
+			safetyNote.classList.remove("is-warning", "is-success");
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			if (qty > 1 && totalAmps > 15) {
+				heroBox.classList.add("is-warning");
+				safetyNote.classList.add("is-warning");
+				safetyNote.textContent =
+					"Multi-heater circuit warning: " +
+					qty +
+					" heaters pull " +
+					totalAmps.toFixed(1) +
+					"A combined. Plug each heater into its own separate 15A/20A wall circuit, never on the same room breaker or an extension cord.";
+			} else if (singleAmps >= 12) {
+				safetyNote.classList.add("is-warning");
+				safetyNote.textContent =
+					"Circuit safety: " +
+					Math.round(watts) +
+					"W pulls " +
+					singleAmps.toFixed(1) +
+					"A at 120V (above the 12A NEC 80% continuous guideline for a 15A breaker). Plug directly into a wall outlet and keep hair dryers or microwaves off the same circuit.";
+			} else {
+				safetyNote.classList.add("is-success");
+				safetyNote.textContent =
+					"Safe continuous circuit draw (" +
+					totalAmps.toFixed(1) +
+					"A at 120V): Running on a lower eco step keeps receptacle wiring cooler. Still plug space heaters directly into wall outlets.";
+			}
+
+			renderChart(
+				monthlyCost,
+				lowMonthlyCost,
+				maxMonthlyCost,
+				setbackSave,
+				singleAmps,
+				totalAmps,
+				qty
+			);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Space Heater Cost & Zone Heating Plan\n" +
+					"Setup: " +
+					qty +
+					"x " +
+					Math.round(watts) +
+					"W | " +
+					hours +
+					" hrs/day | " +
+					duty +
+					"% thermostat duty | Rate: $" +
+					rate.toFixed(2) +
+					"/kWh\n" +
+					"Monthly Cost: $" +
+					monthlyCost.toFixed(2) +
+					" (" +
+					monthlyKwh.toFixed(1) +
+					" kWh) | " +
+					months +
+					"-Month Season: $" +
+					seasonCost.toFixed(2) +
+					"\nCentral Setback (" +
+					setbackDeg +
+					"F): Saves $" +
+					setbackSave.toFixed(2) +
+					"/mo -> " +
+					outNetZone.textContent +
+					"\n120V Peak Draw: " +
+					totalAmps.toFixed(1) +
+					"A",
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					w: Math.round(watts),
+					q: qty,
+					h: hours,
+					duty: duty,
+					bill: centralBill,
+					sb: setbackDeg,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
 				aff.render(
 					"sh-affiliate-slot",
 					[
 						{
 							id: "oilFilledHeater",
-							reason: `Your seasonal bill is estimated at $${seasonCost.toFixed(0)}. A thermostat-controlled oil radiator with 600W/900W eco steps avoids 1,500W spikes overnight.`,
+							reason:
+								"Your " +
+								months +
+								"-month heating estimate is $" +
+								seasonCost.toFixed(0) +
+								". A digital oil-filled radiator with 600W/900W eco steps holds heat gently overnight without 1,500W spikes.",
 						},
 						{
 							id: monthlyCost >= 50 ? "wholeHomeMonitor" : "killAWattMeter",
 							reason:
 								monthlyCost >= 50
-									? `At $${monthlyCost.toFixed(2)}/mo, tracking heating circuits from the main breaker panel safely monitors winter spikes without inline plug adapters.`
-									: "Check short-term real wattage draw on low/eco settings (never leave heaters permanently on extension cords or unrated plugs).",
+									? "At $" +
+										monthlyCost.toFixed(0) +
+										"/mo, a panel-level monitor safely tracks winter heating circuits without inline plug adapters."
+									: "Test short-term real wattage on low/eco steps (never leave a 1,500W heater permanently on unrated adapters).",
 						},
 					],
-					`Matched Gear for a $${monthlyCost.toFixed(0)}/Month Heating Load`,
+					"Matched Gear for a $" + monthlyCost.toFixed(0) + "/Month Heating Load"
 				);
 			}
 		}
 
-		wattBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				wattBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		wattBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				wattBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				wattsEl.value = btn.dataset.watts || "1500";
+				wattsEl.value = btn.getAttribute("data-watts") || "1500";
 				calculate();
 			});
 		});
 
-		dutyBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				dutyBtns.forEach((b) => b.classList.remove("is-active"));
+		dutyBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				dutyBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				dutyEl.value = btn.dataset.duty || "65";
+				dutyEl.value = btn.getAttribute("data-duty") || "65";
 				calculate();
 			});
 		});
 
-		[rateEl, wattsEl, hoursEl, dutyEl, daysEl, monthsEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				if (el === wattsEl) {
-					wattBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				if (el === dutyEl) {
-					dutyBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				calculate();
-			});
-		});
+		[rateEl, wattsEl, qtyEl, hoursEl, dutyEl, daysEl, monthsEl, centralBillEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
+					if (el === wattsEl) {
+						wattBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					if (el === dutyEl) {
+						dutyBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					calculate();
+				});
+			}
+		);
 
-		queueMicrotask(calculate);
-	}
+		setbackDegEl.addEventListener("change", calculate);
 
-	document.addEventListener("astro:page-load", initSpaceHeaterCalc);
+		calculate();
+	})();
 </script>

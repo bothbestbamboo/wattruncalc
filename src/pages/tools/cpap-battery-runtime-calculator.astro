@@ -1,37 +1,42 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How many nights will a 300Wh power station run a CPAP machine?",
 		answer:
-			"With the heated humidifier and heated hose turned OFF and using a 12V/24V DC converter cable, a ResMed AirSense 10 or 11 draws roughly 10W to 15W average. A 300Wh LiFePO4 station typically lasts 2 to 3 full 8-hour nights on DC, compared to just 1 to 1.5 nights if plugged into the AC wall outlet.",
+			"With the heated humidifier and heated hose turned OFF and using a 12V/24V DC converter cable, a ResMed AirSense 10 or 11 at 10 cmH2O draws roughly 11W to 14W average. A 288Wh to 300Wh LiFePO4 station typically lasts 2 to 2.7 full 8-hour nights on DC (leaving a 10% safety buffer), compared to just 1 to 1.3 nights if plugged into the 120V AC wall outlet.",
 	},
 	{
-		question: "Why does turning off the CPAP humidifier and heated tube double battery runtime?",
+		question: "How much does higher CPAP pressure (cmH2O) affect battery life?",
 		answer:
-			"The blower motor itself only uses 8W to 18W depending on pressure setting, whereas the heated humidifier water plate and heated tubing add 25W to 55W of continuous resistance heat. Turning both off cuts total Wh consumption per night by 60% to 75%.",
+			"Blower motor power increases steadily with therapy pressure. At 6 cmH2O, a modern CPAP blower may average 8W to 10W, whereas at 16 to 18 cmH2O or on a BiPAP machine, average blower draw climbs to 16W to 24W. Higher pressures noticeably shorten battery runtime even with heat turned off.",
 	},
 	{
-		question: "Should I buy a DC converter cord for my ResMed AirSense 11 or 10?",
+		question: "Why does a DC converter cord add so many extra CPAP nights?",
 		answer:
-			"Yes. Plugging a CPAP into a power station's 120V AC port forces the battery to step DC up to 120V AC (losing 15% + 12W inverter idle draw), only for the CPAP power brick to step it right back down to 24V DC. A dedicated DC-to-DC cord eliminates double conversion and routinely adds 1 to 3 extra nights.",
+			"Plugging a CPAP into a power station's 120V AC outlet forces double power conversion: the battery steps DC up to 120V AC (losing 15% efficiency plus 12W continuous inverter idle draw), and then the CPAP power brick steps it right back down to 24V DC. A dedicated DC-to-DC cord eliminates the AC inverter completely and commonly doubles runtime.",
 	},
 	{
-		question: "What is the largest CPAP battery allowed on commercial airplanes (FAA limit)?",
+		question: "What is the largest CPAP backup battery allowed on airplanes (FAA limit)?",
 		answer:
-			"FAA rules permit lithium-ion batteries up to 100Wh in carry-on luggage without airline approval (and up to 160Wh with airline approval). Dedicated travel CPAP batteries are typically sized at 95Wh to 99Wh to meet FAA carry-on rules.",
+			"Under FAA rules, spare lithium-ion batteries up to 100Wh are allowed in carry-on luggage without airline approval (and up to 160Wh with airline approval). Dedicated travel CPAP batteries are typically built at 95Wh to 99Wh to stay under the 100Wh carry-on threshold.",
 	},
 ];
 ---
 
-<ToolLayout slug="cpap-battery-runtime-calculator" faqs={faqs}>
+<ToolLayout
+	slug="cpap-battery-runtime-calculator"
+	intro="Estimate CPAP and BiPAP backup nights across therapy pressure settings, humidifier and heated hose draw, 12V/24V DC vs 120V AC conversion losses, and popular battery sizes."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="cpap-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. CPAP Machine &amp; Battery Setup</span>
-				<span class="wt-label-hint">DC vs AC comparison built in</span>
+				<span>1. CPAP Machine, Pressure &amp; Battery</span>
+				<span class="wt-label-hint">DC vs AC built in</span>
 			</div>
 
 			<div class="wt-field">
@@ -40,18 +45,34 @@ const faqs: FaqItem[] = [
 					<button
 						type="button"
 						class="wt-preset-btn is-active"
-						data-watts="12"
+						data-base="12"
+						data-press="10"
 					>
-						ResMed AirSense 10 / 11 (12W)
+						ResMed AirSense 10 / 11
 					</button>
-					<button type="button" class="wt-preset-btn" data-watts="8">
-						ResMed AirMini Travel (8W)
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-base="8"
+						data-press="10"
+					>
+						ResMed AirMini Travel
 					</button>
-					<button type="button" class="wt-preset-btn" data-watts="14">
-						Philips DreamStation 2 (14W)
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-base="14"
+						data-press="10"
+					>
+						Philips DreamStation 2
 					</button>
-					<button type="button" class="wt-preset-btn" data-watts="20">
-						BiPAP / High Pressure (20W)
+					<button
+						type="button"
+						class="wt-preset-btn"
+						data-base="18"
+						data-press="14"
+					>
+						BiPAP / High Flow
 					</button>
 				</div>
 			</div>
@@ -78,6 +99,25 @@ const faqs: FaqItem[] = [
 						Standard 120V AC Plug
 					</button>
 				</div>
+			</div>
+
+			<div class="wt-field">
+				<div class="wt-label-row">
+					<label class="wt-label" for="cpap-pressure">
+						Prescribed Therapy Pressure
+					</label>
+					<span class="wt-label-hint" id="cpap-pressure-label">
+						10 cmH2O (typical)
+					</span>
+				</div>
+				<input
+					id="cpap-pressure"
+					type="range"
+					min="4"
+					max="20"
+					step="1"
+					value="10"
+				/>
 			</div>
 
 			<div class="wt-field-row">
@@ -117,14 +157,14 @@ const faqs: FaqItem[] = [
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="cpap-wh">Battery Capacity (Wh)</label>
+					<label class="wt-label" for="cpap-wh">Battery (Wh)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="cpap-wh"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="288"
 							min="50"
 							max="5000"
@@ -136,12 +176,12 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="cpap-base-w">Base Blower Watts (W)</label>
+					<label class="wt-label" for="cpap-base-w">Blower (W)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="cpap-base-w"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="12"
 							min="4"
 							max="60"
@@ -151,24 +191,34 @@ const faqs: FaqItem[] = [
 						<span class="wt-affix wt-affix--right">W</span>
 					</div>
 				</div>
-			</div>
 
-			<div class="wt-field">
-				<label class="wt-label" for="cpap-sleep-hrs">Sleep Hours per Night</label>
-				<div class="wt-input-wrap">
-					<input
-						id="cpap-sleep-hrs"
-						type="number"
-						class="wt-input wt-input--suffix"
-						value="8"
-						min="4"
-						max="12"
-						step="0.5"
-						inputmode="decimal"
-					/>
-					<span class="wt-affix wt-affix--right">hrs/night</span>
+				<div class="wt-field">
+					<label class="wt-label" for="cpap-sleep-hrs">Sleep / Night</label>
+					<div class="wt-input-wrap">
+						<input
+							id="cpap-sleep-hrs"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="8"
+							min="4"
+							max="12"
+							step="0.5"
+							inputmode="decimal"
+						/>
+						<span class="wt-affix wt-affix--right">hrs</span>
+					</div>
 				</div>
 			</div>
+
+			<label class="wt-toggle-row" for="cpap-reserve">
+				<input id="cpap-reserve" type="checkbox" checked />
+				<span>
+					<span class="wt-toggle-title">Keep 10% safety battery reserve</span>
+					<span class="wt-toggle-desc">
+						Prevents overnight shutoff by sizing against 90% usable capacity.
+					</span>
+				</span>
+			</label>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
@@ -177,52 +227,66 @@ const faqs: FaqItem[] = [
 				<span class="wt-label-hint" id="cpap-mode-badge">DC Direct (90%)</span>
 			</div>
 
-			<div class="wt-result-hero">
+			<div class="wt-result-hero is-success" id="cpap-hero">
 				<div class="wt-result-label">Estimated Nights of Sleep</div>
-				<div class="wt-result-value" id="cpap-out-nights">2.7 nights</div>
+				<div class="wt-result-value" id="cpap-out-nights">2.4 nights</div>
 				<div class="wt-result-sub" id="cpap-out-hours">
-					21.6 total hours (at 8 hrs/night)
+					19.4 total hours at 8 hrs/night (with 10% safety reserve)
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: DC vs AC & 4 Battery Tier Comparison -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">DC vs AC &amp; Battery Size Comparison</span>
+					<span class="wt-viz-sub" id="cpap-viz-sub">DC adds +1.2 extra nights</span>
+				</div>
+				<svg
+					id="cpap-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 168"
+					role="img"
+					aria-label="Horizontal bar chart comparing CPAP nights on DC vs AC power and across 99Wh, 288Wh, 512Wh, and 1,024Wh battery sizes"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Total CPAP Draw</span>
 					<span class="wt-stat-val" id="cpap-out-watts">12 W</span>
-					<span class="wt-stat-note" id="cpap-out-wh-night">107 Wh/night used</span>
+					<span class="wt-stat-note" id="cpap-out-wh-night">107 Wh/night draw</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label" id="cpap-alt-label">If Plugged Into AC</span>
-					<span class="wt-stat-val" id="cpap-out-alt">1.3 nights</span>
-					<span class="wt-stat-note" id="cpap-out-alt-note">10.2 hrs via AC inverter</span>
+					<span class="wt-stat-val" id="cpap-out-alt">1.1 nights</span>
+					<span class="wt-stat-note" id="cpap-out-alt-note">9.2 hrs via AC inverter</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Battery Needed (3 Nights)</span>
-					<span class="wt-stat-val" id="cpap-out-3n">320 Wh</span>
-					<span class="wt-stat-note">With current settings</span>
+					<span class="wt-stat-val" id="cpap-out-3n">356 Wh</span>
+					<span class="wt-stat-note">Current settings</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Battery Needed (5 Nights)</span>
-					<span class="wt-stat-val" id="cpap-out-5n">534 Wh</span>
-					<span class="wt-stat-note">With current settings</span>
+					<span class="wt-stat-val" id="cpap-out-5n">593 Wh</span>
+					<span class="wt-stat-note">Current settings</span>
 				</div>
 			</div>
 
-			<ul class="wt-breakdown">
-				<li>
-					<span>Effective Battery Drain (Incl. Conversion)</span>
-					<strong id="cpap-out-eff-drain">13.3 W</strong>
-				</li>
-				<li>
-					<span>DC Adapter Bonus vs AC Outlet</span>
-					<strong id="cpap-out-dc-bonus">+1.4 extra nights</strong>
-				</li>
-			</ul>
-
 			<div class="wt-note-banner is-success" id="cpap-note">
-				Optimal setup: DC adapter with humidifier and heated tube OFF maximizes
-				runtime per Wh.
+				Optimal backup setup: DC direct power with humidifier and heated hose
+				OFF maximizes nights per Wh.
 			</div>
+
+			<p class="wt-help" style="margin-top:-0.25rem;">
+				Power estimate only, not medical advice. Always test your CPAP machine
+				and DC adapter on battery at home for one full night before relying on
+				it for travel or storm outages.
+			</p>
+
+			<ResultToolbar calcId="cpap-calc" printLabel="Print CPAP Plan" />
 		</div>
 	</div>
 
@@ -240,18 +304,73 @@ const faqs: FaqItem[] = [
 
 	<div slot="formula">
 		<p>
-			CPAP power draw varies dramatically based on whether heating elements are
-			enabled and whether you bypass the power station's 120V AC inverter:
+			CPAP power draw varies dramatically based on pressure level, whether
+			heating elements are turned on, and whether you bypass the power
+			station's 120V AC inverter:
 		</p>
 		<div class="wt-formula-box">
-			Total CPAP Watts = Blower Watts + Humidifier Watts + Heated Tube Watts<br />
-			DC Direct Hours = (Battery Wh x 0.90) / Total CPAP Watts<br />
-			AC Outlet Hours = (Battery Wh x 0.85) / (Total CPAP Watts + 12W Inverter Idle)<br />
+			Total CPAP Watts = Blower Watts (at Pressure) + Humidifier Watts + Heated Tube Watts<br />
+			DC Direct Hours = (Battery Wh x (1 - Reserve %) x 0.90) / Total CPAP Watts<br />
+			AC Outlet Hours = (Battery Wh x (1 - Reserve %) x 0.85) / (Total CPAP Watts + 12W Inverter Idle)<br />
 			Estimated Nights = Runtime Hours / Sleep Hours per Night
 		</div>
+
+		<!-- Static Explanatory SVG: AC Double Conversion vs DC Direct Path -->
+		<figure class="wt-diagram-box">
+			<svg
+				class="wt-svg-chart"
+				viewBox="0 0 680 144"
+				role="img"
+				aria-label="Comparison diagram showing why 120V AC plug wastes power via double DC-to-AC-to-DC conversion compared to a direct DC converter cord"
+			>
+				<text x="0" y="16" font-size="12" font-weight="600" fill="var(--headerColor)">
+					Why a 12V/24V DC Cord Doubles CPAP Battery Nights vs the 120V AC Plug
+				</text>
+
+				<!-- Row 1: AC Path -->
+				<text x="0" y="42" font-size="10.5" font-weight="600" fill="var(--warning)">
+					120V AC Outlet Path (Double Conversion Loss)
+				</text>
+				<rect x="0" y="50" width="112" height="28" rx="4" fill="var(--surfaceLight)" stroke="var(--borderStrong)" />
+				<text x="56" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">Battery Cells</text>
+
+				<line x1="112" y1="64" x2="146" y2="64" stroke="var(--warning)" stroke-width="1.8" />
+				<rect x="148" y="50" width="160" height="28" rx="4" fill="var(--warningSoft)" stroke="var(--warning)" />
+				<text x="228" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">120V Inverter (-15% &amp; -12W)</text>
+
+				<line x1="308" y1="64" x2="342" y2="64" stroke="var(--warning)" stroke-width="1.8" />
+				<rect x="344" y="50" width="150" height="28" rx="4" fill="var(--warningSoft)" stroke="var(--warning)" />
+				<text x="419" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">CPAP AC Brick (-10%)</text>
+
+				<line x1="494" y1="64" x2="528" y2="64" stroke="var(--warning)" stroke-width="1.8" />
+				<rect x="530" y="50" width="148" height="28" rx="4" fill="var(--surfaceLight)" stroke="var(--borderStrong)" />
+				<text x="604" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">24V CPAP (~1.1 nights)</text>
+
+				<!-- Row 2: DC Direct Path -->
+				<text x="0" y="101" font-size="10.5" font-weight="600" fill="var(--success)">
+					12V/24V DC Converter Cord (Single Step, AC Inverter OFF)
+				</text>
+				<rect x="0" y="109" width="112" height="28" rx="4" fill="var(--surfaceLight)" stroke="var(--borderStrong)" />
+				<text x="56" y="127" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">Battery Cells</text>
+
+				<line x1="112" y1="123" x2="218" y2="123" stroke="var(--success)" stroke-width="2" />
+				<rect x="220" y="109" width="204" height="28" rx="4" fill="var(--successSoft)" stroke="var(--success)" />
+				<text x="322" y="127" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">DC-to-DC Cord (90% eff, 0W idle)</text>
+
+				<line x1="424" y1="123" x2="528" y2="123" stroke="var(--success)" stroke-width="2" />
+				<rect x="530" y="109" width="148" height="28" rx="4" fill="var(--primarySoft)" stroke="var(--primary)" />
+				<text x="604" y="127" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primaryInk)">24V CPAP (2.4 nights)</text>
+			</svg>
+			<figcaption>
+				Example for a 288Wh station running a 12W CPAP with 10% reserve kept.
+				Skipping the AC inverter avoids stepping battery power up to 120V AC
+				only to step it back down to 24V DC inside the CPAP wall brick.
+			</figcaption>
+		</figure>
+
 		<p>
 			Planning to power both a CPAP machine and a kitchen refrigerator during a
-			storm? Calculate combined battery capacity with our
+			multi-day storm? Combine all loads in our
 			<a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>
 			or <a href="/tools/refrigerator-backup-power-calculator/">refrigerator backup calculator</a>.
 		</p>
@@ -260,47 +379,47 @@ const faqs: FaqItem[] = [
 	<div slot="reference">
 		<p>
 			Estimated 8-hour sleep nights for a ResMed AirSense 10 / 11 (12W average
-			blower at 10 cmH2O pressure) across battery sizes:
+			blower at 10 cmH2O, with 10% safety reserve kept) across battery sizes:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
 						<th>CPAP Configuration</th>
-						<th>99 Wh (Travel)</th>
+						<th>99 Wh (FAA)</th>
 						<th>288 Wh (Compact)</th>
-						<th>512 Wh (Mid)</th>
+						<th>512 Wh (Weekend)</th>
 						<th>1,024 Wh (Home)</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
 						<td>DC Cord, Humidifier &amp; Tube OFF (12W)</td>
-						<td>0.9 nights</td>
-						<td>2.7 nights</td>
-						<td>4.8 nights</td>
-						<td>9.6 nights</td>
+						<td>0.8 nights</td>
+						<td>2.4 nights</td>
+						<td>4.3 nights</td>
+						<td>8.6 nights</td>
 					</tr>
 					<tr>
 						<td>AC Plug, Humidifier &amp; Tube OFF (12W + inverter)</td>
 						<td>0.4 nights</td>
-						<td>1.3 nights</td>
-						<td>2.3 nights</td>
-						<td>4.5 nights</td>
+						<td>1.1 nights</td>
+						<td>2.0 nights</td>
+						<td>4.1 nights</td>
 					</tr>
 					<tr>
 						<td>DC Cord, Humidifier Med (30W)</td>
-						<td>0.4 nights</td>
-						<td>1.1 nights</td>
-						<td>1.9 nights</td>
-						<td>3.8 nights</td>
+						<td>0.3 nights</td>
+						<td>1.0 nights</td>
+						<td>1.7 nights</td>
+						<td>3.5 nights</td>
 					</tr>
 					<tr>
 						<td>AC Plug, Humidifier + Tube ON (44W + inverter)</td>
 						<td>0.2 nights</td>
 						<td>0.5 nights</td>
-						<td>1.0 nights</td>
-						<td>1.9 nights</td>
+						<td>0.9 nights</td>
+						<td>1.7 nights</td>
 					</tr>
 				</tbody>
 			</table>
@@ -308,135 +427,400 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initCpapCalc() {
-		const root = document.getElementById("cpap-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("cpap-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const whEl = document.getElementById("cpap-wh") as HTMLInputElement;
-		const baseWEl = document.getElementById("cpap-base-w") as HTMLInputElement;
-		const sleepHrsEl = document.getElementById(
-			"cpap-sleep-hrs",
-		) as HTMLInputElement;
-		const humidEl = document.getElementById("cpap-humid") as HTMLSelectElement;
-		const tubeEl = document.getElementById("cpap-tube") as HTMLSelectElement;
+		var whEl = document.getElementById("cpap-wh");
+		var baseWEl = document.getElementById("cpap-base-w");
+		var sleepHrsEl = document.getElementById("cpap-sleep-hrs");
+		var pressureEl = document.getElementById("cpap-pressure");
+		var pressureLabel = document.getElementById("cpap-pressure-label");
+		var humidEl = document.getElementById("cpap-humid");
+		var tubeEl = document.getElementById("cpap-tube");
+		var reserveEl = document.getElementById("cpap-reserve");
 
-		const machineBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#cpap-machine-presets .wt-preset-btn",
-			),
+		var machineBtns = Array.from(
+			document.querySelectorAll("#cpap-machine-presets .wt-preset-btn")
 		);
-		const whBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>(
-				"#cpap-wh-presets .wt-preset-btn",
-			),
+		var whBtns = Array.from(
+			document.querySelectorAll("#cpap-wh-presets .wt-preset-btn")
 		);
-		const connTabs = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#cpap-conn-tabs .wt-tab-btn"),
+		var connTabs = Array.from(
+			document.querySelectorAll("#cpap-conn-tabs .wt-tab-btn")
 		);
 
-		const modeBadge = document.getElementById("cpap-mode-badge")!;
-		const outNights = document.getElementById("cpap-out-nights")!;
-		const outHours = document.getElementById("cpap-out-hours")!;
-		const outWatts = document.getElementById("cpap-out-watts")!;
-		const outWhNight = document.getElementById("cpap-out-wh-night")!;
-		const altLabel = document.getElementById("cpap-alt-label")!;
-		const outAlt = document.getElementById("cpap-out-alt")!;
-		const outAltNote = document.getElementById("cpap-out-alt-note")!;
-		const out3n = document.getElementById("cpap-out-3n")!;
-		const out5n = document.getElementById("cpap-out-5n")!;
-		const outEffDrain = document.getElementById("cpap-out-eff-drain")!;
-		const outDcBonus = document.getElementById("cpap-out-dc-bonus")!;
-		const noteBox = document.getElementById("cpap-note")!;
+		var modeBadge = document.getElementById("cpap-mode-badge");
+		var heroBox = document.getElementById("cpap-hero");
+		var outNights = document.getElementById("cpap-out-nights");
+		var outHours = document.getElementById("cpap-out-hours");
+		var vizSub = document.getElementById("cpap-viz-sub");
+		var chartEl = document.getElementById("cpap-chart");
 
-		let connMode: "dc" | "ac" = "dc";
+		var outWatts = document.getElementById("cpap-out-watts");
+		var outWhNight = document.getElementById("cpap-out-wh-night");
+		var altLabel = document.getElementById("cpap-alt-label");
+		var outAlt = document.getElementById("cpap-out-alt");
+		var outAltNote = document.getElementById("cpap-out-alt-note");
+		var out3n = document.getElementById("cpap-out-3n");
+		var out5n = document.getElementById("cpap-out-5n");
+		var noteBox = document.getElementById("cpap-note");
+
+		var connMode = "dc";
+		var refBaseAt10 = 12;
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL params if opened from shared link
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("conn") === "ac") connMode = "ac";
+		if (qs.get("wh") && Number.isFinite(parseFloat(qs.get("wh")))) whEl.value = qs.get("wh");
+		if (qs.get("p") && Number.isFinite(parseFloat(qs.get("p")))) pressureEl.value = qs.get("p");
+		if (qs.get("bw") && Number.isFinite(parseFloat(qs.get("bw")))) baseWEl.value = qs.get("bw");
+		if (qs.get("h") && humidEl.querySelector('option[value="' + qs.get("h") + '"]')) humidEl.value = qs.get("h");
+		if (qs.get("t") && tubeEl.querySelector('option[value="' + qs.get("t") + '"]')) tubeEl.value = qs.get("t");
+		if (qs.get("s") && Number.isFinite(parseFloat(qs.get("s")))) sleepHrsEl.value = qs.get("s");
+		if (qs.get("res") === "0") reserveEl.checked = false;
+
+		function syncConnTabs() {
+			connTabs.forEach(function (t) {
+				var active = t.getAttribute("data-conn") === connMode;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", active ? "true" : "false");
+			});
+		}
+
+		function wattsFromPressure(baseAt10, pressure) {
+			return Math.max(4, Math.round(baseAt10 * (0.4 + (pressure / 10) * 0.6)));
+		}
+
+		function renderChart(wh, dcNights, acNights, cpapW, sleepHrs, reserveFrac) {
+			var W = 440;
+			var H = 168;
+			var labelW = 132;
+			var valW = 70;
+			var trackW = W - labelW - valW - 8;
+
+			var tiers = [
+				{ label: "99 Wh (FAA Flight)", wh: 99 },
+				{ label: "288 Wh (Compact)", wh: 288 },
+				{ label: "512 Wh (Weekend)", wh: 512 },
+				{ label: "1,024 Wh (Home)", wh: 1024 },
+			];
+
+			var tierNights = tiers.map(function (t) {
+				var hrs =
+					connMode === "dc"
+						? (t.wh * (1 - reserveFrac) * 0.9) / cpapW
+						: (t.wh * (1 - reserveFrac) * 0.85) / (cpapW + 12);
+				return {
+					label: t.label,
+					wh: t.wh,
+					nights: hrs / sleepHrs,
+					isCurrent: Math.abs(t.wh - wh) <= 16,
+				};
+			});
+
+			var maxBar = Math.max.apply(
+				null,
+				[dcNights, acNights, 2].concat(
+					tierNights.map(function (x) {
+						return x.nights;
+					})
+				)
+			);
+
+			var svg = [];
+
+			// Top 2 bars: Current battery DC vs AC head-to-head
+			var headRows = [
+				{
+					label: Math.round(wh) + "Wh on DC Cord",
+					val: dcNights,
+					color: "var(--success)",
+					bold: connMode === "dc",
+				},
+				{
+					label: Math.round(wh) + "Wh on AC Plug",
+					val: acNights,
+					color: "var(--warning)",
+					bold: connMode === "ac",
+				},
+			];
+
+			headRows.forEach(function (r, idx) {
+				var y = 4 + idx * 24;
+				var bw = Math.max(3, (r.val / maxBar) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 13) +
+						'" font-size="11" font-weight="' +
+						(r.bold ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						r.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						trackW +
+						'" height="14" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="14" rx="3" fill="' +
+						r.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 13) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						r.val.toFixed(1) +
+						" nts</text>"
+				);
+			});
+
+			// Divider
+			svg.push(
+				'<line x1="0" y1="57" x2="' +
+					W +
+					'" y2="57" stroke="var(--borderLight)" stroke-width="1" />'
+			);
+			svg.push(
+				'<text x="0" y="70" font-size="10" font-weight="600" fill="var(--mutedTextColor)">Battery Size Benchmarks (Current ' +
+					(connMode === "dc" ? "DC" : "AC") +
+					" Settings)</text>"
+			);
+
+			// 4 battery size tiers
+			tierNights.forEach(function (t, idx) {
+				var y = 78 + idx * 22;
+				var bw = Math.max(3, (t.nights / maxBar) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 12) +
+						'" font-size="10.5" font-weight="' +
+						(t.isCurrent ? "600" : "500") +
+						'" fill="' +
+						(t.isCurrent ? "var(--primaryInk)" : "var(--bodyTextColor)") +
+						'">' +
+						t.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						trackW +
+						'" height="12" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 2) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="12" rx="3" fill="' +
+						(t.isCurrent ? "var(--primary)" : "var(--borderStrong)") +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 12) +
+						'" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--headerColor)">' +
+						t.nights.toFixed(1) +
+						" nts</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
 
 		function calculate() {
-			const wh = Math.max(30, parseFloat(whEl.value) || 288);
-			const baseW = Math.max(3, parseFloat(baseWEl.value) || 12);
-			const sleepHrs = Math.min(
-				14,
-				Math.max(3, parseFloat(sleepHrsEl.value) || 8),
-			);
-			const humidW = parseFloat(humidEl.value) || 0;
-			const tubeW = parseFloat(tubeEl.value) || 0;
+			var wh = Math.max(30, parseFloat(whEl.value) || 288);
+			var baseW = Math.max(3, parseFloat(baseWEl.value) || 12);
+			var pressure = Math.min(20, Math.max(4, parseFloat(pressureEl.value) || 10));
+			var sleepHrs = Math.min(14, Math.max(3, parseFloat(sleepHrsEl.value) || 8));
+			var humidW = parseFloat(humidEl.value) || 0;
+			var tubeW = parseFloat(tubeEl.value) || 0;
+			var reserveFrac = reserveEl.checked ? 0.1 : 0;
 
-			const cpapW = baseW + humidW + tubeW;
+			var pTag =
+				pressure <= 7 ? "low" : pressure <= 12 ? "typical" : pressure <= 15 ? "moderate-high" : "high";
+			pressureLabel.textContent = pressure + " cmH2O (" + pTag + ")";
+
+			var cpapW = baseW + humidW + tubeW;
 
 			// DC mode: 90% DC-to-DC efficiency, no AC inverter overhead
-			const dcHours = (wh * 0.9) / cpapW;
-			const dcNights = dcHours / sleepHrs;
-			const dcEffDrain = cpapW / 0.9;
+			var dcHours = (wh * (1 - reserveFrac) * 0.9) / cpapW;
+			var dcNights = dcHours / sleepHrs;
+			var dcEffDrain = cpapW / 0.9;
 
 			// AC mode: 85% inverter efficiency + 12W AC inverter idle draw
-			const acHours = (wh * 0.85) / (cpapW + 12);
-			const acNights = acHours / sleepHrs;
-			const acEffDrain = (cpapW + 12) / 0.85;
+			var acHours = (wh * (1 - reserveFrac) * 0.85) / (cpapW + 12);
+			var acNights = acHours / sleepHrs;
+			var acEffDrain = (cpapW + 12) / 0.85;
 
-			const activeHours = connMode === "dc" ? dcHours : acHours;
-			const activeNights = connMode === "dc" ? dcNights : acNights;
-			const activeEffDrain = connMode === "dc" ? dcEffDrain : acEffDrain;
-			const whPerNight = activeEffDrain * sleepHrs;
+			var activeHours = connMode === "dc" ? dcHours : acHours;
+			var activeNights = connMode === "dc" ? dcNights : acNights;
+			var activeEffDrain = connMode === "dc" ? dcEffDrain : acEffDrain;
+			var whPerNight = activeEffDrain * sleepHrs;
 
-			const need3n = Math.ceil(whPerNight * 3);
-			const need5n = Math.ceil(whPerNight * 5);
-			const bonusNights = Math.max(0, dcNights - acNights);
+			var need3n = Math.ceil((whPerNight * 3) / (1 - reserveFrac));
+			var need5n = Math.ceil((whPerNight * 5) / (1 - reserveFrac));
+			var bonusNights = Math.max(0, dcNights - acNights);
 
 			modeBadge.textContent =
 				connMode === "dc" ? "DC Direct (90%)" : "AC Plug (85% + 12W idle)";
-			outNights.textContent = `${activeNights.toFixed(1)} nights`;
-			outHours.textContent = `${activeHours.toFixed(1)} total hours (at ${sleepHrs} hrs/night)`;
-			outWatts.textContent = `${Math.round(cpapW)} W`;
-			outWhNight.textContent = `${Math.round(whPerNight)} Wh/night battery draw`;
+			outNights.textContent = activeNights.toFixed(1) + " nights";
+			outHours.textContent =
+				activeHours.toFixed(1) +
+				" total hours at " +
+				sleepHrs +
+				" hrs/night" +
+				(reserveEl.checked ? " (10% reserve kept)" : " (to 0%)");
+			vizSub.textContent = "DC cord adds +" + bonusNights.toFixed(1) + " nights";
+
+			outWatts.textContent = Math.round(cpapW) + " W";
+			outWhNight.textContent = Math.round(whPerNight) + " Wh/night draw";
 
 			if (connMode === "dc") {
 				altLabel.textContent = "If Plugged Into AC";
-				outAlt.textContent = `${acNights.toFixed(1)} nights`;
-				outAltNote.textContent = `${acHours.toFixed(1)} hrs via AC inverter`;
+				outAlt.textContent = acNights.toFixed(1) + " nights";
+				outAltNote.textContent = acHours.toFixed(1) + " hrs via AC inverter";
 			} else {
 				altLabel.textContent = "With 12V/24V DC Cord";
-				outAlt.textContent = `${dcNights.toFixed(1)} nights`;
-				outAltNote.textContent = `${dcHours.toFixed(1)} hrs via DC port`;
+				outAlt.textContent = dcNights.toFixed(1) + " nights";
+				outAltNote.textContent = dcHours.toFixed(1) + " hrs via DC port";
 			}
 
-			out3n.textContent = `${need3n.toLocaleString("en-US")} Wh`;
-			out5n.textContent = `${need5n.toLocaleString("en-US")} Wh`;
-			outEffDrain.textContent = `${activeEffDrain.toFixed(1)} W`;
-			outDcBonus.textContent = `+${bonusNights.toFixed(1)} extra nights`;
+			out3n.textContent = need3n.toLocaleString("en-US") + " Wh";
+			out5n.textContent = need5n.toLocaleString("en-US") + " Wh";
 
+			heroBox.classList.remove("is-warning", "is-success");
 			noteBox.classList.remove("is-warning", "is-success");
-			if (connMode === "ac" || humidW > 0 || tubeW > 0) {
+			if (activeNights < 1) {
+				heroBox.classList.add("is-warning");
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Under 1 full night (" +
+					activeHours.toFixed(1) +
+					" hrs): Turn OFF the heated humidifier and heated hose, switch to a DC cord, or step up to a larger battery so your CPAP does not shut off overnight.";
+			} else if (connMode === "ac" || humidW > 0 || tubeW > 0) {
 				noteBox.classList.add("is-warning");
 				if (connMode === "ac") {
-					noteBox.textContent = `AC inverter overhead is cutting your backup time down to ${acNights.toFixed(1)} nights. Switching to a DC converter cable jumps this same battery to ${dcNights.toFixed(1)} nights.`;
+					noteBox.textContent =
+						"AC inverter waste cuts your backup time down to " +
+						acNights.toFixed(1) +
+						" nights. Switching to a dedicated 12V/24V DC converter cord lifts this same battery to " +
+						dcNights.toFixed(1) +
+						" nights.";
 				} else {
-					const noHeatNights = (wh * 0.9) / baseW / sleepHrs;
-					noteBox.textContent = `Heated humidifier/tubing adds +${humidW + tubeW}W continuously. Turning heat features OFF stretches this battery to ${noHeatNights.toFixed(1)} nights.`;
+					var noHeatNights =
+						((wh * (1 - reserveFrac) * 0.9) / baseW) / sleepHrs;
+					noteBox.textContent =
+						"Heated humidifier/tubing adds +" +
+						(humidW + tubeW) +
+						"W continuously. Turning heat OFF stretches this battery to " +
+						noHeatNights.toFixed(1) +
+						" nights on DC.";
 				}
 			} else {
+				heroBox.classList.add("is-success");
 				noteBox.classList.add("is-success");
-				noteBox.textContent = `Optimal backup setup: DC direct power with humidifier and heated hose OFF delivers ${dcNights.toFixed(1)} full nights from ${Math.round(wh)}Wh.`;
+				noteBox.textContent =
+					"Optimal CPAP setup: DC direct power with humidifier and heated hose OFF delivers " +
+					dcNights.toFixed(1) +
+					" full nights from " +
+					Math.round(wh) +
+					"Wh" +
+					(reserveEl.checked ? " while keeping a 10% emergency cushion." : ".");
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderChart(wh, dcNights, acNights, cpapW, sleepHrs, reserveFrac);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - CPAP Battery Backup Plan\n" +
+					"Battery: " +
+					Math.round(wh) +
+					"Wh | Connection: " +
+					modeBadge.textContent +
+					" | Pressure: " +
+					pressure +
+					" cmH2O\n" +
+					"Total CPAP Load: " +
+					Math.round(cpapW) +
+					"W (" +
+					Math.round(whPerNight) +
+					" Wh/night) | Sleep: " +
+					sleepHrs +
+					" hrs/night\n" +
+					"Estimated Runtime: " +
+					activeNights.toFixed(1) +
+					" nights (" +
+					activeHours.toFixed(1) +
+					" hrs)\n" +
+					"DC vs AC: " +
+					dcNights.toFixed(1) +
+					" nights (DC) vs " +
+					acNights.toFixed(1) +
+					" nights (AC)\n" +
+					"Battery Needed: " +
+					out3n.textContent +
+					" (3 nights) | " +
+					out5n.textContent +
+					" (5 nights)",
+				params: {
+					conn: connMode,
+					wh: Math.round(wh),
+					p: pressure,
+					bw: Math.round(baseW),
+					h: humidW,
+					t: tubeW,
+					s: sleepHrs,
+					res: reserveEl.checked ? "1" : "0",
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
-				const secondGear =
+				var secondGear =
 					wh <= 160
 						? {
 								id: "cpapDedicatedBattery",
 								reason:
-									"FAA-compliant compact backup battery designed for airline carry-on and bedside pass-through protection.",
+									"FAA-compliant compact backup battery built for airline carry-on and bedside pass-through protection.",
 							}
 						: wh <= 600
 							? {
 									id: "powerStation300",
-									reason: `A 256Wh to 512Wh LiFePO4 station runs your ${Math.round(cpapW)}W CPAP via DC for weekend camping or overnight outages.`,
+									reason:
+										"A 256Wh to 512Wh LiFePO4 station runs your " +
+										Math.round(cpapW) +
+										"W CPAP via DC for weekend camping or overnight outages.",
 								}
 							: {
 									id: "powerStation1000",
-									reason: `At 1,024Wh, get multi-night CPAP peace of mind even if you keep your heated humidifier running.`,
+									reason:
+										"At 1,024Wh, get multi-night CPAP peace of mind even if you keep your heated humidifier enabled.",
 								};
 
 				aff.render(
@@ -446,65 +830,86 @@ const faqs: FaqItem[] = [
 							id: "cpapDcConverter",
 							reason:
 								connMode === "ac"
-									? `Switching from AC to a 12V/24V DC cord adds +${bonusNights.toFixed(1)} extra nights on your current ${Math.round(wh)}Wh battery.`
+									? "Switching from AC to a 12V/24V DC cord adds +" +
+										bonusNights.toFixed(1) +
+										" extra nights on your current " +
+										Math.round(wh) +
+										"Wh battery."
 									: "Essential DC-to-DC cable to bypass AC inverter waste on ResMed AirSense 10 and AirSense 11 machines.",
 						},
 						secondGear,
 					],
 					connMode === "ac"
-						? `Gain +${bonusNights.toFixed(1)} Extra CPAP Nights With a DC Converter`
-						: "Matched CPAP Backup Power Gear",
+						? "Gain +" + bonusNights.toFixed(1) + " Extra CPAP Nights With a DC Converter"
+						: "Matched CPAP Backup Power Gear"
 				);
 			}
 		}
 
-		machineBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				machineBtns.forEach((b) => b.classList.remove("is-active"));
-				btn.classList.add("is-active");
-				baseWEl.value = btn.dataset.watts || "12";
-				calculate();
-			});
-		});
+		root._wtGetExport = function () {
+			return lastExport;
+		};
 
-		whBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				whBtns.forEach((b) => b.classList.remove("is-active"));
-				btn.classList.add("is-active");
-				whEl.value = btn.dataset.wh || "288";
-				calculate();
-			});
-		});
-
-		connTabs.forEach((tab) => {
-			tab.addEventListener("click", () => {
-				connTabs.forEach((t) => {
-					t.classList.remove("is-active");
-					t.setAttribute("aria-selected", "false");
+		machineBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				machineBtns.forEach(function (b) {
+					b.classList.remove("is-active");
 				});
-				tab.classList.add("is-active");
-				tab.setAttribute("aria-selected", "true");
-				connMode = tab.dataset.conn === "ac" ? "ac" : "dc";
+				btn.classList.add("is-active");
+				refBaseAt10 = parseFloat(btn.getAttribute("data-base") || "12");
+				var defP = parseFloat(btn.getAttribute("data-press") || "10");
+				pressureEl.value = String(defP);
+				baseWEl.value = String(wattsFromPressure(refBaseAt10, defP));
 				calculate();
 			});
 		});
 
-		[whEl, baseWEl, sleepHrsEl].forEach((el) => {
-			el.addEventListener("input", () => {
+		pressureEl.addEventListener("input", function () {
+			var p = parseFloat(pressureEl.value) || 10;
+			baseWEl.value = String(wattsFromPressure(refBaseAt10, p));
+			calculate();
+		});
+
+		whBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				whBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				whEl.value = btn.getAttribute("data-wh") || "288";
+				calculate();
+			});
+		});
+
+		connTabs.forEach(function (tab) {
+			tab.addEventListener("click", function () {
+				connMode = tab.getAttribute("data-conn") === "ac" ? "ac" : "dc";
+				syncConnTabs();
+				calculate();
+			});
+		});
+
+		[whEl, baseWEl, sleepHrsEl].forEach(function (el) {
+			el.addEventListener("input", function () {
 				if (el === whEl) {
-					whBtns.forEach((b) => b.classList.remove("is-active"));
+					whBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 				}
 				if (el === baseWEl) {
-					machineBtns.forEach((b) => b.classList.remove("is-active"));
+					machineBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
 				}
 				calculate();
 			});
 		});
 
-		[humidEl, tubeEl].forEach((el) => el.addEventListener("change", calculate));
+		[humidEl, tubeEl, reserveEl].forEach(function (el) {
+			el.addEventListener("change", calculate);
+		});
 
-		queueMicrotask(calculate);
-	}
-
-	document.addEventListener("astro:page-load", initCpapCalc);
+		syncConnTabs();
+		calculate();
+	})();
 </script>

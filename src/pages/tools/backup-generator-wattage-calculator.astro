@@ -1,27 +1,28 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How do I calculate starting surge watts when running multiple appliances on a generator?",
 		answer:
-			"Add up the running watts of every appliance you plan to run at the same time, then add only the single largest additional starting surge increment (Starting Watts minus Running Watts). Motor-driven appliances like refrigerators and sump pumps rarely start at the exact same millisecond, though adding a 20% safety buffer protects against overlapping starts.",
+			"Add up the running watts of every appliance you plan to run at the same time, then add only the single largest additional starting surge increment (Starting Watts minus Running Watts). Motor-driven appliances like refrigerators and sump pumps rarely start at the exact same millisecond, and adding a 20% headroom buffer covers overlapping starts.",
 	},
 	{
-		question: "Why should I add extra generator wattage if I plan to run on propane?",
+		question: "How much wattage do I lose when running a generator on propane or natural gas?",
 		answer:
-			"Propane has slightly lower energy density than gasoline, so dual-fuel and tri-fuel generators typically produce 8% to 12% fewer watts on propane (and 15% to 20% fewer on natural gas) than their headline gasoline rating. Always size against the propane running rating if you rely on propane tanks.",
+			"Dual-fuel and tri-fuel generators typically deliver about 10% fewer watts on propane and 18% to 20% fewer watts on natural gas compared to their headline gasoline rating. Select your fuel type in this calculator to automatically scale up the required gasoline-equivalent generator size.",
 	},
 	{
-		question: "What size generator runs a refrigerator, sump pump, furnace blower, and lights?",
+		question: "How much does an AC soft-start kit reduce central air conditioner generator size?",
 		answer:
-			"That classic emergency setup totals roughly 2,800 running watts and 4,100 peak starting watts. With a 20% safety margin, a 3,500W to 4,500W inverter generator handles those circuits smoothly without running at redline.",
+			"A standard 3-ton central AC compressor draws a massive 6,500W to 7,500W locked-rotor starting surge, forcing homeowners into loud 9,500W to 12,000W+ generators. Installing an AC soft-start kit cuts startup inrush by 50% to 65% (down to roughly 2,800W to 3,200W), allowing a quieter 5,000W to 7,500W inverter generator to start central AC.",
 	},
 	{
-		question: "When do I need a 240V generator instead of a 120V portable inverter?",
+		question: "When do I need a 240V split-phase generator instead of a 120V portable inverter?",
 		answer:
-			"Any appliance wired to a double-pole breaker in your home panel—such as a 240V well pump, central air conditioner, electric water heater, or electric dryer—requires a 240V generator with a 30A (L14-30) or 50A (14-50) outlet connected via a proper transfer switch or interlock kit.",
+			"Any appliance wired to a double-pole breaker in your home panel (such as a 240V submersible well pump, central air conditioner, electric water heater, or electric dryer) requires a 120/240V split-phase generator with a 30A (L14-30) or 50A (14-50) outlet connected via a code-compliant interlock kit or transfer switch.",
 	},
 ];
 
@@ -32,7 +33,7 @@ const appliances = [
 		run: 700,
 		start: 1800,
 		v240: false,
-		checked: true,
+		defaultQty: 1,
 	},
 	{
 		id: "sump",
@@ -40,7 +41,7 @@ const appliances = [
 		run: 1000,
 		start: 2100,
 		v240: false,
-		checked: true,
+		defaultQty: 1,
 	},
 	{
 		id: "furnace",
@@ -48,15 +49,15 @@ const appliances = [
 		run: 800,
 		start: 1800,
 		v240: false,
-		checked: true,
+		defaultQty: 1,
 	},
 	{
 		id: "essentials",
-		name: "Wi-Fi, LED Lights & Phone Chargers",
+		name: "Wi-Fi, LED Lights & Chargers",
 		run: 300,
 		start: 300,
 		v240: false,
-		checked: true,
+		defaultQty: 1,
 	},
 	{
 		id: "freezer",
@@ -64,23 +65,23 @@ const appliances = [
 		run: 500,
 		start: 1200,
 		v240: false,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "window-ac",
-		name: "Window AC (10,000 BTU)",
+		name: "Window AC (10,000 BTU) / RV AC",
 		run: 1200,
 		start: 2800,
 		v240: false,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "microwave",
-		name: "Microwave Oven (1,000W)",
+		name: "Microwave / Coffee Maker",
 		run: 1000,
 		start: 1000,
 		v240: false,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "space-heater",
@@ -88,7 +89,7 @@ const appliances = [
 		run: 1500,
 		start: 1500,
 		v240: false,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "well-pump",
@@ -96,15 +97,15 @@ const appliances = [
 		run: 1500,
 		start: 4000,
 		v240: true,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "central-ac",
-		name: "Central Air Conditioner (3-Ton, 240V)",
+		name: "Central AC (3-Ton, 240V)",
 		run: 3500,
 		start: 7000,
 		v240: true,
-		checked: false,
+		defaultQty: 0,
 	},
 	{
 		id: "water-heater",
@@ -112,43 +113,76 @@ const appliances = [
 		run: 4500,
 		start: 4500,
 		v240: true,
-		checked: false,
+		defaultQty: 0,
 	},
 ];
 ---
 
-<ToolLayout slug="backup-generator-wattage-calculator" faqs={faqs}>
+<ToolLayout
+	slug="backup-generator-wattage-calculator"
+	intro="Size a home or RV backup generator accurately with running watts, motor starting surges, propane/natural gas derating, high-altitude adjustment, and AC soft-start savings."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="gen-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Select Essential Outage Circuits</span>
-				<span class="wt-label-hint">Running W / Starting Surge W</span>
+				<span>1. Build Outage Load List</span>
+				<span class="wt-label-hint">Running W / Peak Surge W</span>
 			</div>
 
-			<div class="wt-load-list" id="gen-load-list">
+			<div class="wt-field">
+				<span class="wt-label">Quick Scenario Presets</span>
+				<div class="wt-presets" id="gen-scene-presets">
+					<button type="button" class="wt-preset-btn" data-scene="basic">
+						Basic Outage (Fridge + Lights)
+					</button>
+					<button type="button" class="wt-preset-btn is-active" data-scene="storm">
+						Storm + Furnace + Sump
+					</button>
+					<button type="button" class="wt-preset-btn" data-scene="whole">
+						Whole-Essential 240V (Central AC)
+					</button>
+					<button type="button" class="wt-preset-btn" data-scene="rv">
+						RV 30A Camp (13.5k AC)
+					</button>
+				</div>
+			</div>
+
+			<div class="wt-load-list wt-load-scroll" id="gen-load-list" style="max-height:17.5rem;">
 				{
 					appliances.map((item) => (
-						<label class="wt-load-row" for={`gen-item-${item.id}`}>
+						<div
+							class:list={["wt-load-row wt-gen-row", { "is-checked": item.defaultQty > 0 }]}
+							data-id={item.id}
+							data-name={item.name}
+							data-run={item.run}
+							data-start={item.start}
+							data-v240={item.v240 ? "true" : "false"}
+						>
 							<input
 								id={`gen-item-${item.id}`}
 								type="checkbox"
-								checked={item.checked}
-								data-run={item.run}
-								data-start={item.start}
-								data-v240={item.v240 ? "true" : "false"}
-								data-name={item.name}
+								checked={item.defaultQty > 0}
+								aria-label={`Select ${item.name}`}
 							/>
-							<span>
+							<label for={`gen-item-${item.id}`} style="cursor:pointer;">
 								<span class="wt-load-name">{item.name}</span>
 								<span class="wt-load-meta">
-									{item.v240 ? "240V double-pole circuit" : "120V standard circuit"}
+									{item.v240 ? "240V split-phase" : "120V circuit"} ·{" "}
+									{item.run.toLocaleString("en-US")}W /{" "}
+									<span data-surge-disp>{item.start.toLocaleString("en-US")}</span>W peak
 								</span>
-							</span>
-							<span class="wt-load-watts">
-								{item.run.toLocaleString("en-US")}W /{" "}
-								{item.start.toLocaleString("en-US")}W
-							</span>
-						</label>
+							</label>
+							<div class="wt-qty-ctrl" aria-label={`Quantity for ${item.name}`}>
+								<button type="button" data-step="-1" aria-label="Decrease quantity">
+									-
+								</button>
+								<span data-qty>{item.defaultQty}</span>
+								<button type="button" data-step="1" aria-label="Increase quantity">
+									+
+								</button>
+							</div>
+						</div>
 					))
 				}
 			</div>
@@ -160,7 +194,7 @@ const appliances = [
 						<input
 							id="gen-custom-run"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="0"
 							min="0"
 							max="15000"
@@ -172,12 +206,12 @@ const appliances = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="gen-custom-start">Extra Starting Peak (W)</label>
+					<label class="wt-label" for="gen-custom-start">Extra Peak Surge (W)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="gen-custom-start"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="0"
 							min="0"
 							max="20000"
@@ -189,31 +223,89 @@ const appliances = [
 				</div>
 			</div>
 
-			<div class="wt-field">
-				<label class="wt-label" for="gen-margin">Safety Headroom &amp; Fuel Allowance</label>
-				<select id="gen-margin" class="wt-select">
-					<option value="1.15">15% Headroom (Tight Gasoline Sizing)</option>
-					<option value="1.20" selected>
-						20% Headroom (Recommended Standard)
-					</option>
-					<option value="1.30">
-						30% Headroom (Propane Derating / High Altitude)
-					</option>
-				</select>
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="gen-fuel">Primary Fuel Type</label>
+					<select id="gen-fuel" class="wt-select">
+						<option value="gas" selected>Gasoline (100% rated output)</option>
+						<option value="propane">Propane / LPG (-10% derating)</option>
+						<option value="ng">Natural Gas (-18% derating)</option>
+					</select>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="gen-margin">Safety Headroom</label>
+					<select id="gen-margin" class="wt-select">
+						<option value="1.15">15% Headroom (Tight Sizing)</option>
+						<option value="1.20" selected>20% Headroom (Standard)</option>
+						<option value="1.25">25% Headroom (Conservative)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<label class="wt-toggle-row" for="gen-softstart">
+					<input id="gen-softstart" type="checkbox" />
+					<span>
+						<span class="wt-toggle-title">Central AC Soft-Start Kit</span>
+						<span class="wt-toggle-desc">Cuts 3-ton AC surge from 7,000W to 2,800W</span>
+					</span>
+				</label>
+
+				<label class="wt-toggle-row" for="gen-altitude">
+					<input id="gen-altitude" type="checkbox" />
+					<span>
+						<span class="wt-toggle-title">High Altitude (5,000+ ft)</span>
+						<span class="wt-toggle-desc">Adds 10% engine derating allowance</span>
+					</span>
+				</label>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Recommended Generator Size</span>
+				<span>2. Generator Sizing &amp; Load Gauge</span>
 				<span class="wt-label-hint" id="gen-volt-badge">120V Sufficient</span>
 			</div>
 
-			<div class="wt-result-hero">
-				<div class="wt-result-label">Recommended Generator Rating</div>
+			<div class="wt-result-hero" id="gen-hero">
+				<div class="wt-result-label" id="gen-hero-label">
+					Recommended Gasoline-Rated Generator
+				</div>
 				<div class="wt-result-value" id="gen-out-rec">3,400W / 4,700W</div>
 				<div class="wt-result-sub" id="gen-out-rec-sub">
 					Running watts / Starting surge watts (includes 20% headroom)
+				</div>
+			</div>
+
+			<!-- Live Inline SVG: Running vs Starting Surge Dual-Track Gauge -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Running vs Peak Surge Load Gauge</span>
+					<span class="wt-viz-sub" id="gen-gauge-sub">Matched 4,500W / 5,500W Class</span>
+				</div>
+				<svg
+					id="gen-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 128"
+					role="img"
+					aria-label="Horizontal gauge comparing raw running watts and peak starting surge watts against matched generator capacity"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
+				<div class="wt-viz-legend">
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--primary);"></span>
+						<span>Raw Appliance Load</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--warning);"></span>
+						<span>Motor Surge / Headroom</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--success);"></span>
+						<span>Suggested Generator Tier</span>
+					</span>
 				</div>
 			</div>
 
@@ -226,17 +318,17 @@ const appliances = [
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Raw Peak Surge Load</span>
 					<span class="wt-stat-val" id="gen-out-raw-start">3,900 W</span>
-					<span class="wt-stat-note" id="gen-out-surge-src">Largest surge: +1,100W</span>
+					<span class="wt-stat-note" id="gen-out-surge-src">Top surge: +1,100W</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Circuit Voltage Needed</span>
+					<span class="wt-stat-label">Circuit Voltage &amp; Inlet</span>
 					<span class="wt-stat-val" id="gen-out-voltage">120V</span>
-					<span class="wt-stat-note" id="gen-out-outlet">Standard 20A / 30A</span>
+					<span class="wt-stat-note" id="gen-out-outlet">TT-30R / L14-30 (30A)</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Est. Fuel Burn (50% Load)</span>
-					<span class="wt-stat-val" id="gen-out-fuel">0.35 gal/hr</span>
-					<span class="wt-stat-note" id="gen-out-fuel-day">8.4 gal per 24 hrs</span>
+					<span class="wt-stat-label" id="gen-fuel-label">Est. Gasoline Burn</span>
+					<span class="wt-stat-val" id="gen-out-fuel">0.36 gal/hr</span>
+					<span class="wt-stat-note" id="gen-out-fuel-day">8.7 gal per 24 hrs</span>
 				</div>
 			</div>
 
@@ -246,8 +338,8 @@ const appliances = [
 					<strong id="gen-out-class">4,000W to 5,500W Dual-Fuel Inverter</strong>
 				</li>
 				<li>
-					<span>Transfer Switch / Interlock Amp Tier</span>
-					<strong id="gen-out-amp">30A Inlet Recommended</strong>
+					<span>Transfer Switch / Interlock Tier</span>
+					<strong id="gen-out-amp">30A Inlet Box &amp; Interlock</strong>
 				</li>
 			</ul>
 
@@ -255,6 +347,8 @@ const appliances = [
 				Safety: Always operate fuel generators outdoors at least 20 feet away
 				from windows, doors, and garages to prevent carbon monoxide poisoning.
 			</div>
+
+			<ResultToolbar calcId="gen-calc" printLabel="Print Outage Checklist" />
 		</div>
 	</div>
 
@@ -273,16 +367,69 @@ const appliances = [
 
 	<div slot="formula">
 		<p>
-			Motorized appliances (refrigerators, sump pumps, furnace blowers, and air
-			conditioners) draw 2 to 3 times their normal running watts for a split
-			second during startup. Standard residential generator sizing calculates:
+			Motorized appliances (refrigerators, sump pumps, furnace blowers, well
+			pumps, and air conditioners) draw 2 to 3 times their normal running watts
+			for 1 to 2 seconds during startup. Standard residential sizing stacks all
+			running loads plus the single largest motor starting surge increment, then
+			applies headroom and fuel/altitude derating:
 		</p>
 		<div class="wt-formula-box">
-			Total Running Watts = Sum of all active Running Watts<br />
-			Largest Surge Increment = Max(Starting Watts - Running Watts) across selected loads<br />
-			Peak Surge Load = Total Running Watts + Largest Surge Increment<br />
-			Recommended Size = Peak Loads x Headroom Multiplier (1.15 to 1.30)
+			Total Running Watts = Sum(Running Watts x Quantity)<br />
+			Peak Surge Load = Total Running Watts + Max(Starting Watts - Running Watts)<br />
+			Derating Factor = Fuel Factor (1.00 Gas / 0.90 Propane / 0.82 NG) x Altitude Factor (0.90 at 5,000+ ft)<br />
+			Recommended Gasoline-Rated Size = (Load x Headroom) / Derating Factor
 		</div>
+
+		<!-- Static Explanatory SVG: Single Largest Surge Stacking Rule -->
+		<figure class="wt-diagram-box">
+			<svg
+				class="wt-svg-chart"
+				viewBox="0 0 680 120"
+				role="img"
+				aria-label="Diagram explaining why generator peak sizing adds only the single largest starting surge increment on top of total running watts"
+			>
+				<text x="0" y="16" font-size="12" font-weight="600" fill="var(--headerColor)">
+					How Starting Surge Stacks (Example: Fridge 700W + Sump 1,000W + Furnace 800W + Lights 300W)
+				</text>
+
+				<rect x="0" y="30" width="108" height="32" rx="3" fill="var(--primary)" />
+				<rect x="110" y="30" width="154" height="32" rx="3" fill="var(--primary)" opacity="0.88" />
+				<rect x="266" y="30" width="123" height="32" rx="3" fill="var(--primary)" opacity="0.76" />
+				<rect x="391" y="30" width="46" height="32" rx="3" fill="var(--primary)" opacity="0.64" />
+				<rect x="441" y="30" width="168" height="32" rx="3" fill="var(--warning)" />
+
+				<text x="54" y="50" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Fridge 700W</text>
+				<text x="187" y="50" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Sump 1,000W</text>
+				<text x="327" y="50" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Furnace 800W</text>
+				<text x="414" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">300W</text>
+				<text x="525" y="50" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">
+					Largest Surge Only (+1,100W)
+				</text>
+
+				<!-- Bracket lines below -->
+				<line x1="0" y1="70" x2="437" y2="70" stroke="var(--primary)" stroke-width="1.5" />
+				<text x="218" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--headerColor)">
+					Total Running Load = 2,800 W
+				</text>
+				<text x="218" y="104" text-anchor="middle" font-size="10.5" fill="var(--mutedTextColor)">
+					Add every circuit running simultaneously
+				</text>
+
+				<line x1="441" y1="70" x2="609" y2="70" stroke="var(--warning)" stroke-width="1.5" />
+				<text x="525" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--warning)">
+					Peak Total = 3,900 W
+				</text>
+				<text x="525" y="104" text-anchor="middle" font-size="10.5" fill="var(--mutedTextColor)">
+					Do not sum all motor surges together
+				</text>
+			</svg>
+			<figcaption>
+				Because motors rarely start on the exact same millisecond, add only the
+				largest single startup surge increment (here +1,100W from the sump pump or
+				refrigerator) plus a 20% safety buffer.
+			</figcaption>
+		</figure>
+
 		<p>
 			If you only need quiet indoor backup for a fridge, CPAP, and Wi-Fi without
 			gasoline noise or fumes, compare battery runtime in our
@@ -337,9 +484,9 @@ const appliances = [
 						<td>240V</td>
 					</tr>
 					<tr>
-						<td>Central AC (3-Ton, No Soft Start)</td>
+						<td>Central AC (3-Ton, Standard vs Soft Start)</td>
 						<td>3,200 to 3,800 W</td>
-						<td>6,500 to 8,000 W</td>
+						<td>7,000 W (2,800 W with Soft Start)</td>
 						<td>240V</td>
 					</tr>
 				</tbody>
@@ -348,98 +495,372 @@ const appliances = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initGeneratorCalc() {
-		const root = document.getElementById("gen-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("gen-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const checkboxes = Array.from(
-			document.querySelectorAll<HTMLInputElement>(
-				"#gen-load-list input[type='checkbox']",
-			),
+		var rows = Array.from(document.querySelectorAll("#gen-load-list .wt-gen-row"));
+		var sceneBtns = Array.from(
+			document.querySelectorAll("#gen-scene-presets .wt-preset-btn")
 		);
-		const customRunEl = document.getElementById(
-			"gen-custom-run",
-		) as HTMLInputElement;
-		const customStartEl = document.getElementById(
-			"gen-custom-start",
-		) as HTMLInputElement;
-		const marginEl = document.getElementById("gen-margin") as HTMLSelectElement;
+		var customRunEl = document.getElementById("gen-custom-run");
+		var customStartEl = document.getElementById("gen-custom-start");
+		var fuelEl = document.getElementById("gen-fuel");
+		var marginEl = document.getElementById("gen-margin");
+		var softStartEl = document.getElementById("gen-softstart");
+		var altitudeEl = document.getElementById("gen-altitude");
 
-		const voltBadge = document.getElementById("gen-volt-badge")!;
-		const outRec = document.getElementById("gen-out-rec")!;
-		const outRecSub = document.getElementById("gen-out-rec-sub")!;
-		const outRawRun = document.getElementById("gen-out-raw-run")!;
-		const outCount = document.getElementById("gen-out-count")!;
-		const outRawStart = document.getElementById("gen-out-raw-start")!;
-		const outSurgeSrc = document.getElementById("gen-out-surge-src")!;
-		const outVoltage = document.getElementById("gen-out-voltage")!;
-		const outOutlet = document.getElementById("gen-out-outlet")!;
-		const outFuel = document.getElementById("gen-out-fuel")!;
-		const outFuelDay = document.getElementById("gen-out-fuel-day")!;
-		const outClass = document.getElementById("gen-out-class")!;
-		const outAmp = document.getElementById("gen-out-amp")!;
-		const noteBox = document.getElementById("gen-note")!;
+		var voltBadge = document.getElementById("gen-volt-badge");
+		var heroBox = document.getElementById("gen-hero");
+		var heroLabel = document.getElementById("gen-hero-label");
+		var outRec = document.getElementById("gen-out-rec");
+		var outRecSub = document.getElementById("gen-out-rec-sub");
+		var chartEl = document.getElementById("gen-chart");
+		var gaugeSub = document.getElementById("gen-gauge-sub");
 
-		const roundUp100 = (n: number) => Math.ceil(n / 100) * 100;
+		var outRawRun = document.getElementById("gen-out-raw-run");
+		var outCount = document.getElementById("gen-out-count");
+		var outRawStart = document.getElementById("gen-out-raw-start");
+		var outSurgeSrc = document.getElementById("gen-out-surge-src");
+		var outVoltage = document.getElementById("gen-out-voltage");
+		var outOutlet = document.getElementById("gen-out-outlet");
+		var fuelLabel = document.getElementById("gen-fuel-label");
+		var outFuel = document.getElementById("gen-out-fuel");
+		var outFuelDay = document.getElementById("gen-out-fuel-day");
+		var outClass = document.getElementById("gen-out-class");
+		var outAmp = document.getElementById("gen-out-amp");
+		var noteBox = document.getElementById("gen-note");
 
-		function calculate() {
-			let totalRun = 0;
-			let maxSurgeAdd = 0;
-			let maxSurgeName = "None";
-			let selectedCount = 0;
-			let needs240 = false;
+		var lastExport = { summary: "", params: {} };
 
-			checkboxes.forEach((cb) => {
-				if (!cb.checked) return;
-				selectedCount += 1;
-				const run = parseFloat(cb.dataset.run || "0");
-				const start = parseFloat(cb.dataset.start || "0");
-				const add = Math.max(0, start - run);
-				totalRun += run;
-				if (add > maxSurgeAdd) {
-					maxSurgeAdd = add;
-					maxSurgeName = cb.dataset.name || "Motor load";
-				}
-				if (cb.dataset.v240 === "true") {
-					needs240 = true;
+		var SCENES = {
+			basic: { fridge: 1, essentials: 1, microwave: 1 },
+			storm: { fridge: 1, sump: 1, furnace: 1, essentials: 1 },
+			whole: {
+				fridge: 1,
+				sump: 1,
+				furnace: 1,
+				essentials: 1,
+				"well-pump": 1,
+				"central-ac": 1,
+			},
+			rv: { "window-ac": 1, essentials: 1, microwave: 1 },
+		};
+
+		var TIERS = [
+			{ run: 2000, peak: 2500, label: "2,200W to 2,500W Quiet Inverter" },
+			{ run: 3500, peak: 4500, label: "3,500W to 4,500W Dual-Fuel Inverter" },
+			{ run: 5000, peak: 6500, label: "5,000W to 6,500W Dual-Fuel Inverter" },
+			{ run: 7500, peak: 9500, label: "7,500W to 9,500W Tri-Fuel Generator" },
+			{ run: 9500, peak: 12500, label: "9,500W to 12,500W Heavy Tri-Fuel" },
+			{ run: 12000, peak: 15000, label: "12,000W+ Portable or Standby Unit" },
+		];
+
+		function roundUp100(n) {
+			return Math.ceil(n / 100) * 100;
+		}
+
+		function setRowQty(row, qty) {
+			var q = Math.max(0, Math.min(5, qty));
+			var cb = row.querySelector('input[type="checkbox"]');
+			var qtySpan = row.querySelector("[data-qty]");
+			if (cb) cb.checked = q > 0;
+			if (qtySpan) qtySpan.textContent = String(q);
+			row.classList.toggle("is-checked", q > 0);
+		}
+
+		function getRowQty(row) {
+			var qtySpan = row.querySelector("[data-qty]");
+			return parseInt((qtySpan && qtySpan.textContent) || "0", 10) || 0;
+		}
+
+		function applyScene(sceneKey) {
+			var map = SCENES[sceneKey];
+			if (!map) return;
+			rows.forEach(function (row) {
+				var id = row.getAttribute("data-id") || "";
+				setRowQty(row, map[id] || 0);
+			});
+			sceneBtns.forEach(function (b) {
+				b.classList.toggle("is-active", b.getAttribute("data-scene") === sceneKey);
+			});
+			calculate();
+		}
+
+		// Restore URL params if shared
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("fuel") && fuelEl.querySelector('option[value="' + qs.get("fuel") + '"]')) {
+			fuelEl.value = qs.get("fuel");
+		}
+		if (qs.get("soft") === "1") softStartEl.checked = true;
+		if (qs.get("alt") === "1") altitudeEl.checked = true;
+		if (qs.get("items")) {
+			var pairs = qs.get("items").split(",");
+			var map = {};
+			pairs.forEach(function (p) {
+				var parts = p.split(":");
+				if (parts[0] && parseInt(parts[1], 10) > 0) {
+					map[parts[0]] = parseInt(parts[1], 10);
 				}
 			});
+			rows.forEach(function (row) {
+				setRowQty(row, map[row.getAttribute("data-id") || ""] || 0);
+			});
+			sceneBtns.forEach(function (b) {
+				b.classList.remove("is-active");
+			});
+		}
 
-			const cRun = Math.max(0, parseFloat(customRunEl.value) || 0);
-			const cStart = Math.max(cRun, parseFloat(customStartEl.value) || 0);
+		function renderGauge(rawRun, recRun, rawPeak, recPeak, tier) {
+			var W = 440;
+			var H = 128;
+			var padL = 82;
+			var padR = 16;
+			var plotW = W - padL - padR;
+
+			var maxScale = Math.max(tier.peak * 1.12, recPeak * 1.08, 2500);
+			var xW = function (w) {
+				return Math.max(0, Math.min(plotW, (w / maxScale) * plotW));
+			};
+
+			var svg = [];
+
+			// Track 1: Running Watts
+			var y1 = 22;
+			svg.push(
+				'<text x="0" y="' +
+					(y1 + 15) +
+					'" font-size="11" font-weight="600" fill="var(--headerColor)">Running W</text>'
+			);
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y1 +
+					'" width="' +
+					plotW +
+					'" height="22" rx="4" fill="var(--surfaceLight)" stroke="var(--borderLight)" />'
+			);
+			// Recommended Running bar (includes headroom/derating)
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y1 +
+					'" width="' +
+					xW(recRun).toFixed(1) +
+					'" height="22" rx="4" fill="var(--warning)" opacity="0.65" />'
+			);
+			// Raw Running bar
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y1 +
+					'" width="' +
+					xW(rawRun).toFixed(1) +
+					'" height="22" rx="4" fill="var(--primary)" />'
+			);
+			// Matched Tier Running Marker
+			var trX = padL + xW(tier.run);
+			svg.push(
+				'<line x1="' +
+					trX.toFixed(1) +
+					'" y1="' +
+					(y1 - 4) +
+					'" x2="' +
+					trX.toFixed(1) +
+					'" y2="' +
+					(y1 + 26) +
+					'" stroke="var(--success)" stroke-width="2" stroke-dasharray="3 2" />'
+			);
+			svg.push(
+				'<text x="' +
+					(padL + Math.min(plotW - 4, xW(recRun) + 6)).toFixed(1) +
+					'" y="' +
+					(y1 + 15) +
+					'" font-size="10.5" font-weight="600" fill="var(--headerColor)">' +
+					recRun.toLocaleString("en-US") +
+					"W</text>"
+			);
+
+			// Track 2: Peak Starting Surge Watts
+			var y2 = 68;
+			svg.push(
+				'<text x="0" y="' +
+					(y2 + 15) +
+					'" font-size="11" font-weight="600" fill="var(--headerColor)">Peak Surge</text>'
+			);
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y2 +
+					'" width="' +
+					plotW +
+					'" height="22" rx="4" fill="var(--surfaceLight)" stroke="var(--borderLight)" />'
+			);
+			// Recommended Peak bar
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y2 +
+					'" width="' +
+					xW(recPeak).toFixed(1) +
+					'" height="22" rx="4" fill="var(--warning)" opacity="0.85" />'
+			);
+			// Raw Running portion inside Peak bar
+			svg.push(
+				'<rect x="' +
+					padL +
+					'" y="' +
+					y2 +
+					'" width="' +
+					xW(rawRun).toFixed(1) +
+					'" height="22" rx="4" fill="var(--primary)" />'
+			);
+			// Matched Tier Peak Marker
+			var tpX = padL + xW(tier.peak);
+			svg.push(
+				'<line x1="' +
+					tpX.toFixed(1) +
+					'" y1="' +
+					(y2 - 4) +
+					'" x2="' +
+					tpX.toFixed(1) +
+					'" y2="' +
+					(y2 + 26) +
+					'" stroke="var(--success)" stroke-width="2" stroke-dasharray="3 2" />'
+			);
+			svg.push(
+				'<text x="' +
+					(padL + Math.min(plotW - 4, xW(recPeak) + 6)).toFixed(1) +
+					'" y="' +
+					(y2 + 15) +
+					'" font-size="10.5" font-weight="600" fill="var(--headerColor)">' +
+					recPeak.toLocaleString("en-US") +
+					"W</text>"
+			);
+
+			// Bottom scale labels
+			[0, 0.5, 1].forEach(function (f) {
+				var val = Math.round((maxScale * f) / 500) * 500;
+				var sx = padL + xW(val);
+				svg.push(
+					'<text x="' +
+						sx.toFixed(1) +
+						'" y="' +
+						(H - 6) +
+						'" text-anchor="' +
+						(f === 0 ? "start" : f === 1 ? "end" : "middle") +
+						'" font-size="10" fill="var(--mutedTextColor)">' +
+						(val === 0 ? "0W" : (val / 1000).toFixed(1).replace(/\.0$/, "") + "kW") +
+						"</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
+
+		function calculate() {
+			var softStart = softStartEl.checked;
+			var highAlt = altitudeEl.checked;
+			var fuel = fuelEl.value;
+			var margin = parseFloat(marginEl.value) || 1.2;
+
+			var fuelFactor = fuel === "propane" ? 0.9 : fuel === "ng" ? 0.82 : 1.0;
+			var altFactor = highAlt ? 0.9 : 1.0;
+			var derateTotal = fuelFactor * altFactor;
+
+			var totalRun = 0;
+			var maxSurgeAdd = 0;
+			var maxSurgeName = "None";
+			var selectedCount = 0;
+			var needs240 = false;
+			var acSelected = false;
+			var selectedLines = [];
+			var itemTokens = [];
+
+			rows.forEach(function (row) {
+				var id = row.getAttribute("data-id") || "";
+				var qty = getRowQty(row);
+				var run = parseFloat(row.getAttribute("data-run") || "0");
+				var baseStart = parseFloat(row.getAttribute("data-start") || "0");
+				var effStart = id === "central-ac" && softStart ? 2800 : baseStart;
+
+				var disp = row.querySelector("[data-surge-disp]");
+				if (disp) disp.textContent = effStart.toLocaleString("en-US");
+
+				if (qty <= 0) return;
+				selectedCount += qty;
+				if (id === "central-ac") acSelected = true;
+
+				totalRun += run * qty;
+				var add = Math.max(0, effStart - run);
+				if (add > maxSurgeAdd) {
+					maxSurgeAdd = add;
+					maxSurgeName = row.getAttribute("data-name") || "Motor load";
+				}
+				if (row.getAttribute("data-v240") === "true") {
+					needs240 = true;
+				}
+				selectedLines.push(
+					qty + "x " + (row.getAttribute("data-name") || id) + " (" + run * qty + "W)"
+				);
+				itemTokens.push(id + ":" + qty);
+			});
+
+			var cRun = Math.max(0, parseFloat(customRunEl.value) || 0);
+			var cStart = Math.max(cRun, parseFloat(customStartEl.value) || 0);
 			if (cRun > 0) {
 				selectedCount += 1;
 				totalRun += cRun;
-				const cAdd = cStart - cRun;
+				var cAdd = cStart - cRun;
 				if (cAdd > maxSurgeAdd) {
 					maxSurgeAdd = cAdd;
 					maxSurgeName = "Custom Load";
 				}
+				selectedLines.push("Custom Load (" + cRun + "W / " + cStart + "W)");
 			}
 
-			const rawPeak = totalRun + maxSurgeAdd;
-			const mult = parseFloat(marginEl.value) || 1.2;
-			const pct = Math.round((mult - 1) * 100);
+			var rawPeak = totalRun + maxSurgeAdd;
+			var recRun = totalRun > 0 ? roundUp100((totalRun * margin) / derateTotal) : 0;
+			var recPeak = rawPeak > 0 ? roundUp100((rawPeak * margin) / derateTotal) : 0;
 
-			const recRun = roundUp100(totalRun * mult);
-			const recStart = roundUp100(rawPeak * mult);
+			// Match standard generator tier
+			var tier =
+				TIERS.find(function (t) {
+					return t.run >= recRun && t.peak >= recPeak && (!needs240 || t.run >= 5000);
+				}) || TIERS[TIERS.length - 1];
 
-			// Rough gasoline consumption estimate at average outage draw (~0.12 gal/hr per kW running load, min 0.15)
-			const galPerHr =
-				totalRun > 0 ? Math.max(0.15, (totalRun / 1000) * 0.13) : 0;
-			const galPerDay = galPerHr * 24;
+			var headroomPct = Math.round((margin - 1) * 100);
+			var derateNotes = [headroomPct + "% headroom"];
+			if (fuel === "propane") derateNotes.push("10% propane derating");
+			if (fuel === "ng") derateNotes.push("18% natural gas derating");
+			if (highAlt) derateNotes.push("10% altitude derating");
 
-			voltBadge.textContent = needs240 ? "240V Required" : "120V Sufficient";
-			outRec.textContent = `${recRun.toLocaleString("en-US")}W / ${recStart.toLocaleString("en-US")}W`;
-			outRecSub.textContent = `Running watts / Starting surge watts (includes ${pct}% headroom)`;
-			outRawRun.textContent = `${totalRun.toLocaleString("en-US")} W`;
-			outCount.textContent = `${selectedCount} circuit${selectedCount === 1 ? "" : "s"} selected`;
-			outRawStart.textContent = `${rawPeak.toLocaleString("en-US")} W`;
+			voltBadge.textContent = needs240 ? "240V Split-Phase Needed" : "120V Sufficient";
+			heroLabel.textContent =
+				fuel === "gas"
+					? "Recommended Generator Rating"
+					: "Gasoline-Rated Equivalent Needed (" +
+						(fuel === "propane" ? "Propane Use" : "Natural Gas Use") +
+						")";
+			outRec.textContent =
+				recRun.toLocaleString("en-US") + "W / " + recPeak.toLocaleString("en-US") + "W";
+			outRecSub.textContent =
+				"Running / Starting watts (" + derateNotes.join(" + ") + ")";
+
+			outRawRun.textContent = totalRun.toLocaleString("en-US") + " W";
+			outCount.textContent =
+				selectedCount + " item" + (selectedCount === 1 ? "" : "s") + " active";
+			outRawStart.textContent = rawPeak.toLocaleString("en-US") + " W";
 			outSurgeSrc.textContent =
 				maxSurgeAdd > 0
-					? `Top surge: +${maxSurgeAdd.toLocaleString("en-US")}W`
+					? "Top surge: +" + maxSurgeAdd.toLocaleString("en-US") + "W"
 					: "No motor surge added";
 
 			outVoltage.textContent = needs240 ? "120V / 240V" : "120V";
@@ -450,70 +871,143 @@ const appliances = [
 						? "TT-30R / L14-30 (30A)"
 						: "Standard 120V 20A";
 
-			outFuel.textContent = `${galPerHr.toFixed(2)} gal/hr`;
-			outFuelDay.textContent = `${galPerDay.toFixed(1)} gal per 24 hrs`;
-
-			let genTier = "2,000W to 2,500W Quiet Inverter";
-			let ampTier = "Heavy-Duty 12-Gauge Cords or 15A/20A Inlet";
-			if (needs240 || recRun > 4200 || recStart > 5500) {
-				genTier =
-					recRun > 6500
-						? "8,500W to 10,000W+ Tri-Fuel Generator"
-						: "6,500W to 9,000W Dual-Fuel / Tri-Fuel Generator";
-				ampTier = recRun > 6500 ? "50A Transfer Switch / Interlock" : "30A 240V Interlock Kit";
-			} else if (recRun > 2000 || recStart > 2600) {
-				genTier = "4,000W to 5,500W Dual-Fuel Inverter";
-				ampTier = "30A Inlet Box & Interlock Recommended";
+			// Fuel burn estimate
+			if (fuel === "propane") {
+				var lbsHr = totalRun > 0 ? Math.max(0.7, (totalRun / 1000) * 0.58) : 0;
+				var hrsPerTank = lbsHr > 0 ? 18 / lbsHr : 0;
+				fuelLabel.textContent = "Est. Propane Burn";
+				outFuel.textContent = lbsHr.toFixed(1) + " lbs/hr";
+				outFuelDay.textContent =
+					hrsPerTank > 0
+						? hrsPerTank.toFixed(1) + " hrs per 20-lb BBQ tank"
+						: "Select circuits";
+			} else if (fuel === "ng") {
+				var cfh = totalRun > 0 ? Math.max(18, (totalRun / 1000) * 14.5) : 0;
+				fuelLabel.textContent = "Est. Natural Gas Flow";
+				outFuel.textContent = Math.round(cfh) + " cu ft/hr";
+				outFuelDay.textContent = (cfh * 24 / 100).toFixed(1) + " therms per 24 hrs";
+			} else {
+				var galHr = totalRun > 0 ? Math.max(0.15, (totalRun / 1000) * 0.13) : 0;
+				fuelLabel.textContent = "Est. Gasoline Burn";
+				outFuel.textContent = galHr.toFixed(2) + " gal/hr";
+				outFuelDay.textContent = (galHr * 24).toFixed(1) + " gal per 24 hrs";
 			}
 
-			outClass.textContent = genTier;
-			outAmp.textContent = ampTier;
+			outClass.textContent = tier.label;
+			outAmp.textContent =
+				needs240 || recRun >= 6500
+					? recRun >= 7200
+						? "50A 240V Inlet & Interlock"
+						: "30A 240V Inlet & Interlock"
+					: recRun >= 2500
+						? "30A Inlet Box & Interlock"
+						: "Heavy-Duty 12-Gauge Outdoor Cords";
 
-			noteBox.classList.toggle("is-warning", needs240 || recStart >= 6000);
-			if (needs240) {
-				noteBox.textContent = `240V circuit selected (top surge: ${maxSurgeName}): You need a 120/240V split-phase generator wired through a code-compliant interlock or transfer switch. Installing an AC soft-start kit can cut central AC starting surge by 50% to 65%.`;
-			} else if (totalRun === 0) {
+			gaugeSub.textContent =
+				"Tier benchmark: " +
+				tier.run.toLocaleString("en-US") +
+				"W / " +
+				tier.peak.toLocaleString("en-US") +
+				"W";
+
+			heroBox.classList.toggle("is-warning", needs240 || recPeak >= 7500);
+			noteBox.classList.remove("is-warning", "is-success");
+			if (acSelected && !softStart) {
+				noteBox.classList.add("is-warning");
 				noteBox.textContent =
-					"Check at least one appliance on the left to size your backup generator.";
+					"Central AC surge alert (+3,500W startup spike): Toggle the AC Soft-Start Kit checkbox on the left to see how cutting locked-rotor surge lets you step down to a quieter, lower-cost generator.";
+			} else if (acSelected && softStart) {
+				noteBox.classList.add("is-success");
+				noteBox.textContent =
+					"Soft-start savings active: Central AC startup surge dropped from 7,000W to 2,800W. Always operate fuel generators outdoors at least 20 feet from windows and doors.";
+			} else if (needs240) {
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"240V split-phase required (top surge: " +
+					maxSurgeName +
+					"): Connect via a UL-listed 30A or 50A interlock kit or transfer switch. Never backfeed a dryer outlet.";
 			} else {
 				noteBox.textContent =
-					"Safety: Always run fuel generators outdoors at least 20 feet from windows and doors. Never backfeed a dryer outlet with a suicide cord.";
+					"Safety: Always run fuel generators outdoors at least 20 feet from windows, doors, and garages with a battery-backed carbon monoxide alarm indoors.";
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderGauge(totalRun, recRun, rawPeak, recPeak, tier);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Backup Generator Sizing Checklist\n" +
+					"Recommended Size: " +
+					outRec.textContent +
+					" (" +
+					tier.label +
+					")\n" +
+					"Voltage / Inlet: " +
+					outVoltage.textContent +
+					" | " +
+					outAmp.textContent +
+					"\n" +
+					"Fuel: " +
+					fuelEl.selectedOptions[0].textContent +
+					" | " +
+					fuelLabel.textContent +
+					": " +
+					outFuel.textContent +
+					" (" +
+					outFuelDay.textContent +
+					")\n" +
+					"Selected Loads:\n- " +
+					(selectedLines.length ? selectedLines.join("\n- ") : "None"),
+				params: {
+					fuel: fuel,
+					soft: softStart ? "1" : "",
+					alt: highAlt ? "1" : "",
+					items: itemTokens.join(","),
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
-				if (needs240 || recRun > 4200 || recStart > 5500) {
+				if (needs240 || recRun > 4200 || recPeak > 5500) {
 					aff.render(
 						"gen-affiliate-slot",
 						[
 							{
 								id: "triFuelGen9000",
-								reason: `Your load requires ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W peak${needs240 ? " with 240V output" : ""}. A 9,500W-class tri-fuel unit covers heavy home circuits on gas, propane, or natural gas.`,
+								reason:
+									"Covers " +
+									recRun.toLocaleString("en-US") +
+									"W running / " +
+									recPeak.toLocaleString("en-US") +
+									"W peak on gasoline, propane, or natural gas with 240V output.",
 							},
 							{
 								id: "inverterGen4500",
 								reason:
-									"If you drop central AC or electric water heating during outages, a quieter 4,500W inverter cuts fuel burn dramatically.",
+									"Dropping central AC or water heating during outages lets you run a quieter 4,500W inverter with far lower fuel burn.",
 							},
 						],
-						`Matched Heavy-Duty Generators (${recRun.toLocaleString("en-US")}W+ Running)`,
+						"Matched Heavy-Duty Generators (" + recRun.toLocaleString("en-US") + "W+ Running)"
 					);
-				} else if (recRun > 2000 || recStart > 2600) {
+				} else if (recRun > 2000 || recPeak > 2600) {
 					aff.render(
 						"gen-affiliate-slot",
 						[
 							{
 								id: "inverterGen4500",
-								reason: `Covers your ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W starting peak quietly with clean sine wave power safe for furnace boards and electronics.`,
+								reason:
+									"Clean pure sine wave output for your " +
+									recRun.toLocaleString("en-US") +
+									"W running / " +
+									recPeak.toLocaleString("en-US") +
+									"W peak outage load.",
 							},
 							{
 								id: "powerStation3600",
 								reason:
-									"Zero-fume indoor battery alternative capable of handling high surge loads quietly overnight between generator recharge runs.",
+									"Zero-fume indoor LiFePO4 battery option for overnight quiet hours between generator recharge cycles.",
 							},
 						],
-						"Matched Midsize Inverter Generators & Home Battery Backup",
+						"Matched Midsize Inverter Generators & Home Battery Backup"
 					);
 				} else {
 					aff.render(
@@ -521,28 +1015,70 @@ const appliances = [
 						[
 							{
 								id: "inverterGen2500",
-								reason: `Your compact ${recRun.toLocaleString("en-US")}W running / ${recStart.toLocaleString("en-US")}W peak load fits a quiet, fuel-sipping 2,500W dual-fuel inverter generator.`,
+								reason:
+									"Compact " +
+									recRun.toLocaleString("en-US") +
+									"W / " +
+									recPeak.toLocaleString("en-US") +
+									"W load fits a quiet, fuel-sipping 2,500W dual-fuel inverter generator.",
 							},
 							{
 								id: "powerStation2000",
 								reason:
-									"No-gas, indoor-safe LiFePO4 battery station option for apartment, garage, or overnight quiet hours.",
+									"Indoor-safe, zero-exhaust LiFePO4 power station alternative for apartments or quiet nighttime backup.",
 							},
 						],
-						"Matched Quiet 2,500W Generators & Battery Alternatives",
+						"Matched Quiet 2,500W Generators & Battery Alternatives"
 					);
 				}
 			}
 		}
 
-		checkboxes.forEach((cb) => cb.addEventListener("change", calculate));
-		[customRunEl, customStartEl, marginEl].forEach((el) =>
-			el.addEventListener("input", calculate),
-		);
-		marginEl.addEventListener("change", calculate);
+		root._wtGetExport = function () {
+			return lastExport;
+		};
 
-		queueMicrotask(calculate);
-	}
+		sceneBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				applyScene(btn.getAttribute("data-scene") || "storm");
+			});
+		});
 
-	document.addEventListener("astro:page-load", initGeneratorCalc);
+		rows.forEach(function (row) {
+			var cb = row.querySelector('input[type="checkbox"]');
+			var stepBtns = Array.from(row.querySelectorAll("[data-step]"));
+
+			if (cb) {
+				cb.addEventListener("change", function () {
+					var cur = getRowQty(row);
+					if (cb.checked && cur === 0) setRowQty(row, 1);
+					if (!cb.checked) setRowQty(row, 0);
+					sceneBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
+					calculate();
+				});
+			}
+
+			stepBtns.forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					var delta = parseInt(btn.getAttribute("data-step") || "0", 10);
+					setRowQty(row, getRowQty(row) + delta);
+					sceneBtns.forEach(function (b) {
+						b.classList.remove("is-active");
+					});
+					calculate();
+				});
+			});
+		});
+
+		[customRunEl, customStartEl].forEach(function (el) {
+			el.addEventListener("input", calculate);
+		});
+		[fuelEl, marginEl, softStartEl, altitudeEl].forEach(function (el) {
+			el.addEventListener("change", calculate);
+		});
+
+		calculate();
+	})();
 </script>
