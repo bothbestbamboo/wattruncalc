@@ -1,41 +1,50 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
-		question: "Does an 850W PC power supply always use 850 watts?",
+		question: "Does an 850W PC power supply always draw 850 watts from the wall?",
 		answer:
-			"No. The PSU wattage rating is only its maximum capacity. A mid-range gaming PC with an 850W power supply typically draws 60W to 90W while browsing the web and 320W to 450W during demanding 3D gaming (plus 30W to 60W for the monitor).",
+			"No. The PSU rating is only its maximum capacity. A mid-range gaming PC with an 850W power supply typically draws 55W to 85W while browsing and 300W to 430W during demanding 3D gaming (plus 30W to 60W for the monitor).",
+	},
+	{
+		question: "How much does an 80 Plus Gold or Platinum PSU actually save on electricity?",
+		answer:
+			"An 80 Plus Gold PSU converts wall AC power at roughly 90% efficiency compared to 80% on an older unrated unit. On a 24/7 home server or heavy daily gaming rig, upgrading from 80% to 90% efficiency trims about 11% off total wall kWh.",
 	},
 	{
 		question: "How much does a 24/7 home NAS or Plex server cost per year?",
 		answer:
-			"A 4-bay home NAS drawing 30W idle and 45W during active streaming uses roughly 285 kWh per year, costing about $48 per year ($4/month) at $0.17/kWh. An older desktop PC repurposed as a 90W 24/7 server costs roughly $134/year.",
+			"A 4-bay home NAS drawing 28W idle and 45W during active streaming uses roughly 290 kWh per year, costing about $52 per year ($4.35/month) at $0.18/kWh. An older desktop PC repurposed as a 90W 24/7 server costs roughly $142/year.",
 	},
 	{
-		question: "How much electricity do I save by using Windows Sleep mode instead of leaving my PC idle?",
+		question: "How much electricity do I save by using Windows or macOS Sleep mode instead of leaving my PC idle?",
 		answer:
-			"An awake desktop idling at 70W for 16 hours a day costs about $69 per year at $0.17/kWh, whereas Sleep mode draws 2W to 4W (under $4 per year). Enabling a 15-minute sleep timer saves $50 to $80 annually with zero performance trade-off.",
-	},
-	{
-		question: "Does an 80 Plus Gold PSU noticeably reduce my electric bill?",
-		answer:
-			"An 80 Plus Gold PSU converts wall AC power at roughly 88% to 90% efficiency compared to 80% on basic units. On a 24/7 server or heavy daily gaming rig, higher PSU efficiency trims 8% to 12% off wall wattage.",
+			"An awake desktop idling at 70W for 16 hours a day costs roughly $74 per year at $0.18/kWh, whereas Sleep mode draws 2W to 4W (under $4 per year). Enabling a 15-minute sleep timer saves $55 to $85 annually with zero performance trade-off.",
 	},
 ];
 ---
 
-<ToolLayout slug="pc-nas-electricity-cost-calculator" faqs={faqs}>
+<ToolLayout
+	slug="pc-nas-electricity-cost-calculator"
+	intro="Split active gaming or server load, monitor wattage, idle awake time, sleep draw, and 80 Plus PSU conversion efficiency to calculate true wall-socket PC and 24/7 NAS electricity bills."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="pc-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Active vs Idle Power Profile</span>
-				<span class="wt-label-hint">Include monitor wattage</span>
+				<span>1. PC / Server Load &amp; PSU Efficiency</span>
+				<span class="wt-label-hint">DC component load to wall kWh</span>
 			</div>
 
-			<StateRateSelect selectId="pc-state" rateInputId="pc-rate" />
+			<StateRateSelect
+				selectId="pc-state"
+				rateInputId="pc-rate"
+				showTou={true}
+			/>
 
 			<div class="wt-field">
 				<span class="wt-label">PC &amp; Home Server Presets</span>
@@ -43,30 +52,33 @@ const faqs: FaqItem[] = [
 					<button
 						type="button"
 						class="wt-preset-btn"
-						data-aw="120"
+						data-aw="90"
 						data-ah="8"
-						data-iw="25"
+						data-iw="22"
 						data-ih="2"
+						data-mon="30"
 					>
 						Office PC + Monitor
 					</button>
 					<button
 						type="button"
 						class="wt-preset-btn is-active"
-						data-aw="380"
+						data-aw="340"
 						data-ah="4"
-						data-iw="65"
+						data-iw="55"
 						data-ih="4"
+						data-mon="45"
 					>
 						Mid-Range Gaming Rig
 					</button>
 					<button
 						type="button"
 						class="wt-preset-btn"
-						data-aw="600"
+						data-aw="540"
 						data-ah="4"
-						data-iw="85"
+						data-iw="75"
 						data-ih="4"
+						data-mon="60"
 					>
 						High-End GPU Rig
 					</button>
@@ -77,31 +89,33 @@ const faqs: FaqItem[] = [
 						data-ah="4"
 						data-iw="28"
 						data-ih="20"
+						data-mon="0"
 					>
 						4-Bay Home NAS (24/7)
 					</button>
 					<button
 						type="button"
 						class="wt-preset-btn"
-						data-aw="25"
+						data-aw="22"
 						data-ah="6"
 						data-iw="10"
 						data-ih="18"
+						data-mon="0"
 					>
 						Mini PC Server (24/7)
 					</button>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="pc-active-w">Active / Gaming Watts</label>
+					<label class="wt-label" for="pc-active-w">Active PC (W)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pc-active-w"
 							type="number"
-							class="wt-input wt-input--suffix"
-							value="380"
+							class="wt-input wt-input--suffix-sm"
+							value="340"
 							min="5"
 							max="2000"
 							step="5"
@@ -112,32 +126,49 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="pc-active-h">Active Hours / Day</label>
+					<label class="wt-label" for="pc-active-h">Active Hrs/Day</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pc-active-h"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="4"
 							min="0"
 							max="24"
 							step="0.5"
 							inputmode="decimal"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+						<span class="wt-affix wt-affix--right">hrs</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pc-mon-w">Monitor (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-mon-w"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="45"
+							min="0"
+							max="300"
+							step="5"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
 					</div>
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="pc-idle-w">Idle / Awake Standby Watts</label>
+					<label class="wt-label" for="pc-idle-w">Idle PC (W)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pc-idle-w"
 							type="number"
-							class="wt-input wt-input--suffix"
-							value="65"
+							class="wt-input wt-input--suffix-sm"
+							value="55"
 							min="0"
 							max="1000"
 							step="5"
@@ -148,24 +179,52 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="pc-idle-h">Idle Hours / Day</label>
+					<label class="wt-label" for="pc-idle-h">Idle Hrs/Day</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pc-idle-h"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="4"
 							min="0"
 							max="24"
 							step="0.5"
 							inputmode="decimal"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+						<span class="wt-affix wt-affix--right">hrs</span>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pc-sleep-w">Sleep Draw (W)</label>
+					<div class="wt-input-wrap">
+						<input
+							id="pc-sleep-w"
+							type="number"
+							class="wt-input wt-input--suffix-sm"
+							value="3"
+							min="0"
+							max="50"
+							step="1"
+							inputmode="numeric"
+						/>
+						<span class="wt-affix wt-affix--right">W</span>
 					</div>
 				</div>
 			</div>
 
 			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="pc-psu">PSU / Adapter Efficiency</label>
+					<select id="pc-psu" class="wt-select">
+						<option value="1.00">Already Wall-Metered (100%)</option>
+						<option value="0.80">Standard / Older PSU (80%)</option>
+						<option value="0.85">80 Plus Bronze (85%)</option>
+						<option value="0.90" selected>80 Plus Gold (90%)</option>
+						<option value="0.92">80 Plus Platinum / Titanium (92%)</option>
+					</select>
+				</div>
+
 				<div class="wt-field">
 					<label class="wt-label" for="pc-days">Days Used / Month</label>
 					<div class="wt-input-wrap">
@@ -182,78 +241,83 @@ const faqs: FaqItem[] = [
 						<span class="wt-affix wt-affix--right">days</span>
 					</div>
 				</div>
-
-				<div class="wt-field">
-					<label class="wt-label" for="pc-sleep-w">Sleep / Off Phantom Draw</label>
-					<div class="wt-input-wrap">
-						<input
-							id="pc-sleep-w"
-							type="number"
-							class="wt-input wt-input--suffix"
-							value="3"
-							min="0"
-							max="50"
-							step="1"
-							inputmode="numeric"
-						/>
-						<span class="wt-affix wt-affix--right">W</span>
-					</div>
-				</div>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Computer / NAS Power Cost</span>
-				<span class="wt-label-hint" id="pc-rate-badge">$0.17/kWh</span>
+				<span>2. Wall-Socket Computer / NAS Cost</span>
+				<span class="wt-label-hint" id="pc-rate-badge">$0.18/kWh</span>
 			</div>
 
-			<div class="wt-result-hero">
+			<div class="wt-result-hero" id="pc-hero">
 				<div class="wt-result-label">Monthly Electricity Cost</div>
-				<div class="wt-result-value" id="pc-out-monthly">$9.32</div>
+				<div class="wt-result-value" id="pc-out-monthly">$11.42</div>
 				<div class="wt-result-sub" id="pc-out-monthly-kwh">
-					54.8 kWh per month (Active + Idle + Sleep)
+					63.4 kWh/month · $137.02/year (incl. PSU conversion &amp; monitor)
+				</div>
+			</div>
+
+			<!-- Live Inline SVG: 24-Hour Time vs Monthly Cost Stacked Breakdown -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">24-Hour Schedule vs Monthly Cost Breakdown</span>
+					<span class="wt-viz-sub" id="pc-viz-sub">Active load drives 80% of bill</span>
+				</div>
+				<svg
+					id="pc-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 102"
+					role="img"
+					aria-label="Stacked horizontal bars comparing 24-hour time split against monthly electricity cost split across active, idle, and sleep states"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
+				<div class="wt-viz-legend">
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--primary);"></span>
+						<span id="pc-leg-act">Active + Monitor</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--warning);"></span>
+						<span id="pc-leg-idle">Awake Idle</span>
+					</span>
+					<span class="wt-legend-item">
+						<span class="wt-legend-swatch" style="background:var(--borderStrong);"></span>
+						<span id="pc-leg-sleep">Sleep / Standby</span>
+					</span>
 				</div>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Annual Cost</span>
-					<span class="wt-stat-val" id="pc-out-yearly">$111.87</span>
-					<span class="wt-stat-note" id="pc-out-yearly-kwh">658 kWh/yr</span>
+					<span class="wt-stat-val" id="pc-out-yearly">$137.02</span>
+					<span class="wt-stat-note" id="pc-out-yearly-kwh">761 kWh/yr</span>
+				</div>
+				<div class="wt-stat-box">
+					<span class="wt-stat-label">Active Wall Draw</span>
+					<span class="wt-stat-val" id="pc-out-wall-w">423 W</span>
+					<span class="wt-stat-note" id="pc-out-psu-loss">Incl. 38W PSU heat</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Daily Cost</span>
-					<span class="wt-stat-val" id="pc-out-daily">$0.31</span>
-					<span class="wt-stat-note" id="pc-out-daily-kwh">1.83 kWh/day</span>
+					<span class="wt-stat-val" id="pc-out-daily">$0.38</span>
+					<span class="wt-stat-note" id="pc-out-daily-kwh">2.11 kWh/day</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Active Load Share</span>
-					<span class="wt-stat-val" id="pc-out-active-pct">83%</span>
-					<span class="wt-stat-note" id="pc-out-active-cost">$7.75/mo</span>
-				</div>
-				<div class="wt-stat-box">
-					<span class="wt-stat-label">Idle + Sleep Share</span>
-					<span class="wt-stat-val" id="pc-out-idle-pct">17%</span>
-					<span class="wt-stat-note" id="pc-out-idle-cost">$1.57/mo</span>
+					<span class="wt-stat-label">If Left Idle 24/7</span>
+					<span class="wt-stat-val" id="pc-out-247-extra">+$8.55/mo</span>
+					<span class="wt-stat-note">Extra without Sleep</span>
 				</div>
 			</div>
-
-			<ul class="wt-breakdown">
-				<li>
-					<span>24-Hour Schedule Split</span>
-					<strong id="pc-out-schedule">4h active / 4h idle / 16h sleep</strong>
-				</li>
-				<li>
-					<span>If Left Awake Idle 24/7 Instead of Sleeping</span>
-					<strong id="pc-out-247-extra">+$6.53/mo</strong>
-				</li>
-			</ul>
 
 			<div class="wt-note-banner" id="pc-note">
 				Tip: Pair a 24/7 NAS or workstation with a pure sine wave UPS to prevent
 				drive corruption during utility brownouts.
 			</div>
+
+			<ResultToolbar calcId="pc-calc" printLabel="Print PC / NAS Sheet" />
 		</div>
 	</div>
 
@@ -267,72 +331,73 @@ const faqs: FaqItem[] = [
 	<div slot="formula">
 		<p>
 			Computers and home servers rarely sit at one constant wattage. This
-			calculator splits a 24-hour day into active workload, awake idle time, and
-			remaining sleep/standby hours:
+			calculator converts internal DC load into true wall-socket draw using PSU
+			efficiency, adds monitor wattage while awake, and splits all 24 hours:
 		</p>
 		<div class="wt-formula-box">
 			Sleep Hours = max(0, 24 - Active Hours - Idle Hours)<br />
-			Daily kWh = ((Active W x Active Hrs) + (Idle W x Idle Hrs) + (Sleep W x Sleep Hrs)) / 1,000<br />
-			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)
+			Active Wall Watts = (Active PC Watts / PSU Efficiency) + Monitor Watts<br />
+			Idle Wall Watts = (Idle PC Watts / PSU Efficiency) + (Monitor Watts x 0.7)<br />
+			Daily kWh = ((Active Wall W x Active Hrs) + (Idle Wall W x Idle Hrs) + (Sleep W x Sleep Hrs)) / 1,000
 		</div>
 		<p>
 			Want to know how long a portable power station can keep your desktop,
-			router, or NAS online during a blackout? Test your active watts in our
+			router, or NAS online during a blackout? Test your active wall watts in our
 			<a href="/tools/portable-power-station-runtime-calculator/">portable power station runtime calculator</a>.
 		</p>
 	</div>
 
 	<div slot="reference">
 		<p>
-			Typical wall-socket power draw (including PSU conversion losses and a
-			27-inch monitor where applicable) at $0.17/kWh:
+			Typical wall-socket power draw (with 80 Plus Gold PSU and monitor where
+			applicable) at the $0.18/kWh U.S. national average:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
 				<thead>
 					<tr>
 						<th>System Profile</th>
-						<th>Active Draw</th>
-						<th>Idle Draw</th>
+						<th>Active Wall Draw</th>
+						<th>Idle Wall Draw</th>
 						<th>Daily Schedule</th>
 						<th>Est. Annual Cost</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Mini PC / Raspberry Pi Home Server</td>
-						<td>25 W</td>
-						<td>10 W</td>
-						<td>6h active / 18h idle (24/7)</td>
-						<td>$20.47 / yr</td>
+						<td>Mini PC / Home Server (24/7)</td>
+						<td>24 W</td>
+						<td>11 W</td>
+						<td>6h active / 18h idle</td>
+						<td>$22.25 / yr</td>
 					</tr>
 					<tr>
-						<td>4-Bay Home NAS (4x HDDs)</td>
-						<td>45 W</td>
-						<td>28 W</td>
-						<td>4h active / 20h idle (24/7)</td>
-						<td>$45.36 / yr</td>
+						<td>4-Bay Home NAS (4x HDDs, 24/7)</td>
+						<td>50 W</td>
+						<td>31 W</td>
+						<td>4h active / 20h idle</td>
+						<td>$53.14 / yr</td>
 					</tr>
 					<tr>
 						<td>Office Desktop + 27-in Monitor</td>
-						<td>120 W</td>
-						<td>25 W</td>
+						<td>130 W</td>
+						<td>45 W</td>
 						<td>8h active / 2h idle / 14h sleep</td>
-						<td>$64.48 / yr</td>
+						<td>$75.82 / yr</td>
 					</tr>
 					<tr>
 						<td>Mid-Range Gaming PC + Monitor</td>
-						<td>380 W</td>
-						<td>65 W</td>
+						<td>423 W</td>
+						<td>93 W</td>
 						<td>4h active / 4h idle / 16h sleep</td>
-						<td>$111.87 / yr</td>
+						<td>$137.02 / yr</td>
 					</tr>
 					<tr>
 						<td>High-End Flagship GPU Gaming Rig</td>
-						<td>600 W</td>
-						<td>85 W</td>
+						<td>660 W</td>
+						<td>125 W</td>
 						<td>4h active / 4h idle / 16h sleep</td>
-						<td>$170.51 / yr</td>
+						<td>$206.71 / yr</td>
 					</tr>
 				</tbody>
 			</table>
@@ -340,105 +405,309 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initPcNasCalc() {
-		const root = document.getElementById("pc-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("pc-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const rateEl = document.getElementById("pc-rate") as HTMLInputElement;
-		const activeWEl = document.getElementById("pc-active-w") as HTMLInputElement;
-		const activeHEl = document.getElementById("pc-active-h") as HTMLInputElement;
-		const idleWEl = document.getElementById("pc-idle-w") as HTMLInputElement;
-		const idleHEl = document.getElementById("pc-idle-h") as HTMLInputElement;
-		const daysEl = document.getElementById("pc-days") as HTMLInputElement;
-		const sleepWEl = document.getElementById("pc-sleep-w") as HTMLInputElement;
-		const presetBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#pc-presets .wt-preset-btn"),
+		var stateEl = document.getElementById("pc-state");
+		var rateEl = document.getElementById("pc-rate");
+		var activeWEl = document.getElementById("pc-active-w");
+		var activeHEl = document.getElementById("pc-active-h");
+		var monWEl = document.getElementById("pc-mon-w");
+		var idleWEl = document.getElementById("pc-idle-w");
+		var idleHEl = document.getElementById("pc-idle-h");
+		var sleepWEl = document.getElementById("pc-sleep-w");
+		var psuEl = document.getElementById("pc-psu");
+		var daysEl = document.getElementById("pc-days");
+
+		var presetBtns = Array.from(
+			document.querySelectorAll("#pc-presets .wt-preset-btn")
 		);
 
-		const rateBadge = document.getElementById("pc-rate-badge")!;
-		const outMonthly = document.getElementById("pc-out-monthly")!;
-		const outMonthlyKwh = document.getElementById("pc-out-monthly-kwh")!;
-		const outYearly = document.getElementById("pc-out-yearly")!;
-		const outYearlyKwh = document.getElementById("pc-out-yearly-kwh")!;
-		const outDaily = document.getElementById("pc-out-daily")!;
-		const outDailyKwh = document.getElementById("pc-out-daily-kwh")!;
-		const outActivePct = document.getElementById("pc-out-active-pct")!;
-		const outActiveCost = document.getElementById("pc-out-active-cost")!;
-		const outIdlePct = document.getElementById("pc-out-idle-pct")!;
-		const outIdleCost = document.getElementById("pc-out-idle-cost")!;
-		const outSchedule = document.getElementById("pc-out-schedule")!;
-		const out247Extra = document.getElementById("pc-out-247-extra")!;
-		const noteBox = document.getElementById("pc-note")!;
+		var rateBadge = document.getElementById("pc-rate-badge");
+		var outMonthly = document.getElementById("pc-out-monthly");
+		var outMonthlyKwh = document.getElementById("pc-out-monthly-kwh");
+		var vizSub = document.getElementById("pc-viz-sub");
+		var chartEl = document.getElementById("pc-chart");
+		var legAct = document.getElementById("pc-leg-act");
+		var legIdle = document.getElementById("pc-leg-idle");
+		var legSleep = document.getElementById("pc-leg-sleep");
+
+		var outYearly = document.getElementById("pc-out-yearly");
+		var outYearlyKwh = document.getElementById("pc-out-yearly-kwh");
+		var outWallW = document.getElementById("pc-out-wall-w");
+		var outPsuLoss = document.getElementById("pc-out-psu-loss");
+		var outDaily = document.getElementById("pc-out-daily");
+		var outDailyKwh = document.getElementById("pc-out-daily-kwh");
+		var out247Extra = document.getElementById("pc-out-247-extra");
+		var noteBox = document.getElementById("pc-note");
+
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL params
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("aw") && Number.isFinite(parseFloat(qs.get("aw")))) activeWEl.value = qs.get("aw");
+		if (qs.get("ah") && Number.isFinite(parseFloat(qs.get("ah")))) activeHEl.value = qs.get("ah");
+		if (qs.get("mon") && Number.isFinite(parseFloat(qs.get("mon")))) monWEl.value = qs.get("mon");
+		if (qs.get("iw") && Number.isFinite(parseFloat(qs.get("iw")))) idleWEl.value = qs.get("iw");
+		if (qs.get("ih") && Number.isFinite(parseFloat(qs.get("ih")))) idleHEl.value = qs.get("ih");
+		if (qs.get("psu") && psuEl.querySelector('option[value="' + qs.get("psu") + '"]')) {
+			psuEl.value = qs.get("psu");
+		}
+
+		function renderStackedBars(activeH, idleH, sleepH, actShare, idleShare, sleepShare) {
+			var W = 440;
+			var H = 102;
+			var labelW = 92;
+			var trackW = W - labelW - 6;
+
+			var svg = [];
+
+			function drawRow(y, label, p1, p2, p3, t1, t2, t3) {
+				var w1 = (p1 / 100) * trackW;
+				var w2 = (p2 / 100) * trackW;
+				var w3 = Math.max(0, trackW - w1 - w2);
+
+				svg.push(
+					'<text x="0" y="' +
+						(y + 16) +
+						'" font-size="11" font-weight="600" fill="var(--headerColor)">' +
+						label +
+						"</text>"
+				);
+				if (w1 > 0.5) {
+					svg.push(
+						'<rect x="' +
+							labelW +
+							'" y="' +
+							y +
+							'" width="' +
+							w1.toFixed(1) +
+							'" height="24" rx="3" fill="var(--primary)" />'
+					);
+					if (w1 >= 44) {
+						svg.push(
+							'<text x="' +
+								(labelW + w1 / 2).toFixed(1) +
+								'" y="' +
+								(y + 16) +
+								'" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">' +
+								t1 +
+								"</text>"
+						);
+					}
+				}
+				if (w2 > 0.5) {
+					svg.push(
+						'<rect x="' +
+							(labelW + w1).toFixed(1) +
+							'" y="' +
+							y +
+							'" width="' +
+							w2.toFixed(1) +
+							'" height="24" fill="var(--warning)" />'
+					);
+					if (w2 >= 44) {
+						svg.push(
+							'<text x="' +
+								(labelW + w1 + w2 / 2).toFixed(1) +
+								'" y="' +
+								(y + 16) +
+								'" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">' +
+								t2 +
+								"</text>"
+						);
+					}
+				}
+				if (w3 > 0.5) {
+					svg.push(
+						'<rect x="' +
+							(labelW + w1 + w2).toFixed(1) +
+							'" y="' +
+							y +
+							'" width="' +
+							w3.toFixed(1) +
+							'" height="24" rx="3" fill="var(--borderStrong)" />'
+					);
+					if (w3 >= 44) {
+						svg.push(
+							'<text x="' +
+								(labelW + w1 + w2 + w3 / 2).toFixed(1) +
+								'" y="' +
+								(y + 16) +
+								'" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--headerColor)">' +
+								t3 +
+								"</text>"
+						);
+					}
+				}
+			}
+
+			drawRow(
+				12,
+				"24h Time",
+				(activeH / 24) * 100,
+				(idleH / 24) * 100,
+				(sleepH / 24) * 100,
+				activeH + "h",
+				idleH + "h",
+				sleepH + "h"
+			);
+
+			drawRow(
+				56,
+				"Cost Share",
+				actShare,
+				idleShare,
+				sleepShare,
+				Math.round(actShare) + "%",
+				Math.round(idleShare) + "%",
+				Math.round(sleepShare) + "%"
+			);
+
+			chartEl.innerHTML = svg.join("");
+		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const activeW = Math.max(0, parseFloat(activeWEl.value) || 0);
-			let activeH = Math.min(24, Math.max(0, parseFloat(activeHEl.value) || 0));
-			const idleW = Math.max(0, parseFloat(idleWEl.value) || 0);
-			let idleH = Math.min(24, Math.max(0, parseFloat(idleHEl.value) || 0));
-			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
-			const sleepW = Math.max(0, parseFloat(sleepWEl.value) || 0);
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var activeW = Math.max(0, parseFloat(activeWEl.value) || 0);
+			var activeH = Math.min(24, Math.max(0, parseFloat(activeHEl.value) || 0));
+			var monW = Math.max(0, parseFloat(monWEl.value) || 0);
+			var idleW = Math.max(0, parseFloat(idleWEl.value) || 0);
+			var idleH = Math.min(24, Math.max(0, parseFloat(idleHEl.value) || 0));
+			var sleepW = Math.max(0, parseFloat(sleepWEl.value) || 0);
+			var psuEff = parseFloat(psuEl.value) || 0.9;
+			var days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
 
-			let cappedNotice = false;
+			var cappedNotice = false;
 			if (activeH + idleH > 24) {
 				idleH = Math.max(0, 24 - activeH);
 				cappedNotice = true;
 			}
-			const sleepH = Math.max(0, 24 - activeH - idleH);
+			var sleepH = Math.max(0, 24 - activeH - idleH);
 
-			const activeKwhDay = (activeW * activeH) / 1000;
-			const idleKwhDay = (idleW * idleH) / 1000;
-			const sleepKwhDay = (sleepW * sleepH) / 1000;
-			const totalKwhDay = activeKwhDay + idleKwhDay + sleepKwhDay;
+			var activeWallW = activeW / psuEff + monW;
+			var psuHeatW = activeW / psuEff - activeW;
+			var idleWallW = idleW / psuEff + monW * 0.7;
 
-			const monthlyKwh = totalKwhDay * days;
-			const yearlyKwh = monthlyKwh * 12;
+			var activeKwhDay = (activeWallW * activeH) / 1000;
+			var idleKwhDay = (idleWallW * idleH) / 1000;
+			var sleepKwhDay = (sleepW * sleepH) / 1000;
+			var totalKwhDay = activeKwhDay + idleKwhDay + sleepKwhDay;
 
-			const dailyCost = totalKwhDay * rate;
-			const monthlyCost = monthlyKwh * rate;
-			const yearlyCost = yearlyKwh * rate;
+			var monthlyKwh = totalKwhDay * days;
+			var yearlyKwh = monthlyKwh * 12;
 
-			const activeMonthlyCost = activeKwhDay * days * rate;
-			const idleSleepMonthlyCost = (idleKwhDay + sleepKwhDay) * days * rate;
-			const activePct =
-				totalKwhDay > 0 ? Math.round((activeKwhDay / totalKwhDay) * 100) : 0;
-			const idlePct = Math.max(0, 100 - activePct);
+			var dailyCost = totalKwhDay * rate;
+			var monthlyCost = monthlyKwh * rate;
+			var yearlyCost = yearlyKwh * rate;
 
-			// Extra monthly cost if sleep hours were left awake at idleW
-			const extraIfNoSleep =
-				sleepH > 0 ? (((Math.max(0, idleW - sleepW) * sleepH) / 1000) * days * rate) : 0;
+			var actMoCost = activeKwhDay * days * rate;
+			var idleMoCost = idleKwhDay * days * rate;
+			var sleepMoCost = sleepKwhDay * days * rate;
 
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
-			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
-			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month (Active + Idle + Sleep)`;
-			outYearly.textContent = `$${yearlyCost.toFixed(2)}`;
-			outYearlyKwh.textContent = `${Math.round(yearlyKwh).toLocaleString("en-US")} kWh/yr`;
-			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
-			outDailyKwh.textContent = `${totalKwhDay.toFixed(2)} kWh/day`;
-			outActivePct.textContent = `${activePct}%`;
-			outActiveCost.textContent = `$${activeMonthlyCost.toFixed(2)}/mo`;
-			outIdlePct.textContent = `${idlePct}%`;
-			outIdleCost.textContent = `$${idleSleepMonthlyCost.toFixed(2)}/mo`;
-			outSchedule.textContent = `${activeH}h active / ${idleH}h idle / ${sleepH}h sleep`;
-			out247Extra.textContent =
+			var actPct = totalKwhDay > 0 ? (activeKwhDay / totalKwhDay) * 100 : 0;
+			var idlePct = totalKwhDay > 0 ? (idleKwhDay / totalKwhDay) * 100 : 0;
+			var sleepPct = Math.max(0, 100 - actPct - idlePct);
+
+			var extraIfNoSleep =
 				sleepH > 0
-					? `+$${extraIfNoSleep.toFixed(2)}/mo`
-					: "Already running 24/7";
+					? ((Math.max(0, idleWallW - sleepW) * sleepH) / 1000) * days * rate
+					: 0;
 
-			noteBox.classList.toggle("is-warning", cappedNotice);
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
+			outMonthly.textContent = "$" + monthlyCost.toFixed(2);
+			outMonthlyKwh.textContent =
+				monthlyKwh.toFixed(1) +
+				" kWh/month · $" +
+				yearlyCost.toFixed(2) +
+				"/year (wall socket total)";
+			vizSub.textContent =
+				"Active: " + Math.round(actPct) + "% · Idle: " + Math.round(idlePct) + "%";
+
+			legAct.textContent = "Active ($" + actMoCost.toFixed(2) + "/mo)";
+			legIdle.textContent = "Idle ($" + idleMoCost.toFixed(2) + "/mo)";
+			legSleep.textContent = "Sleep ($" + sleepMoCost.toFixed(2) + "/mo)";
+
+			outYearly.textContent = "$" + yearlyCost.toFixed(2);
+			outYearlyKwh.textContent =
+				Math.round(yearlyKwh).toLocaleString("en-US") + " kWh/yr";
+			outWallW.textContent = Math.round(activeWallW) + " W";
+			outPsuLoss.textContent =
+				psuEff < 1 ? "Incl. " + Math.round(psuHeatW) + "W PSU heat" : "Wall-metered";
+			outDaily.textContent = "$" + dailyCost.toFixed(2);
+			outDailyKwh.textContent = totalKwhDay.toFixed(2) + " kWh/day";
+			out247Extra.textContent =
+				sleepH > 0 ? "+$" + extraIfNoSleep.toFixed(2) + "/mo" : "24/7 Server";
+
+			noteBox.classList.remove("is-warning", "is-success");
 			if (cappedNotice) {
-				noteBox.textContent = `Active + Idle hours exceeded 24 hours/day, so idle time was capped to ${idleH}h for this calculation.`;
+				noteBox.classList.add("is-warning");
+				noteBox.textContent =
+					"Active + Idle hours exceeded 24 hours/day, so idle hours were capped at " +
+					idleH +
+					"h for this calculation.";
 			} else if (sleepH === 0) {
-				noteBox.textContent = `24/7 server profile ($${yearlyCost.toFixed(0)}/yr): Every 10W shaved off idle draw saves $${(((10 * 24 * 365) / 1000) * rate).toFixed(2)}/year at $${rate.toFixed(2)}/kWh.`;
+				var per10w = ((10 * 24 * 365) / 1000) * rate;
+				noteBox.textContent =
+					"24/7 server profile ($" +
+					yearlyCost.toFixed(0) +
+					"/yr): Every 10W shaved off idle draw (such as spinning down unused HDDs) saves $" +
+					per10w.toFixed(2) +
+					"/year at $" +
+					rate.toFixed(2) +
+					"/kWh.";
 			} else {
 				noteBox.textContent =
-					"Tip: Enabling a 15-minute OS sleep timer avoids paying for awake idle wattage overnight without affecting wake speed.";
+					"Tip: Enabling a 15-minute OS Sleep timer avoids paying +$" +
+					extraIfNoSleep.toFixed(2) +
+					"/mo in overnight awake idle wattage.";
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderStackedBars(activeH, idleH, sleepH, actPct, idlePct, sleepPct);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - PC / Gaming Rig / NAS Power Cost\n" +
+					"Wall Load: " +
+					Math.round(activeWallW) +
+					"W active (" +
+					activeH +
+					"h) / " +
+					Math.round(idleWallW) +
+					"W idle (" +
+					idleH +
+					"h) / " +
+					sleepW +
+					"W sleep (" +
+					sleepH +
+					"h) | Rate: $" +
+					rate.toFixed(2) +
+					"/kWh\n" +
+					"Monthly: $" +
+					monthlyCost.toFixed(2) +
+					" (" +
+					monthlyKwh.toFixed(1) +
+					" kWh) | Yearly: $" +
+					yearlyCost.toFixed(2) +
+					" (" +
+					Math.round(yearlyKwh) +
+					" kWh)",
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					aw: activeW,
+					ah: activeH,
+					mon: monW,
+					iw: idleW,
+					ih: idleH,
+					psu: psuEl.value,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
 				aff.render(
 					"pc-affiliate-slot",
@@ -447,8 +716,12 @@ const faqs: FaqItem[] = [
 							id: "upsBatteryPc",
 							reason:
 								sleepH === 0
-									? `For a 24/7 NAS or home server (${Math.round(activeW)}W peak), a pure sine wave UPS provides clean USB auto-shutdown during outages.`
-									: `Protects your ${Math.round(activeW)}W PC and monitor from voltage sags and sudden power cuts.`,
+									? "For a 24/7 NAS or home server (" +
+										Math.round(activeWallW) +
+										"W peak), a pure sine wave UPS provides clean USB auto-shutdown during outages."
+									: "Protects your " +
+										Math.round(activeWallW) +
+										"W PC and monitor from voltage sags and sudden power cuts.",
 						},
 						{
 							id: sleepH === 0 ? "smartEnergyPlug" : "killAWattMeter",
@@ -460,36 +733,45 @@ const faqs: FaqItem[] = [
 					],
 					sleepH === 0
 						? "Matched UPS & kWh Tracking Gear for 24/7 Home Servers"
-						: "Matched UPS & Energy Monitors for Desktop & Gaming Rigs",
+						: "Matched UPS & Energy Monitors for Desktop & Gaming Rigs"
 				);
 			}
 		}
 
-		presetBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		presetBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				activeWEl.value = btn.dataset.aw || "380";
-				activeHEl.value = btn.dataset.ah || "4";
-				idleWEl.value = btn.dataset.iw || "65";
-				idleHEl.value = btn.dataset.ih || "4";
+				activeWEl.value = btn.getAttribute("data-aw") || "340";
+				activeHEl.value = btn.getAttribute("data-ah") || "4";
+				idleWEl.value = btn.getAttribute("data-iw") || "55";
+				idleHEl.value = btn.getAttribute("data-ih") || "4";
+				monWEl.value = btn.getAttribute("data-mon") || "45";
 				calculate();
 			});
 		});
 
-		[rateEl, activeWEl, activeHEl, idleWEl, idleHEl, daysEl, sleepWEl].forEach(
-			(el) => {
-				el.addEventListener("input", () => {
+		[rateEl, activeWEl, activeHEl, monWEl, idleWEl, idleHEl, sleepWEl, daysEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
 					if (el !== rateEl && el !== daysEl) {
-						presetBtns.forEach((b) => b.classList.remove("is-active"));
+						presetBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
 					}
 					calculate();
 				});
-			},
+			}
 		);
 
-		queueMicrotask(calculate);
-	}
+		psuEl.addEventListener("change", calculate);
 
-	document.addEventListener("astro:page-load", initPcNasCalc);
+		calculate();
+	})();
 </script>

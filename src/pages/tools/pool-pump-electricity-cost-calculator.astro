@@ -1,41 +1,50 @@
 ---
 import ToolLayout, { type FaqItem } from "@layouts/ToolLayout.astro";
 import StateRateSelect from "@components/Tools/StateRateSelect.astro";
+import ResultToolbar from "@components/Tools/ResultToolbar.astro";
 import AffiliateSlot from "@components/Tools/AffiliateSlot.astro";
 
 const faqs: FaqItem[] = [
 	{
 		question: "How much electricity does a 1.5 HP pool pump use per month?",
 		answer:
-			"A standard 1.5 HP single-speed inground pool pump draws about 1,800 to 2,100 watts. Running 8 hours a day uses roughly 432 to 504 kWh per month, costing $73 to $86 per month at the $0.17/kWh U.S. average (or over $140/month in California).",
+			"A standard 1.5 HP single-speed inground pool pump draws about 1,800 to 2,100 watts. Running 8 hours per day uses roughly 480 kWh per month, costing about $86 per month at the $0.18/kWh U.S. average (or over $150 per month in California).",
 	},
 	{
 		question: "How much can a variable-speed pool pump really save?",
 		answer:
-			"Because pump power consumption drops with the cube of motor speed (the Pump Affinity Law), cutting RPM in half uses roughly one-eighth the wattage. Running a variable-speed pump at low speed for 10 to 12 hours instead of a single-speed pump for 8 hours commonly cuts pool electricity bills by 60% to 75%.",
+			"Under the Pump Affinity Law, motor power consumption drops with the cube of pump speed—cutting RPM in half uses roughly one-eighth the wattage. Running a variable-speed pump at low RPM (300W to 400W) for 10 to 12 hours instead of a 2,000W single-speed pump for 8 hours routinely cuts pool electricity bills by 65% to 78%.",
 	},
 	{
-		question: "How many hours per day should I run my pool pump?",
+		question: "How fast does a variable-speed pool pump pay for itself?",
 		answer:
-			"Most residential pools need one full water turnover per day during warm summer months, which usually takes 6 to 8 hours on a single-speed pump or 10 to 12 hours at low RPM on a variable-speed pump. Cooler spring and fall months require fewer hours.",
+			"At $0.18/kWh across a 6-month swim season, upgrading from a 1.5 HP single-speed pump saves roughly $400 per year. With a $1,200 to $1,600 installed price and a typical $200 to $400 utility rebate, simple payback is commonly 2.5 to 3.5 swim seasons—and under 1.5 years in year-round sunbelt states like Florida, Arizona, or California.",
 	},
 	{
-		question: "Is it cheaper to run a pool pump at night?",
+		question: "Is it cheaper to run a pool pump overnight?",
 		answer:
-			"If your electric utility uses Time-of-Use (TOU) billing, running your pool pump during overnight off-peak hours (often 9 PM to 7 AM) can lower your kWh rate by 30% to 50%. On flat-rate plans, time of day does not change the cost.",
+			"If your utility uses Time-of-Use (TOU) rates, scheduling filtration during overnight off-peak hours (often 9 PM to 7 AM) can lower your kWh rate by 30% to 50%. Click the Off-Peak TOU button above to test your state's overnight savings.",
 	},
 ];
 ---
 
-<ToolLayout slug="pool-pump-electricity-cost-calculator" faqs={faqs}>
+<ToolLayout
+	slug="pool-pump-electricity-cost-calculator"
+	intro="Calculate monthly, seasonal, and 5-year pool pump electricity costs using your state's flat or Off-Peak TOU rate, and model exact payback years for upgrading to a variable-speed pump."
+	faqs={faqs}
+>
 	<div class="wt-calc-card" id="pp-calc">
 		<div class="wt-inputs">
 			<div class="wt-panel-title">
-				<span>1. Pool Pump Specs &amp; Schedule</span>
+				<span>1. Pool Pump Specs &amp; Upgrade ROI</span>
 				<span class="wt-label-hint">Single-Speed vs Variable-Speed</span>
 			</div>
 
-			<StateRateSelect selectId="pp-state" rateInputId="pp-rate" />
+			<StateRateSelect
+				selectId="pp-state"
+				rateInputId="pp-rate"
+				showTou={true}
+			/>
 
 			<div class="wt-field">
 				<span class="wt-label">Common Pool Pump Presets</span>
@@ -46,7 +55,7 @@ const faqs: FaqItem[] = [
 						data-watts="1000"
 						data-hours="8"
 					>
-						0.75 HP Above-Ground (1000W)
+						0.75 HP Above-Ground (1,000W)
 					</button>
 					<button
 						type="button"
@@ -54,7 +63,7 @@ const faqs: FaqItem[] = [
 						data-watts="1500"
 						data-hours="8"
 					>
-						1.0 HP Single-Speed (1500W)
+						1.0 HP Single-Speed (1,500W)
 					</button>
 					<button
 						type="button"
@@ -62,7 +71,7 @@ const faqs: FaqItem[] = [
 						data-watts="2000"
 						data-hours="8"
 					>
-						1.5 HP Single-Speed (2000W)
+						1.5 HP Single-Speed (2,000W)
 					</button>
 					<button
 						type="button"
@@ -70,7 +79,7 @@ const faqs: FaqItem[] = [
 						data-watts="2500"
 						data-hours="8"
 					>
-						2.0 HP Single-Speed (2500W)
+						2.0 HP Single-Speed (2,500W)
 					</button>
 					<button
 						type="button"
@@ -83,14 +92,14 @@ const faqs: FaqItem[] = [
 				</div>
 			</div>
 
-			<div class="wt-field-row">
+			<div class="wt-field-row--3">
 				<div class="wt-field">
-					<label class="wt-label" for="pp-watts">Pump Power Draw (Watts)</label>
+					<label class="wt-label" for="pp-watts">Pump Draw (W)</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pp-watts"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="2000"
 							min="100"
 							max="5000"
@@ -102,41 +111,41 @@ const faqs: FaqItem[] = [
 				</div>
 
 				<div class="wt-field">
-					<label class="wt-label" for="pp-hours">Runtime per Day (Hours)</label>
+					<label class="wt-label" for="pp-hours">Hours / Day</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pp-hours"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="8"
 							min="1"
 							max="24"
 							step="0.5"
 							inputmode="decimal"
 						/>
-						<span class="wt-affix wt-affix--right">hrs/day</span>
+						<span class="wt-affix wt-affix--right">hrs</span>
 					</div>
 				</div>
-			</div>
 
-			<div class="wt-field-row">
 				<div class="wt-field">
-					<label class="wt-label" for="pp-months">Swim Season Months / Year</label>
+					<label class="wt-label" for="pp-months">Swim Months</label>
 					<div class="wt-input-wrap">
 						<input
 							id="pp-months"
 							type="number"
-							class="wt-input wt-input--suffix"
+							class="wt-input wt-input--suffix-sm"
 							value="6"
 							min="1"
 							max="12"
 							step="1"
 							inputmode="numeric"
 						/>
-						<span class="wt-affix wt-affix--right">months</span>
+						<span class="wt-affix wt-affix--right">mo</span>
 					</div>
 				</div>
+			</div>
 
+			<div class="wt-field-row">
 				<div class="wt-field">
 					<label class="wt-label" for="pp-days">Days per Month</label>
 					<div class="wt-input-wrap">
@@ -153,43 +162,106 @@ const faqs: FaqItem[] = [
 						<span class="wt-affix wt-affix--right">days</span>
 					</div>
 				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pp-gal">Pool Volume (Reference)</label>
+					<select id="pp-gal" class="wt-select">
+						<option value="10000">10,000 gal (Small / Above-Ground)</option>
+						<option value="15000" selected>15,000 gal (Typical Inground)</option>
+						<option value="22000">22,000 gal (Large Inground)</option>
+						<option value="30000">30,000+ gal (Extra Large)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="wt-field-row">
+				<div class="wt-field">
+					<label class="wt-label" for="pp-vs-cost">Variable-Speed Upgrade ($)</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="pp-vs-cost"
+							type="number"
+							class="wt-input wt-input--prefix"
+							value="1450"
+							min="0"
+							max="5000"
+							step="50"
+							inputmode="numeric"
+						/>
+					</div>
+				</div>
+
+				<div class="wt-field">
+					<label class="wt-label" for="pp-rebate">Utility Rebate ($)</label>
+					<div class="wt-input-wrap">
+						<span class="wt-affix wt-affix--left">$</span>
+						<input
+							id="pp-rebate"
+							type="number"
+							class="wt-input wt-input--prefix"
+							value="300"
+							min="0"
+							max="1500"
+							step="50"
+							inputmode="numeric"
+						/>
+					</div>
+				</div>
 			</div>
 		</div>
 
 		<div class="wt-results" aria-live="polite">
 			<div class="wt-panel-title">
-				<span>2. Pool Pump Electricity Cost</span>
-				<span class="wt-label-hint" id="pp-rate-badge">$0.17/kWh</span>
+				<span>2. Pool Pump Cost &amp; Upgrade Payback</span>
+				<span class="wt-label-hint" id="pp-rate-badge">$0.18/kWh</span>
 			</div>
 
-			<div class="wt-result-hero">
+			<div class="wt-result-hero" id="pp-hero">
 				<div class="wt-result-label">Monthly Pool Pump Cost</div>
-				<div class="wt-result-value" id="pp-out-monthly">$81.60</div>
+				<div class="wt-result-value" id="pp-out-monthly">$86.40</div>
 				<div class="wt-result-sub" id="pp-out-monthly-kwh">
-					480.0 kWh per month
+					480.0 kWh/month · $518.40 per 6-month season
 				</div>
+			</div>
+
+			<!-- Live Inline SVG: Current Pump vs Variable-Speed Annual & 5-Year Comparison -->
+			<div class="wt-viz-box">
+				<div class="wt-viz-head">
+					<span class="wt-viz-title">Annual Electricity Cost: Current vs Variable-Speed</span>
+					<span class="wt-viz-sub" id="pp-viz-sub">Payback in 2.8 seasons</span>
+				</div>
+				<svg
+					id="pp-chart"
+					class="wt-svg-chart"
+					viewBox="0 0 440 108"
+					role="img"
+					aria-label="Horizontal bar chart comparing annual electricity cost of your current pool pump versus a low-RPM variable-speed pump and off-peak TOU scheduling"
+				>
+					<!-- Populated dynamically by script -->
+				</svg>
 			</div>
 
 			<div class="wt-stat-grid">
 				<div class="wt-stat-box">
 					<span class="wt-stat-label">Daily Cost</span>
-					<span class="wt-stat-val" id="pp-out-daily">$2.72</span>
+					<span class="wt-stat-val" id="pp-out-daily">$2.88</span>
 					<span class="wt-stat-note" id="pp-out-daily-kwh">16.0 kWh/day</span>
 				</div>
 				<div class="wt-stat-box">
 					<span class="wt-stat-label" id="pp-season-label">6-Month Season Cost</span>
-					<span class="wt-stat-val" id="pp-out-season">$489.60</span>
+					<span class="wt-stat-val" id="pp-out-season">$518.40</span>
 					<span class="wt-stat-note" id="pp-out-season-kwh">2,880 kWh total</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">5-Year Electricity Total</span>
-					<span class="wt-stat-val" id="pp-out-5yr">$2,448</span>
-					<span class="wt-stat-note">At current utility rate</span>
+					<span class="wt-stat-label">Variable-Speed Savings</span>
+					<span class="wt-stat-val" id="pp-out-vs-save">$405/yr</span>
+					<span class="wt-stat-note" id="pp-out-vs-note">vs 350W @ 10 hrs/day</span>
 				</div>
 				<div class="wt-stat-box">
-					<span class="wt-stat-label">Variable-Speed Savings</span>
-					<span class="wt-stat-val" id="pp-out-vs-save">$382/yr</span>
-					<span class="wt-stat-note" id="pp-out-vs-note">vs 350W @ 10 hrs/day</span>
+					<span class="wt-stat-label">Upgrade Payback</span>
+					<span class="wt-stat-val" id="pp-out-payback">2.8 yrs</span>
+					<span class="wt-stat-note" id="pp-out-5yr-net">5-yr net: +$875</span>
 				</div>
 			</div>
 
@@ -197,6 +269,8 @@ const faqs: FaqItem[] = [
 				Single-speed pumps are often the second largest electricity load in a
 				home after central air conditioning.
 			</div>
+
+			<ResultToolbar calcId="pp-calc" printLabel="Print Pool ROI Sheet" />
 		</div>
 	</div>
 
@@ -210,18 +284,18 @@ const faqs: FaqItem[] = [
 	<div slot="formula">
 		<p>
 			Pool pumps run as continuous inductive motor loads without thermostat
-			cycling, so calculating their utility bill is straightforward:
+			cycling. The variable-speed benchmark models a modern programmable pump
+			averaging 350W for 10 hours per day (3.5 kWh/day) to achieve the same
+			daily water filtration turnover:
 		</p>
 		<div class="wt-formula-box">
 			Daily kWh = (Pump Watts x Hours per Day) / 1,000<br />
-			Monthly Cost = Daily kWh x Days per Month x Utility Rate ($/kWh)<br />
-			Season Cost = Monthly Cost x Swim Season Months
+			Season Cost = Daily kWh x Days per Month x Swim Months x Utility Rate ($/kWh)<br />
+			Simple Payback (Years) = max(0, Upgrade Cost - Utility Rebate) / Annual Variable-Speed Savings
 		</div>
 		<p>
-			The variable-speed comparison benchmarks your current pump against a
-			modern programmable variable-speed pump averaging 350W for 10 hours per
-			day (3.5 kWh/day) to achieve the same daily water filtration turnover. To
-			verify a 240V pump circuit's actual amps and watts, use our
+			Verifying a 240V pool pump breaker size or wire gauge? Check amp draw and
+			NEC 80% continuous limits in our
 			<a href="/tools/watts-amps-volts-kwh-calculator/">watts, amps, and volts converter</a>.
 		</p>
 	</div>
@@ -229,7 +303,7 @@ const faqs: FaqItem[] = [
 	<div slot="reference">
 		<p>
 			Estimated electricity cost across a 6-month swim season (30 days/month) at
-			the $0.17/kWh U.S. national average:
+			the $0.18/kWh U.S. national average:
 		</p>
 		<div class="wt-table-wrap">
 			<table class="wt-table">
@@ -247,36 +321,36 @@ const faqs: FaqItem[] = [
 						<td>0.75 HP Above-Ground Single-Speed</td>
 						<td>1,000 W</td>
 						<td>8 hrs/day</td>
-						<td>$40.80</td>
-						<td>$244.80</td>
+						<td>$43.20</td>
+						<td>$259.20</td>
 					</tr>
 					<tr>
 						<td>1.0 HP Inground Single-Speed</td>
 						<td>1,500 W</td>
 						<td>8 hrs/day</td>
-						<td>$61.20</td>
-						<td>$367.20</td>
+						<td>$64.80</td>
+						<td>$388.80</td>
 					</tr>
 					<tr>
 						<td>1.5 HP Inground Single-Speed</td>
 						<td>2,000 W</td>
 						<td>8 hrs/day</td>
-						<td>$81.60</td>
-						<td>$489.60</td>
+						<td>$86.40</td>
+						<td>$518.40</td>
 					</tr>
 					<tr>
 						<td>2.0 HP Inground Single-Speed</td>
 						<td>2,500 W</td>
 						<td>8 hrs/day</td>
-						<td>$102.00</td>
-						<td>$612.00</td>
+						<td>$108.00</td>
+						<td>$648.00</td>
 					</tr>
 					<tr>
 						<td>Variable-Speed Pump (Low RPM)</td>
-						<td>300 to 400 W</td>
+						<td>350 W</td>
 						<td>10 hrs/day</td>
-						<td>$17.85</td>
-						<td>$107.10</td>
+						<td>$18.90</td>
+						<td>$113.40</td>
 					</tr>
 				</tbody>
 			</table>
@@ -284,85 +358,276 @@ const faqs: FaqItem[] = [
 	</div>
 </ToolLayout>
 
-<script>
-	function initPoolPumpCalc() {
-		const root = document.getElementById("pp-calc");
-		if (!root || root.dataset.bound === "true") return;
-		root.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var root = document.getElementById("pp-calc");
+		if (!root || root.getAttribute("data-bound") === "true") return;
+		root.setAttribute("data-bound", "true");
 
-		const rateEl = document.getElementById("pp-rate") as HTMLInputElement;
-		const wattsEl = document.getElementById("pp-watts") as HTMLInputElement;
-		const hoursEl = document.getElementById("pp-hours") as HTMLInputElement;
-		const monthsEl = document.getElementById("pp-months") as HTMLInputElement;
-		const daysEl = document.getElementById("pp-days") as HTMLInputElement;
-		const presetBtns = Array.from(
-			document.querySelectorAll<HTMLButtonElement>("#pp-presets .wt-preset-btn"),
+		var stateEl = document.getElementById("pp-state");
+		var rateEl = document.getElementById("pp-rate");
+		var wattsEl = document.getElementById("pp-watts");
+		var hoursEl = document.getElementById("pp-hours");
+		var monthsEl = document.getElementById("pp-months");
+		var daysEl = document.getElementById("pp-days");
+		var galEl = document.getElementById("pp-gal");
+		var vsCostEl = document.getElementById("pp-vs-cost");
+		var rebateEl = document.getElementById("pp-rebate");
+		var presetBtns = Array.from(
+			document.querySelectorAll("#pp-presets .wt-preset-btn")
 		);
 
-		const rateBadge = document.getElementById("pp-rate-badge")!;
-		const outMonthly = document.getElementById("pp-out-monthly")!;
-		const outMonthlyKwh = document.getElementById("pp-out-monthly-kwh")!;
-		const outDaily = document.getElementById("pp-out-daily")!;
-		const outDailyKwh = document.getElementById("pp-out-daily-kwh")!;
-		const seasonLabel = document.getElementById("pp-season-label")!;
-		const outSeason = document.getElementById("pp-out-season")!;
-		const outSeasonKwh = document.getElementById("pp-out-season-kwh")!;
-		const out5yr = document.getElementById("pp-out-5yr")!;
-		const outVsSave = document.getElementById("pp-out-vs-save")!;
-		const outVsNote = document.getElementById("pp-out-vs-note")!;
-		const noteBox = document.getElementById("pp-note")!;
+		var rateBadge = document.getElementById("pp-rate-badge");
+		var heroBox = document.getElementById("pp-hero");
+		var outMonthly = document.getElementById("pp-out-monthly");
+		var outMonthlyKwh = document.getElementById("pp-out-monthly-kwh");
+		var vizSub = document.getElementById("pp-viz-sub");
+		var chartEl = document.getElementById("pp-chart");
+
+		var outDaily = document.getElementById("pp-out-daily");
+		var outDailyKwh = document.getElementById("pp-out-daily-kwh");
+		var seasonLabel = document.getElementById("pp-season-label");
+		var outSeason = document.getElementById("pp-out-season");
+		var outSeasonKwh = document.getElementById("pp-out-season-kwh");
+		var outVsSave = document.getElementById("pp-out-vs-save");
+		var outVsNote = document.getElementById("pp-out-vs-note");
+		var outPayback = document.getElementById("pp-out-payback");
+		var out5yrNet = document.getElementById("pp-out-5yr-net");
+		var noteBox = document.getElementById("pp-note");
+
+		var lastExport = { summary: "", params: {} };
+
+		// Restore URL params
+		var qs = new URLSearchParams(window.location.search);
+		if (qs.get("w") && Number.isFinite(parseFloat(qs.get("w")))) wattsEl.value = qs.get("w");
+		if (qs.get("h") && Number.isFinite(parseFloat(qs.get("h")))) hoursEl.value = qs.get("h");
+		if (qs.get("mo") && Number.isFinite(parseFloat(qs.get("mo")))) monthsEl.value = qs.get("mo");
+		if (qs.get("cost") && Number.isFinite(parseFloat(qs.get("cost")))) vsCostEl.value = qs.get("cost");
+		if (qs.get("reb") && Number.isFinite(parseFloat(qs.get("reb")))) rebateEl.value = qs.get("reb");
+
+		function getStateOffPeak(currentRate) {
+			var opt = stateEl && stateEl.selectedOptions && stateEl.selectedOptions[0];
+			if (opt && opt.getAttribute("data-offpeak")) {
+				return parseFloat(opt.getAttribute("data-offpeak"));
+			}
+			return Math.max(0.06, currentRate * 0.68);
+		}
+
+		function renderChart(seasonCost, offPeakCost, vsSeasonCost) {
+			var W = 440;
+			var H = 108;
+			var labelW = 152;
+			var valW = 74;
+			var trackW = W - labelW - valW - 8;
+
+			var rows = [
+				{
+					label: "Your Current Pump",
+					val: seasonCost,
+					color: "var(--primary)",
+					bold: true,
+				},
+				{
+					label: "Current on Off-Peak TOU",
+					val: offPeakCost,
+					color: "var(--primaryInk)",
+					bold: false,
+				},
+				{
+					label: "Variable-Speed (350W)",
+					val: vsSeasonCost,
+					color: "var(--success)",
+					bold: false,
+				},
+			];
+
+			var maxVal = Math.max(seasonCost, offPeakCost, vsSeasonCost, 50);
+			var svg = [];
+
+			rows.forEach(function (r, idx) {
+				var y = 10 + idx * 30;
+				var bw = Math.max(3, (r.val / maxVal) * trackW);
+				svg.push(
+					'<text x="0" y="' +
+						(y + 14) +
+						'" font-size="11" font-weight="' +
+						(r.bold ? "600" : "500") +
+						'" fill="var(--headerColor)">' +
+						r.label +
+						"</text>"
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						trackW +
+						'" height="16" rx="3" fill="var(--surfaceLight)" />'
+				);
+				svg.push(
+					'<rect x="' +
+						labelW +
+						'" y="' +
+						(y + 3) +
+						'" width="' +
+						bw.toFixed(1) +
+						'" height="16" rx="3" fill="' +
+						r.color +
+						'" />'
+				);
+				svg.push(
+					'<text x="' +
+						(W - 2) +
+						'" y="' +
+						(y + 14) +
+						'" text-anchor="end" font-size="11" font-weight="600" fill="var(--headerColor)">$' +
+						Math.round(r.val).toLocaleString("en-US") +
+						"/yr</text>"
+				);
+			});
+
+			chartEl.innerHTML = svg.join("");
+		}
 
 		function calculate() {
-			const rate = Math.max(0.01, parseFloat(rateEl.value) || 0.17);
-			const watts = Math.max(50, parseFloat(wattsEl.value) || 2000);
-			const hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 8));
-			const months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 6));
-			const days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			var rate = Math.max(0.01, parseFloat(rateEl.value) || 0.18);
+			var offPeak = getStateOffPeak(rate);
+			var watts = Math.max(50, parseFloat(wattsEl.value) || 2000);
+			var hours = Math.min(24, Math.max(0.5, parseFloat(hoursEl.value) || 8));
+			var months = Math.min(12, Math.max(1, parseFloat(monthsEl.value) || 6));
+			var days = Math.min(31, Math.max(1, parseFloat(daysEl.value) || 30));
+			var vsCost = Math.max(0, parseFloat(vsCostEl.value) || 0);
+			var rebate = Math.max(0, parseFloat(rebateEl.value) || 0);
+			var poolGal = parseFloat(galEl.value) || 15000;
 
-			const dailyKwh = (watts * hours) / 1000;
-			const monthlyKwh = dailyKwh * days;
-			const seasonKwh = monthlyKwh * months;
+			var dailyKwh = (watts * hours) / 1000;
+			var monthlyKwh = dailyKwh * days;
+			var seasonKwh = monthlyKwh * months;
 
-			const dailyCost = dailyKwh * rate;
-			const monthlyCost = monthlyKwh * rate;
-			const seasonCost = seasonKwh * rate;
-			const fiveYearCost = seasonCost * 5;
+			var dailyCost = dailyKwh * rate;
+			var monthlyCost = monthlyKwh * rate;
+			var seasonCost = seasonKwh * rate;
+			var offPeakSeasonCost = seasonKwh * offPeak;
 
-			// Variable-speed benchmark: 350W for 10 hrs/day = 3.5 kWh/day
-			const vsDailyKwh = 3.5;
-			const vsSeasonCost = vsDailyKwh * days * months * rate;
-			const annualSavings = Math.max(0, seasonCost - vsSeasonCost);
+			// Variable-speed benchmark scaled slightly for large pools: 350W @ 10 hrs/day = 3.5 kWh/day for 15k gal
+			var vsScale = poolGal >= 22000 ? 1.15 : poolGal <= 10000 ? 0.85 : 1.0;
+			var vsSeasonCost = 3.5 * vsScale * days * months * rate;
+			var annualSavings = Math.max(0, seasonCost - vsSeasonCost);
+			var netUpgrade = Math.max(0, vsCost - rebate);
+			var paybackYrs = annualSavings > 10 ? netUpgrade / annualSavings : Infinity;
+			var net5Yr = annualSavings * 5 - netUpgrade;
 
-			rateBadge.textContent = `$${rate.toFixed(2)}/kWh`;
-			outMonthly.textContent = `$${monthlyCost.toFixed(2)}`;
-			outMonthlyKwh.textContent = `${monthlyKwh.toFixed(1)} kWh per month`;
-			outDaily.textContent = `$${dailyCost.toFixed(2)}`;
-			outDailyKwh.textContent = `${dailyKwh.toFixed(2)} kWh/day`;
-			seasonLabel.textContent = `${months}-Month Season Cost`;
-			outSeason.textContent = `$${seasonCost.toFixed(2)}`;
-			outSeasonKwh.textContent = `${Math.round(seasonKwh).toLocaleString("en-US")} kWh total`;
-			out5yr.textContent = `$${Math.round(fiveYearCost).toLocaleString("en-US")}`;
+			rateBadge.textContent = "$" + rate.toFixed(2) + "/kWh";
+			outMonthly.textContent = "$" + monthlyCost.toFixed(2);
+			outMonthlyKwh.textContent =
+				monthlyKwh.toFixed(1) +
+				" kWh/month · $" +
+				seasonCost.toFixed(2) +
+				" per " +
+				months +
+				"-month season";
+			outDaily.textContent = "$" + dailyCost.toFixed(2);
+			outDailyKwh.textContent = dailyKwh.toFixed(2) + " kWh/day";
+			seasonLabel.textContent = months + "-Month Season Cost";
+			outSeason.textContent = "$" + seasonCost.toFixed(2);
+			outSeasonKwh.textContent =
+				Math.round(seasonKwh).toLocaleString("en-US") + " kWh total";
 
+			heroBox.classList.remove("is-warning", "is-success");
 			noteBox.classList.remove("is-warning", "is-success");
+
 			if (watts <= 600) {
+				heroBox.classList.add("is-success");
 				outVsSave.textContent = "Efficient";
-				outVsNote.textContent = "Already in low-RPM range";
+				outVsNote.textContent = "Already in low-RPM tier";
+				outPayback.textContent = "Optimal";
+				out5yrNet.textContent = "5-yr elec: $" + Math.round(seasonCost * 5).toLocaleString("en-US");
+				vizSub.textContent = "Already running in low-RPM range";
 				noteBox.classList.add("is-success");
-				noteBox.textContent = `At ${Math.round(watts)}W, your pump is already running in the high-efficiency variable-speed range ($${seasonCost.toFixed(0)} per ${months}-month season).`;
+				noteBox.textContent =
+					"At " +
+					Math.round(watts) +
+					"W, your pump is already in the high-efficiency variable-speed range ($" +
+					seasonCost.toFixed(0) +
+					" per " +
+					months +
+					"-month season).";
 			} else {
-				outVsSave.textContent = `$${Math.round(annualSavings).toLocaleString("en-US")}/yr`;
-				outVsNote.textContent = "vs 350W @ 10 hrs/day";
+				outVsSave.textContent = "$" + Math.round(annualSavings).toLocaleString("en-US") + "/yr";
+				outVsNote.textContent = "vs low-RPM variable speed";
+				outPayback.textContent =
+					Number.isFinite(paybackYrs) && paybackYrs <= 20
+						? paybackYrs.toFixed(1) + " yrs"
+						: "Long";
+				out5yrNet.textContent =
+					"5-yr net: " +
+					(net5Yr >= 0 ? "+" : "-") +
+					"$" +
+					Math.abs(Math.round(net5Yr)).toLocaleString("en-US");
+				vizSub.textContent =
+					Number.isFinite(paybackYrs) && paybackYrs <= 15
+						? "Payback in " + paybackYrs.toFixed(1) + " seasons (after $" + rebate + " rebate)"
+						: "Compare off-peak scheduling";
+
 				if (annualSavings >= 250) {
+					heroBox.classList.add("is-warning");
 					noteBox.classList.add("is-warning");
-					noteBox.textContent = `High savings opportunity: Upgrading from a ${Math.round(watts)}W single-speed pump to a variable-speed model can save roughly $${Math.round(annualSavings * 5).toLocaleString("en-US")} over 5 swim seasons.`;
+					noteBox.textContent =
+						"High savings opportunity: Upgrading from a " +
+						Math.round(watts) +
+						"W single-speed pump to a variable-speed model saves roughly $" +
+						Math.round(annualSavings).toLocaleString("en-US") +
+						"/year and pays back in " +
+						paybackYrs.toFixed(1) +
+						" seasons.";
 				} else {
 					noteBox.textContent =
-						"Tip: Check if your local electric utility offers a $200 to $400 rebate for Energy Star variable-speed pool pumps.";
+						"Tip: Running your pool pump during overnight Off-Peak TOU hours ($" +
+						offPeak.toFixed(2) +
+						"/kWh) drops your seasonal bill to $" +
+						Math.round(offPeakSeasonCost) +
+						" without buying new equipment.";
 				}
 			}
 
-			const aff = (window as unknown as { WattRunAffiliate?: any })
-				.WattRunAffiliate;
+			renderChart(seasonCost, offPeakSeasonCost, vsSeasonCost);
+
+			lastExport = {
+				summary:
+					"WattRun Calc - Pool Pump Cost & Variable-Speed ROI\n" +
+					"Pump: " +
+					Math.round(watts) +
+					"W | " +
+					hours +
+					" hrs/day | " +
+					months +
+					" mos/yr | Rate: $" +
+					rate.toFixed(2) +
+					"/kWh\n" +
+					"Monthly Cost: $" +
+					monthlyCost.toFixed(2) +
+					" | Season Cost: $" +
+					seasonCost.toFixed(2) +
+					" (" +
+					Math.round(seasonKwh) +
+					" kWh)\n" +
+					"Variable-Speed Est. Savings: $" +
+					Math.round(annualSavings) +
+					"/yr | Payback: " +
+					outPayback.textContent,
+				params: {
+					state: stateEl ? stateEl.value : "",
+					rate: rate.toFixed(2),
+					w: Math.round(watts),
+					h: hours,
+					mo: months,
+					cost: vsCost,
+					reb: rebate,
+				},
+			};
+
+			var aff = window.WattRunAffiliate;
 			if (aff) {
 				aff.render(
 					"pp-affiliate-slot",
@@ -371,45 +636,59 @@ const faqs: FaqItem[] = [
 							id: "variableSpeedPoolPump",
 							reason:
 								annualSavings > 50
-									? `Switching your ${Math.round(watts)}W pump to low-RPM variable-speed circulation can cut roughly $${Math.round(annualSavings)}/year off your pool bill.`
-									: "Compare Energy Star variable-speed models with programmable daily turnover timers.",
+									? "Switching your " +
+										Math.round(watts) +
+										"W pump to low-RPM variable-speed circulation trims roughly $" +
+										Math.round(annualSavings) +
+										"/year off your pool bill."
+									: "Compare Energy Star variable-speed models with programmable daily turnover schedules.",
 						},
 						{
 							id: watts >= 1400 ? "wholeHomeMonitor" : "killAWattMeter",
 							reason:
 								watts >= 1400
-									? "Most inground pool pumps are hardwired on 240V breakers. A panel CT energy monitor tracks real daily kWh and confirms timer schedules."
+									? "Most inground pool pumps are hardwired on 240V breakers. A panel CT energy monitor tracks real daily kWh and verifies timer schedules."
 									: "Verify exact running wattage on 120V plug-in above-ground pool pumps.",
 						},
 					],
 					annualSavings > 50
-						? `Save Roughly $${Math.round(annualSavings)}/Year With Variable-Speed Circulation`
-						: "Matched Monitoring & Efficiency Gear for Pool Pumps",
+						? "Save Roughly $" + Math.round(annualSavings) + "/Year With Variable-Speed Circulation"
+						: "Matched Monitoring & Efficiency Gear for Pool Pumps"
 				);
 			}
 		}
 
-		presetBtns.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				presetBtns.forEach((b) => b.classList.remove("is-active"));
+		root._wtGetExport = function () {
+			return lastExport;
+		};
+
+		presetBtns.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				presetBtns.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
 				btn.classList.add("is-active");
-				wattsEl.value = btn.dataset.watts || "2000";
-				hoursEl.value = btn.dataset.hours || "8";
+				wattsEl.value = btn.getAttribute("data-watts") || "2000";
+				hoursEl.value = btn.getAttribute("data-hours") || "8";
 				calculate();
 			});
 		});
 
-		[rateEl, wattsEl, hoursEl, monthsEl, daysEl].forEach((el) => {
-			el.addEventListener("input", () => {
-				if (el === wattsEl || el === hoursEl) {
-					presetBtns.forEach((b) => b.classList.remove("is-active"));
-				}
-				calculate();
-			});
-		});
+		[rateEl, wattsEl, hoursEl, monthsEl, daysEl, vsCostEl, rebateEl].forEach(
+			function (el) {
+				el.addEventListener("input", function () {
+					if (el === wattsEl || el === hoursEl) {
+						presetBtns.forEach(function (b) {
+							b.classList.remove("is-active");
+						});
+					}
+					calculate();
+				});
+			}
+		);
 
-		queueMicrotask(calculate);
-	}
+		galEl.addEventListener("change", calculate);
 
-	document.addEventListener("astro:page-load", initPoolPumpCalc);
+		calculate();
+	})();
 </script>

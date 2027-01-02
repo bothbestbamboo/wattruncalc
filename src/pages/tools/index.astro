@@ -12,8 +12,26 @@ import "@styles/tools.less";
 const pageTitle =
 	"All 15 Electricity Cost & Backup Power Calculators | WattRun Calc";
 const pageDescription =
-	"Browse all 15 free US home electricity cost, portable power station runtime, backup generator sizing, and energy savings calculators.";
+	"Browse all 15 free U.S. home electricity cost, portable power station runtime, backup generator sizing, and energy savings calculators.";
 const canonicalUrl = `${SITE.url}/tools/`;
+
+const scenarioMap: Record<string, string[]> = {
+	"appliance-electricity-cost-calculator": ["bills", "winter", "summer"],
+	"space-heater-electricity-cost-calculator": ["bills", "winter"],
+	"air-conditioner-electricity-cost-calculator": ["bills", "summer"],
+	"pool-pump-electricity-cost-calculator": ["bills", "summer", "roi"],
+	"clothes-dryer-electricity-cost-calculator": ["bills", "roi"],
+	"dehumidifier-electricity-cost-calculator": ["bills", "summer"],
+	"pc-nas-electricity-cost-calculator": ["bills"],
+	"portable-power-station-runtime-calculator": ["outage", "camping"],
+	"backup-generator-wattage-calculator": ["outage", "camping"],
+	"cpap-battery-runtime-calculator": ["outage", "camping"],
+	"refrigerator-backup-power-calculator": ["outage"],
+	"sump-pump-backup-battery-calculator": ["outage"],
+	"ev-charging-vs-gas-calculator": ["roi", "bills"],
+	"heat-pump-water-heater-savings-calculator": ["roi", "winter"],
+	"watts-amps-volts-kwh-calculator": ["outage", "bills"],
+};
 
 const schemaGraph = {
 	"@context": "https://schema.org",
@@ -75,8 +93,9 @@ const schemaGraph = {
 				<span class="wt-cat-tag">15 Free Browser-Based Tools</span>
 				<h1>Electricity Cost &amp; Backup Power Calculators</h1>
 				<p class="wt-lead">
-					Every calculator runs locally in your browser with U.S. state utility
-					rates, real inverter efficiency math, and compressor duty cycles.
+					Every calculator runs locally in your browser with 50-state EIA
+					utility rates, Time-of-Use tiers, real inverter efficiency math, and
+					compressor duty cycles.
 				</p>
 			</header>
 
@@ -91,20 +110,35 @@ const schemaGraph = {
 						autocomplete="off"
 					/>
 				</div>
-				<div class="wt-hub-jumps" aria-label="Jump to category">
-					{
-						TOOL_CATEGORIES.map((cat) => (
-							<a href={`#${cat.id}`} class="wt-preset-btn">
-								{cat.shortName} ({getToolsByCategory(cat.id).length})
-							</a>
-						))
-					}
+
+				<div class="wt-hub-scenarios" aria-label="Filter by scenario">
+					<span class="wt-label">Quick Scenario Filter</span>
+					<div class="wt-presets" id="wt-hub-pills">
+						<button type="button" class="wt-preset-btn is-active" data-tag="all">
+							All 15 Tools
+						</button>
+						<button type="button" class="wt-preset-btn" data-tag="outage">
+							Power Outage &amp; Storm
+						</button>
+						<button type="button" class="wt-preset-btn" data-tag="winter">
+							Winter Heating
+						</button>
+						<button type="button" class="wt-preset-btn" data-tag="summer">
+							Summer Cooling
+						</button>
+						<button type="button" class="wt-preset-btn" data-tag="roi">
+							EV &amp; Upgrade ROI
+						</button>
+						<button type="button" class="wt-preset-btn" data-tag="camping">
+							CPAP &amp; Camping
+						</button>
+					</div>
 				</div>
 			</div>
 
 			<p class="wt-hub-empty" id="wt-hub-empty" hidden>
-				No calculators match that keyword. Try searching for "heater", "battery",
-				"fridge", "EV", or "watts".
+				No calculators match that filter. Try clearing the search box or
+				clicking "All 15 Tools".
 			</p>
 
 			<div class="wt-hub-sections">
@@ -128,6 +162,7 @@ const schemaGraph = {
 											href={getToolUrl(tool.slug)}
 											class="wt-tool-card"
 											data-hub-card
+											data-tags={(scenarioMap[tool.slug] || []).join(" ")}
 											data-search={`${tool.title} ${tool.shortTitle} ${tool.summary} ${tool.keywords.join(" ")}`.toLowerCase()}
 										>
 											<div>
@@ -154,35 +189,25 @@ const schemaGraph = {
 	.wt-hub-controls {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1.15rem 1.25rem;
+		gap: 0.9rem;
+		padding: 1rem 1.15rem;
 		background-color: var(--surfaceCard);
 		border: 1px solid var(--borderLight);
 		border-radius: var(--radius-md);
-		margin-bottom: 2.25rem;
+		margin-bottom: 2rem;
 	}
 
-	.wt-hub-search {
+	.wt-hub-search,
+	.wt-hub-scenarios {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
-		max-width: 34rem;
-	}
-
-	.wt-hub-jumps {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-
-		a {
-			text-decoration: none;
-		}
 	}
 
 	.wt-hub-sections {
 		display: flex;
 		flex-direction: column;
-		gap: 3rem;
+		gap: 2.75rem;
 	}
 
 	.wt-hub-cat {
@@ -190,10 +215,10 @@ const schemaGraph = {
 	}
 
 	.wt-hub-cat-head {
-		margin-bottom: 1.15rem;
+		margin-bottom: 1.1rem;
 
 		p {
-			margin-top: 0.35rem;
+			margin-top: 0.3rem;
 			max-width: 48rem;
 			font-size: 0.9375rem;
 			color: var(--mutedTextColor);
@@ -201,8 +226,8 @@ const schemaGraph = {
 	}
 
 	.wt-hub-empty {
-		padding: 1.25rem;
-		margin-bottom: 2rem;
+		padding: 1.15rem;
+		margin-bottom: 1.75rem;
 		background-color: var(--surfaceCard);
 		border: 1px solid var(--borderLight);
 		border-radius: var(--radius-md);
@@ -215,40 +240,45 @@ const schemaGraph = {
 			flex-direction: row;
 			align-items: flex-end;
 			justify-content: space-between;
+			gap: 1.5rem;
 		}
 
 		.wt-hub-search {
 			flex: 1;
+			max-width: 28rem;
 		}
 	}
 </style>
 
-<script>
-	function initToolHubFilter() {
-		const input = document.getElementById(
-			"wt-hub-filter",
-		) as HTMLInputElement | null;
-		const emptyMsg = document.getElementById("wt-hub-empty");
-		if (!input || input.dataset.bound === "true") return;
-		input.dataset.bound = "true";
+<script is:inline data-astro-rerun data-cfasync="false">
+	(function () {
+		var input = document.getElementById("wt-hub-filter");
+		var emptyMsg = document.getElementById("wt-hub-empty");
+		if (!input || input.getAttribute("data-bound") === "true") return;
+		input.setAttribute("data-bound", "true");
 
-		const categories = Array.from(
-			document.querySelectorAll<HTMLElement>("[data-hub-category]"),
+		var pills = Array.from(
+			document.querySelectorAll("#wt-hub-pills .wt-preset-btn")
 		);
+		var categories = Array.from(
+			document.querySelectorAll("[data-hub-category]")
+		);
+		var activeTag = "all";
 
 		function applyFilter() {
-			const q = input!.value.trim().toLowerCase();
-			let visibleTotal = 0;
+			var q = input.value.trim().toLowerCase();
+			var visibleTotal = 0;
 
-			categories.forEach((sec) => {
-				const cards = Array.from(
-					sec.querySelectorAll<HTMLElement>("[data-hub-card]"),
-				);
-				let secVisible = 0;
+			categories.forEach(function (sec) {
+				var cards = Array.from(sec.querySelectorAll("[data-hub-card]"));
+				var secVisible = 0;
 
-				cards.forEach((card) => {
-					const haystack = card.dataset.search || "";
-					const match = !q || haystack.includes(q);
+				cards.forEach(function (card) {
+					var haystack = card.getAttribute("data-search") || "";
+					var tags = (card.getAttribute("data-tags") || "").split(" ");
+					var matchQuery = !q || haystack.indexOf(q) !== -1;
+					var matchTag = activeTag === "all" || tags.indexOf(activeTag) !== -1;
+					var match = matchQuery && matchTag;
 					card.hidden = !match;
 					if (match) {
 						secVisible += 1;
@@ -264,8 +294,17 @@ const schemaGraph = {
 			}
 		}
 
-		input.addEventListener("input", applyFilter);
-	}
+		pills.forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				pills.forEach(function (b) {
+					b.classList.remove("is-active");
+				});
+				btn.classList.add("is-active");
+				activeTag = btn.getAttribute("data-tag") || "all";
+				applyFilter();
+			});
+		});
 
-	document.addEventListener("astro:page-load", initToolHubFilter);
+		input.addEventListener("input", applyFilter);
+	})();
 </script>
